@@ -186,7 +186,7 @@ const Motor = (() => {
       const w = vs.hourly;
       d.vientos = { t: w.time[0], v: VIENTOS.map(x => w['wind_speed_10m_' + x]), d: VIENTOS.map(x => w['wind_direction_10m_' + x]) };
     }
-    const fila = b && by && by.table && by.table.rows.filter(x => x[1] != null).pop();
+    const fila = b && by && by.table && by.table.rows.filter(x => x[1] > 0).pop(); // a veces la boya manda una fila de ceros por error
     if (fila) d.boya = { f: 'ICATMAR', n: b[1], z: Date.parse(fila[0]) / 1000, h: fila[1], p: fila[2], d: fila[3] };
     // Fuera de Cataluña, la boya de la NOAA más cercana: [número, lat, lon, hora, altura, periodo, dirección].
     const lejos = !b && by && Array.isArray(by) ? cercaDe(by) : null;

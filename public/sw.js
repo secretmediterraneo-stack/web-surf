@@ -1,6 +1,6 @@
 // Guarda la web para abrirla sin conexión. La previsión la guarda app.js.
 // Al cambiar cualquier archivo, sube el número.
-const V = 'mar-2';
+const V = 'mar-3';
 const ARCHIVOS = ['./', 'estilo.css', 'motor.js', 'textos.js', 'app.js', 'playas.json', 'enlaces.json', 'manifest.webmanifest',
   'fuentes/barlow-condensed-latin-600-normal.woff2', 'fuentes/barlow-condensed-latin-800-normal.woff2', 'iconos/192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(ARCHIVOS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
