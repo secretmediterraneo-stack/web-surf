@@ -7,5 +7,10 @@ self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.add
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin || new URL(e.request.url).pathname.includes('/api/')) return;
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request)));
+  // Las fotos de fondo no se bajan todas de golpe: cada una se guarda la primera vez que se ve.
+  const foto = e.request.url.includes('/fondos/');
+  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request).then(n => {
+    if (foto && n.ok) { const c = n.clone(); e.waitUntil(caches.open(V).then(x => x.put(e.request, c))); }
+    return n;
+  })));
 });
