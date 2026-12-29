@@ -4,6 +4,7 @@ const TEXTOS = {
   cerca: ['Cerca de mí', 'Near me'], elegir: ['Elegir playa', 'Choose a beach'], cerrar: ['Cerrar', 'Close'],
   buscar: ['Busca una playa o zona', 'Search a beach or area'], favoritas: ['Tus playas', 'Your beaches'],
   mas: ['Más playas cerca de', 'More beaches near'], ninguna: ['No hay playas con ese nombre.', 'No beaches with that name.'],
+  otras: ['Otras playas del mundo', 'Other beaches worldwide'], desde: ['de', 'from'],
   nadaCerca: ['Aquí no hay más playas.', 'No more beaches here.'], buscando: ['Buscando…', 'Searching…'],
   guardar: ['Guardar playa', 'Save beach'], quitar: ['Quitar de tus playas', 'Remove from your beaches'],
   hoy: ['Hoy', 'Today'], ahora: ['ahora', 'now'], nota: ['nota', 'score'],
