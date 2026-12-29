@@ -1,5 +1,5 @@
 // Servidor de la web (Cloudflare Workers). Los archivos de public/ se sirven solos;
-// aquí solo llegan las boyas, porque sus servidores no dejan que las lea otra web desde el navegador.
+// aquí solo llegan las boyas y las noticias, porque sus servidores no dejan que las lea otra web desde el navegador.
 const ICATMAR = ['BUOY_CDCR_WAVE', 'BUOY_TORD_WAVE', 'BUOY_TARR_WAVE', 'BUOY_TORT_WAVE'];
 // Diez minutos de caché, para no pedir de más. Los errores no se guardan.
 const opciones = () => ({ cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 600, '300-599': 0 } }, signal: AbortSignal.timeout(10000) });
@@ -25,12 +25,29 @@ async function noaa() {
   return r.ok ? json(JSON.stringify(leerNoaa(await r.text(), Date.now() / 1000))) : new Response('Sin datos', { status: 502 });
 }
 
+// Titulares de DUKE Surf, de su canal RSS público: solo título, enlace y fecha.
+const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+const texto = s => s.replace(/<!\[CDATA\[|\]\]>/g, '')
+  .replace(/&(?:#x([0-9a-f]{1,6})|#(\d{1,7})|(\w+));/gi, (m, h, n, k) => { const c = h ? parseInt(h, 16) : +n; return k ? ENT[k] ?? m : c <= 0x10ffff ? String.fromCodePoint(c) : ''; }).trim();
+export function leerRss(xml) {
+  return xml.split(/<item[\s>]/).slice(1).map(x => {
+    const v = k => texto(x.match(new RegExp(`<${k}>([\\s\\S]*?)</${k}>`))?.[1] || '');
+    return [v('title'), v('link'), Date.parse(v('pubDate')) / 1000];
+  }).filter(n => n[0] && n[1].startsWith('https://dukesurf.com/') && n[2]).slice(0, 6);
+}
+async function noticias() {
+  const r = await fetch('https://dukesurf.com/feed/', opciones());
+  const l = r.ok ? leerRss(await r.text()) : [];
+  return l.length ? json(JSON.stringify(l)) : new Response('Sin datos', { status: 502 });
+}
+
 export default {
   async fetch(peticion, entorno) {
     const u = new URL(peticion.url);
     try {
       if (u.pathname === '/api/boya') return await boya(u.searchParams.get('id'));
       if (u.pathname === '/api/noaa') return await noaa();
+      if (u.pathname === '/api/noticias') return await noticias();
     } catch { return new Response('Sin datos', { status: 502 }); }
     return entorno.ASSETS.fetch(peticion);
   }
