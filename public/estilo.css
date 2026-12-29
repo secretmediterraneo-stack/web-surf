@@ -83,6 +83,21 @@ footer h2{color:#fff}footer p{margin-top:8px}footer a{color:var(--cielo);text-de
 .modelo b .fl{font-size:20px}
 .nota{font-size:16px}
 footer button{background:var(--panel);color:#fff;border-radius:12px;padding:0 16px}#botonInstalar{margin-top:10px;background:#ff8a3d;color:var(--tinta);font-size:22px;font-weight:800}
+/* Campeonatos y noticias */
+#actualidad{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 32px}
+#campeonatos{grid-column:1/-1}
+#actualidad p{color:var(--suave)}#actualidad p a{color:var(--cielo)}#actualidad section>h3{margin:12px 0 0;font-size:19px;color:var(--suave);font-weight:600}
+.camp{--k:var(--cielo);display:grid;grid-template-columns:98px minmax(0,1fr);align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid #ffffff1f}
+.camp.c1{--k:#ffc27d}.camp.c2{--k:#fff}
+.camp h3{margin:0;font-size:25px;font-weight:800;line-height:1.1}
+#actualidad .camp .dia{color:var(--k);text-align:center;line-height:1.05}.dia b{display:block;font-size:34px;font-weight:800;white-space:nowrap}
+.dia span{display:block;font-size:27px;line-height:1.1}.primero .dia span{font-size:32px}
+.camp.primero{background:var(--panel);border:0;border-radius:16px;padding:16px 14px;margin:12px 0 6px;grid-template-columns:112px minmax(0,1fr)}
+.primero h3{font-size:34px}.primero .dia b{font-size:46px}#actualidad .estado{color:var(--k);font-size:20px;font-weight:800}
+#campeonatos summary{min-height:50px;display:flex;align-items:center;font-size:22px;font-weight:800;color:var(--cielo);cursor:pointer}
+#campeonatos .nota{margin-top:10px}
+#actualidad section>a{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:54px;padding:8px 0;border-bottom:1px solid #ffffff1f;color:#fff;font-size:22px;line-height:1.15;text-decoration:none}
+#actualidad section>a small{flex:none;color:var(--suave);font-size:17px}#actualidad section>a small::after{content:" ↗";color:var(--cielo)}
 /* Buscador */
 dialog{width:min(100%,620px);height:100dvh;max-width:none;max-height:none;margin:0 auto;border:0;padding:0;background:var(--mar);color:#fff;overflow:hidden}
 dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:var(--hondo)}

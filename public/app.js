@@ -193,6 +193,7 @@ function pintarFijo() {
   document.documentElement.lang = idioma ? 'en' : 'es';
   document.title = t('titulo');
   document.querySelectorAll('[data-t]').forEach(x => { x.textContent = t(x.dataset.t); });
+  Actualidad.pintar(idioma);
   $('playa').textContent = pico[0];
   $('abrir').setAttribute('aria-label', `${t('elegir')}: ${pico[0]}`);
   $('idioma').textContent = idioma ? 'ES' : 'EN';

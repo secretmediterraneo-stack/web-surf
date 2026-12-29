@@ -4,7 +4,8 @@ Web de previsión de surf, instalable en la pantalla de inicio. Sin compilación
 
 - `public/`: la web.
 - `public/enlaces.json`: boyas y webcams. Cada webcam es [nombre, fuente, dirección, latitud, longitud]; fuente 0 Nuvoler, 1 Camaramar, 2 Comunitat Valenciana.
-- `servidor/index.js`: función de Cloudflare Workers que lee las boyas de ICATMAR (`/api/boya`) y de la NOAA (`/api/noaa`).
+- `servidor/index.js`: función de Cloudflare Workers que lee las boyas de ICATMAR (`/api/boya`) y de la NOAA (`/api/noaa`), y los titulares de DUKE Surf (`/api/noticias`).
+- `public/campeonatos.json`: fechas de los campeonatos, puestas a mano. Hay que actualizarlas cuando la WSL o la ISA anuncien temporada o cambios.
 - `public/fondos/`: fotos de fondo (`-v` vertical, `-h` horizontal), recortadas y oscurecidas para que se lea el texto. `app.js` elige una según la luz y la altura de la ola. Son de la colección gratuita de Adobe Stock (379505575, 479629622, 509678628, 338796853, 360887748, 1875775915); su licencia no permite repartirlas como archivos sueltos.
 - `npm install` y `npm run dev` para probarla en local.
 - Cloudflare publica cada cambio que llega a la rama de producción.
