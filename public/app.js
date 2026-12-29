@@ -55,6 +55,23 @@ function nombreDia(k, largo) {
 
 // ---- Fondo: una foto según la luz y el tamaño de la ola de la hora elegida ----
 const TONOS = { amanecer: '#6b5a70', atardecer: '#3d4a78', calma: '#0b4f86', ola: '#3a6478', tubo: '#1f5f93', noche: '#0c2a63' };
+// Orilla vista desde arriba: el mar hacia donde mira la playa, la ola entrando y la flecha del viento.
+function brujula(i, s) {
+  const mira = d.pico[3], o = en(d.mar.d, i), v = d.viento && en(d.viento.d, i), r = t('rumbos');
+  const letra = (x, y, k) => `<text x="${x}" y="${y}">${r[k]}</text>`;
+  return `<svg class="brujula" viewBox="-62 -62 124 124" aria-hidden="true"><circle r="45" fill="#0f86a8"/>` +
+    (mira >= 0 ? `<path transform="rotate(${mira})" d="M-45 0A45 45 0 0 0 45 0Q22 7 0 1T-45 0z" fill="#e2b673"/><path transform="rotate(${mira})" d="M-45 0Q-22-6 0 1T45 0" fill="none" stroke="#fff" stroke-width="3"/>` : '') +
+    (o == null ? '' : `<g transform="rotate(${o})" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M-17-36Q0-29 17-36M-14-27Q0-20 14-27M-11-18Q0-11 11-18"/></g>`) +
+    `<circle r="45" fill="none" stroke="#fff" stroke-width="2.500"/>` +
+    (v == null ? '' : `<path transform="rotate(${v})" d="M0 25L-13-4-5-1-5-40 5-40 5-1 13-4z" fill="${colorV(s)}" stroke="#04212d" stroke-width="3" stroke-linejoin="round"/>`) +
+    `<g fill="#fff" font-size="15" font-weight="800" text-anchor="middle">${letra(0, -49, 0)}${letra(54, 5, 2)}${letra(0, 60, 4)}${letra(-54, 5, 6)}</g></svg>`;
+}
+const anillo = n => `<div class="anillo" style="--c:${colorN(n)}"><svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="43" pathLength="10"/><circle class="arco" r="43" pathLength="10" stroke-dasharray="${n.toFixed(1)} 20" transform="rotate(-90)"/></svg><b>${n.toFixed(0)}</b><small>${t('nota')}</small></div>`;
+const ICONOS = {
+  marea: 'M2 9q2.500-3 5 0t5 0 5 0 5 0M2 15q2.500-3 5 0t5 0 5 0 5 0', agua: 'M12 3q6.500 8 6.500 12a6.500 6.500 0 0 1-13 0Q5.500 11 12 3z',
+  aire: 'M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0zM12 9v8', ocaso: 'M3 18h18M7 18a5 5 0 0 1 10 0M12 4v5M9.500 7l2.500 2.500L14.500 7M4 12l1.500 1M20 12l-1.500 1'
+};
+const icono = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONOS[k]}"/></svg>`;
 let fondo = '';
 function cualFondo(i) {
   if (!d) return 'atardecer';
@@ -89,23 +106,25 @@ function pintarAhora() {
   while (hasta < fin && M.vientoEn(d, base + hasta + 1) === s) hasta++;
   const niv = en(m.n, i), sig = en(m.n, i + 1), ocaso = v ? en(v.p, base / 24) : null;
   const prox = M.extremos(m.n, i + 1, i + 15)[0];
+  const sube = niv != null && sig != null ? (prox ? prox.s > 0 : sig >= niv) : null;
+  const casilla = (k, rotulo, valor) => `<div>${icono(k)}<span>${rotulo}</span><b>${valor}</b></div>`;
   $('ahora').innerHTML = `<p class="cuando">${nombreDia(dia, true)}, ${esAhora ? t('ahora') + ' ' + reloj(ahoraS()) : hora(i - base)}</p>
-  <div class="grande"><div class="alto">${ola(en(m.h, i))}<small>${uOla()}</small></div><div class="bola" style="--c:${colorN(n)}">${n.toFixed(0)}<small>${t('nota')}</small></div></div>
+  <div class="grande"><div class="alto">${ola(en(m.h, i))}<small>${uOla()}</small></div>${anillo(n)}</div>
   <div class="linea"><span>${num(en(m.p, i), 0)} s</span><span>${flecha(en(m.d, i))}${t('del')} ${rumbo(en(m.d, i))}</span></div>
-  <div class="viento" style="--c:${colorV(s)}">${s < 0 ? t('sinViento') : `${flecha(en(v.d, i))}<span>${vel(en(v.v, i))} ${uVel()} ${rumbo(en(v.d, i))}<br><small>${t('vcal')[s]}${hasta < fin && hasta > i - base ? ` ${t('hasta')} ${hora(hasta)}` : ''}${en(v.r, i) != null ? ` · ${t('rachas')} ${vel(en(v.r, i))}` : ''}</small></span>`}</div>
-  <div class="pie">
-    <div><span>${t('marea')}${niv != null && sig != null ? ' ' + t((prox ? prox.s > 0 : sig >= niv) ? 'subiendo' : 'bajando') : ''}</span><b>${prox ? t(prox.s > 0 ? 'alta' : 'baja') + ' ' + hora(prox.i) : '–'}</b></div>
-    <div><span>${t('agua')}</span><b>${grados(en(m.a, i))}</b></div><div><span>${t('aire')}</span><b>${grados(v && en(v.a, i))}</b></div>
-    <div><span>${t('ocaso')}</span><b>${ocaso ? reloj(ocaso) : '–'}</b></div></div>`;
+  <div class="viento" style="--c:${colorV(s)}">${brujula(i, s)}<div>${s < 0 ? `<p>${t('sinViento')}</p>` : `<p class="fuerza">${vel(en(v.v, i))}<small> ${uVel()} ${rumbo(en(v.d, i))}</small></p><p class="cal">${t('vcal')[s]}</p><p>${[hasta < fin && hasta > i - base ? `${t('hasta')} ${hora(hasta)}` : '', en(v.r, i) != null ? `${t('rachas')} ${vel(en(v.r, i))}` : ''].filter(Boolean).join(' · ')}</p>`}</div></div>
+  <div class="pie">${casilla('marea', sube == null ? t('marea') : t(sube ? 'mareaSube' : 'mareaBaja'), prox ? t(prox.s > 0 ? 'alta' : 'baja') + ' ' + hora(prox.i) : '–')}${casilla('agua', t('agua'), grados(en(m.a, i)))}${casilla('aire', t('aire'), grados(v && en(v.a, i)))}${casilla('ocaso', t('ocaso'), ocaso ? reloj(ocaso) : '–')}</div>`;
   escena(i);
 }
 
 function pintarDias() {
-  let html = '';
+  let html = '', tope = 0.6;
+  for (let i = medianoche(); i < medianoche() + M.DIAS * 24; i++) tope = Math.max(tope, en(d.mar.h, i) || 0);
   for (let k = 0; k < M.DIAS; k++) {
     if (!hayDia(k)) continue;
-    const base = medianoche() + k * 24, mejor = M.mejorHora(d, base, k ? 0 : Math.min(indiceAhora() - base, M.horasLuz(d, base)[1])), n = M.nota(d, mejor);
-    html += `<button data-i="${mejor}" data-k="${k}" aria-pressed="${k === dia}"><span>${nombreDia(k)}</span><span class="bola" style="--c:${colorN(n)}">${n.toFixed(0)}</span><b>${ola(en(d.mar.h, mejor))}<small> ${uOla()}</small></b><span>${hora(mejor)}</span></button>`;
+    const base = medianoche() + k * 24, mejor = M.mejorHora(d, base, k ? 0 : Math.min(indiceAhora() - base, M.horasLuz(d, base)[1])), n = M.nota(d, mejor), [a, b] = M.tramo(d, base);
+    let minis = '';
+    for (let x = a; x <= b; x++) minis += `<i style="--c:${colorV(M.vientoEn(d, base + x))};height:${Math.max(8, (en(d.mar.h, base + x) || 0) / tope * 100).toFixed(0)}%"></i>`;
+    html += `<button data-i="${mejor}" data-k="${k}" aria-pressed="${k === dia}"><span>${nombreDia(k)}</span><span class="bola" style="--c:${colorN(n)}">${n.toFixed(0)}</span><b>${ola(en(d.mar.h, mejor))}<small> ${uOla()}</small></b><span>${hora(mejor)}</span><span class="minis" aria-hidden="true">${minis}</span></button>`;
   }
   $('dias').innerHTML = html;
 }
