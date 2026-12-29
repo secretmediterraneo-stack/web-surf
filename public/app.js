@@ -306,7 +306,7 @@ function pintarLista() {
       for (const p of ps) { const n = plano(p[0]); if (z || n.includes(q)) r.push([n.startsWith(q) ? 0 : n.includes(q) ? 1 : 2, p, idioma ? ing : es]); }
     }
     r.sort((a, b) => a[0] - b[0]);
-    html = r.slice(0, 80).map(x => boton(x[1], x[2])).join('') || `<p>${t('ninguna')}</p>`;
+    html = r.slice(0, 400).map(x => boton(x[1], x[2])).join('') || `<p>${t('ninguna')}</p>`;
   } else {
     if (fav.length) html += `<h3>${t('favoritas')}</h3>` + fav.map(p => boton(p)).join('');
     html += otras === null ? `<button class="mas" id="mas">${t('mas')} ${esc(pico[0])}</button>` : otras === 0 ? `<p>${t('buscando')}</p>` :
