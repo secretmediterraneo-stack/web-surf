@@ -25,20 +25,31 @@ async function noaa() {
   return r.ok ? json(JSON.stringify(leerNoaa(await r.text(), Date.now() / 1000))) : new Response('Sin datos', { status: 502 });
 }
 
-// Titulares de DUKE Surf, de su canal RSS público: solo título, enlace y fecha.
+// Titulares de los canales RSS públicos de cada medio: solo título, enlace y fecha.
+// [nombre, principio de sus enlaces, canal, cuántos se enseñan]
+const SURF30 = 'https://www.surf30.net/feeds/posts/default';
+const MEDIOS = [
+  ['DUKE Surf', 'https://dukesurf.com/', 'https://dukesurf.com/feed/', 3],
+  ['Surf 30', 'https://www.surf30.net/', SURF30 + '?alt=rss&max-results=8', 3],
+  ['ISA', 'https://isasurf.org/', 'https://isasurf.org/feed/', 2]
+];
+const SELECCION = [['Surf 30', 'https://www.surf30.net/', SURF30 + '/-/Selecci%C3%B3n%20espa%C3%B1ola%20de%20Surf?alt=rss&max-results=4', 3]];
 const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 const texto = s => s.replace(/<!\[CDATA\[|\]\]>/g, '')
   .replace(/&(?:#x([0-9a-f]{1,6})|#(\d{1,7})|(\w+));/gi, (m, h, n, k) => { const c = h ? parseInt(h, 16) : +n; return k ? ENT[k] ?? m : c <= 0x10ffff ? String.fromCodePoint(c) : ''; }).trim();
-export function leerRss(xml) {
+export function leerRss(xml, [medio, web, , cuantos]) {
   return xml.split(/<item[\s>]/, 13).slice(1).map(x => {
     const v = k => texto(x.match(new RegExp(`<${k}>([\\s\\S]*?)</${k}>`))?.[1] || '');
-    return [v('title'), v('link'), Date.parse(v('pubDate')) / 1000];
-  }).filter(n => n[0] && n[1].startsWith('https://dukesurf.com/') && n[2]).slice(0, 6);
+    return [v('title'), v('link'), Date.parse(v('pubDate')) / 1000, medio];
+  }).filter(n => n[0] && !/^inocentada/i.test(n[0]) && n[1].startsWith(web) && n[2]).slice(0, cuantos);
 }
-async function noticias() {
-  const r = await fetch('https://dukesurf.com/feed/', opciones());
-  const l = r.ok ? leerRss(await r.text()) : [];
-  return l.length ? json(JSON.stringify(l)) : new Response('Sin datos', { status: 502 });
+// Si un medio falla, salen los demás.
+async function noticias(medios) {
+  const l = await Promise.all(medios.map(async m => {
+    try { const r = await fetch(m[2], opciones()); return r.ok ? leerRss(await r.text(), m) : []; } catch { return []; }
+  }));
+  const n = l.flat().sort((a, b) => b[2] - a[2]);
+  return n.length ? json(JSON.stringify(n)) : new Response('Sin datos', { status: 502 });
 }
 
 export default {
@@ -47,7 +58,8 @@ export default {
     try {
       if (u.pathname === '/api/boya') return await boya(u.searchParams.get('id'));
       if (u.pathname === '/api/noaa') return await noaa();
-      if (u.pathname === '/api/noticias') return await noticias();
+      if (u.pathname === '/api/noticias') return await noticias(MEDIOS);
+      if (u.pathname === '/api/seleccion') return await noticias(SELECCION);
     } catch { return new Response('Sin datos', { status: 502 }); }
     return entorno.ASSETS.fetch(peticion);
   }
