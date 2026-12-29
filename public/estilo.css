@@ -93,7 +93,7 @@ footer h2{color:#fff}footer p{margin-top:8px}footer a{color:var(--cielo);text-de
 footer button{background:var(--panel);color:#fff;border-radius:12px;padding:0 16px}#botonInstalar{margin-top:10px;background:#ff8a3d;color:var(--tinta);font-size:22px;font-weight:800}
 /* Campeonatos y noticias */
 #actualidad{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 32px}
-#campeonatos{grid-column:1/-1}
+#campeonatos,#instagram{grid-column:1/-1}
 #actualidad p{color:var(--suave)}#actualidad p a{color:var(--cielo)}#actualidad section>h3{margin:12px 0 0;font-size:19px;color:var(--suave);font-weight:600}
 .camp{--k:var(--cielo);display:grid;grid-template-columns:98px minmax(0,1fr);align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid #ffffff1f}
 .camp.c1{--k:#ffc27d}.camp.c2{--k:#fff}
@@ -106,6 +106,10 @@ footer button{background:var(--panel);color:#fff;border-radius:12px;padding:0 16
 #campeonatos .nota{margin-top:10px}
 #actualidad section>a{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:54px;padding:8px 0;border-bottom:1px solid #ffffff1f;color:#fff;font-size:22px;line-height:1.15;text-decoration:none}
 #actualidad section>a small{flex:none;color:var(--suave);font-size:17px}#actualidad section>a small::after{content:" ↗";color:var(--cielo)}
+#actualidad section>a.titular{display:block;padding:11px 0}#actualidad .titular small{display:block;margin-top:3px}#actualidad .titular b{color:#fff}
+#noticias .nota{margin-top:10px}
+.cuentas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+.cuentas a{display:block;background:var(--panel);border-radius:14px;padding:11px 14px;color:#fff;text-decoration:none;font-size:23px;line-height:1.1}.cuentas b{display:block;font-weight:800}.cuentas small{color:var(--suave);font-size:17px;overflow-wrap:anywhere}
 /* Buscador */
 dialog{width:min(100%,620px);height:100dvh;max-width:none;max-height:none;margin:0 auto;border:0;padding:0;background:var(--mar);color:#fff;overflow:hidden}
 dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:var(--hondo)}
