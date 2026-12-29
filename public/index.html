@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mar y olas</title>
+<meta name="claude:search" content="Surf forecast web app called Mar y olas (Sea and Waves), in Spanish and English. Pick a beach and see wave height, period, direction, wind and tide hour by hour for five days, with a score from 0 to 10 and bars coloured green, yellow or red by wind. A sunset sky and rolling sea sit on top, with large numbers.">
+<meta name="description" content="Previsión de surf hora a hora: ola, periodo, viento y marea para cinco días. Surf forecast, hour by hour.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffc27d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mar y olas">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="iconos/192.png">
+<link rel="apple-touch-icon" href="iconos/180.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header id="cielo">
+  <svg id="escena" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <nav>
+    <button id="abrir"><span id="playa">Mar y olas</span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg></button>
+    <button id="guardar" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.3L12 17.1l-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z"/></svg></button>
+    <button id="idioma"></button>
+  </nav>
+  <div id="ahora" aria-live="polite"></div>
+</header>
+<main>
+  <p id="aviso" role="status" hidden></p>
+  <button id="cerca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10.5l7.5 3L13.500 21z"/></svg><span data-t="cerca"></span></button>
+  <div id="datos" hidden>
+    <section><h2 data-t="mejores"></h2><div id="dias"></div></section>
+    <section><div class="cab"><h2 id="titHoras"></h2><p id="leyenda"></p></div>
+      <div id="tabla"><div id="rotulos" aria-hidden="true"></div><div id="horas"></div></div></section>
+    <div id="extra"><section id="boya"></section><section id="modelos"></section><section id="vientos"></section></div>
+  </div>
+</main>
+<footer>
+  <section id="instalar"><h2 data-t="instalar"></h2><button id="botonInstalar" hidden data-t="instalarBoton"></button><p data-t="iphone"></p><p data-t="android"></p></section>
+  <section><p data-t="aviso"></p><p data-t="formula"></p>
+  <p><span data-t="previsionOla"></span>: <button id="media"></button></p>
+  <p><span data-t="unidades"></span>: <button id="unidades"></button></p>
+  <p class="nota"><span data-t="fuentes"></span>: <a href="https://open-meteo.com/">Open-Meteo</a> (DWD, Météo-France, ECMWF, NOAA) · <a href="https://www.icatmar.cat">ICATMAR</a>, ICM-CSIC (CC BY 4.0) · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL)</p></section>
+</footer>
+<dialog id="buscador">
+  <div class="tope"><input id="busca" type="search" autocomplete="off"><button id="cerrar"></button></div>
+  <div id="lista"></div>
+</dialog>
+<!--MUESTRA-->
+<script src="motor.js"></script>
+<script src="textos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
