@@ -284,7 +284,8 @@ function elegir(p) {
 
 // ---- Buscador de playas ----
 let filas = [], otras = null;
-const plano = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+// Sin acentos ni apóstrofos: el iPhone los escribe curvos.
+const plano = s => s.normalize('NFD').replace(/[\u0300-\u036f'’‘ʻʼ`]/g, '').toLowerCase();
 async function traerZonas() {
   if (!zonas) {
     const r = await fetch('playas.json');
@@ -292,6 +293,25 @@ async function traerZonas() {
     zonas = await r.json();
   }
   return zonas;
+}
+// El resto de playas del mundo (OpenStreetMap). Pesa bastante: solo se baja al buscar por nombre.
+let mundo = null, puntos = null;
+async function traerMundo() {
+  if (mundo || muestra) return;
+  mundo = [];
+  try {
+    const r = await fetch('mundo.json');
+    if (!r.ok) throw new Error('mundo ' + r.status);
+    mundo = (await r.json()).map(p => [plano(p[0]), p]);
+    if ($('busca').value) pintarLista();
+  } catch { mundo = null; }
+}
+// Dónde está una playa sin zona: la de la lista que le queda más cerca.
+function juntoA(p) {
+  puntos = puntos || zonas.zonas.flatMap(z => z[2].map(x => [x, z]));
+  let menos = Infinity, m;
+  for (const x of puntos) { const k = M.km(p[1], p[2], x[0][1], x[0][2]); if (k < menos) { menos = k; m = x; } }
+  return `${num(pies ? menos / 1.609 : menos, 0)} ${pies ? 'mi' : 'km'} ${t('desde')} ${m[0][0]}, ${m[1][idioma]}`;
 }
 const boton = (p, sub) => { filas.push(p); return `<button data-p="${filas.length - 1}"><span>${esc(p[0])}</span>${sub ? `<small>${esc(sub)}</small>` : ''}</button>`; };
 
@@ -306,7 +326,13 @@ function pintarLista() {
       for (const p of ps) { const n = plano(p[0]); if (z || n.includes(q)) r.push([n.startsWith(q) ? 0 : n.includes(q) ? 1 : 2, p, idioma ? ing : es]); }
     }
     r.sort((a, b) => a[0] - b[0]);
-    html = r.slice(0, 400).map(x => boton(x[1], x[2])).join('') || `<p>${t('ninguna')}</p>`;
+    html = r.slice(0, 400).map(x => boton(x[1], x[2])).join('');
+    if (q.length > 2 && mundo) {
+      const o = mundo.filter(x => x[0].includes(q)).map(([n, p]) => [n.startsWith(q) ? 0 : 1, M.km(pico[1], pico[2], p[1], p[2]), p]);
+      o.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      if (o.length) html += `<h3>${t('otras')}</h3>` + o.slice(0, 60).map(x => boton(x[2], juntoA(x[2]))).join('');
+    }
+    html = html || `<p>${t('ninguna')}</p>`;
   } else {
     if (fav.length) html += `<h3>${t('favoritas')}</h3>` + fav.map(p => boton(p)).join('');
     html += otras === null ? `<button class="mas" id="mas">${t('mas')} ${esc(pico[0])}</button>` : otras === 0 ? `<p>${t('buscando')}</p>` :
@@ -340,7 +366,7 @@ $('lista').addEventListener('click', async e => {
   try { const r = await M.masPlayas(pico[1], pico[2]); otras = r.length ? r : t('nadaCerca'); } catch { otras = t('fallo'); }
   if (!$('busca').value) pintarLista();
 });
-$('busca').oninput = () => zonas && pintarLista();
+$('busca').oninput = () => { if (zonas) { pintarLista(); if ($('busca').value.trim().length > 2) traerMundo(); } };
 $('abrir').onclick = abrirBuscador;
 $('cerrar').onclick = () => $('buscador').close();
 
