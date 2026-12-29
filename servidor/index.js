@@ -30,7 +30,7 @@ const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 const texto = s => s.replace(/<!\[CDATA\[|\]\]>/g, '')
   .replace(/&(?:#x([0-9a-f]{1,6})|#(\d{1,7})|(\w+));/gi, (m, h, n, k) => { const c = h ? parseInt(h, 16) : +n; return k ? ENT[k] ?? m : c <= 0x10ffff ? String.fromCodePoint(c) : ''; }).trim();
 export function leerRss(xml) {
-  return xml.split(/<item[\s>]/).slice(1).map(x => {
+  return xml.split(/<item[\s>]/, 13).slice(1).map(x => {
     const v = k => texto(x.match(new RegExp(`<${k}>([\\s\\S]*?)</${k}>`))?.[1] || '');
     return [v('title'), v('link'), Date.parse(v('pubDate')) / 1000];
   }).filter(n => n[0] && n[1].startsWith('https://dukesurf.com/') && n[2]).slice(0, 6);
