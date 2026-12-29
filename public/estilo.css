@@ -73,6 +73,8 @@ main section{margin-top:28px}
 #extra .gran{font-size:88px;font-weight:800;line-height:1}.gran small{font-size:32px}
 #extra .dato{font-size:28px;font-weight:800;margin-inline-start:14px}
 #extra p{color:var(--suave)}
+#boya h3{margin:16px 0 0;font-size:19px;color:var(--suave);font-weight:600}
+#boya p a{color:var(--cielo)}#boya>a{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:50px;padding:6px 0;border-bottom:1px solid #ffffff1f;color:#fff;font-size:22px;line-height:1.1;text-decoration:none}#boya>a small{color:var(--suave);font-size:17px;text-align:end}#boya>a small::after{content:" ↗";color:var(--cielo)}
 .modelo{display:grid;grid-template-columns:86px minmax(0,1fr) 74px;align-items:center;gap:10px;margin-top:8px;font-size:21px}
 .modelo i{display:block;height:24px;border-radius:7px;background:var(--cielo)}.modelo b{white-space:nowrap;font-size:30px;font-weight:800;line-height:1;text-align:end}
 footer{background:var(--hondo);box-shadow:0 0 0 100vmax var(--hondo);clip-path:inset(0 -100vmax -100vmax);padding:28px var(--lado) calc(32px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px 32px;color:var(--suave)}

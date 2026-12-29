@@ -3,8 +3,9 @@
 const Motor = (() => {
   const MAR = 'https://marine-api.open-meteo.com/v1/marine';
   const AIRE = 'https://api.open-meteo.com/v1/forecast';
-  // ICATMAR no admite peticiones desde otra web: pasan por servidor/boya.js.
+  // Las boyas no dejan que las lea otra web: las pide servidor/index.js.
   const BOYAS = 'api/boya?id=';
+  const NOAA = 'api/noaa';
   const OSM = 'https://cdn.jsdelivr.net/gh/andresbravog/surf-spots@76dd23922f3d552a6b82c0c0d3186307146860b6/data/';
   const DIAS = 5;
   // Mismo orden que TEXTOS.paises.
@@ -151,13 +152,14 @@ const Motor = (() => {
   async function cargar(pico) {
     const base = { latitude: pico[1].toFixed(4), longitude: pico[2].toFixed(4), timeformat: 'unixtime', timezone: 'auto' };
     const nada = () => null;
+    const cercaDe = lista => lista.map(x => [km(pico[1], pico[2], x[1], x[2]), x]).filter(x => x[0] < 100).sort((x, y) => x[0] - y[0])[0];
     const b = boyaCerca(pico[1], pico[2]);
     const [m, v, f, md, by, vs] = await Promise.all([
       json(MAR, { ...base, hourly: 'wave_height,wave_period,wave_direction,sea_surface_temperature,sea_level_height_msl', forecast_days: DIAS }),
       json(AIRE, { ...base, hourly: 'wind_speed_10m,wind_gusts_10m,wind_direction_10m,temperature_2m', daily: 'sunrise,sunset', cell_selection: 'nearest', forecast_days: DIAS }).catch(nada),
       hayFino(pico) ? json(AIRE, { ...base, hourly: 'wind_speed_10m,wind_direction_10m', models: 'meteofrance_seamless', cell_selection: 'nearest', forecast_days: 2 }).catch(nada) : null,
       json(MAR, { ...base, hourly: 'wave_height', models: aleman(pico) + ',meteofrance_wave,ecmwf_wam,ncep_gfswave016', forecast_days: DIAS }).catch(nada),
-      b ? json(BOYAS + b[0]).catch(nada) : null,
+      b ? json(BOYAS + b[0]).catch(nada) : json(NOAA).catch(nada),
       json(AIRE, { ...base, hourly: 'wind_speed_10m,wind_direction_10m', models: VIENTOS.join(), cell_selection: 'nearest', forecast_days: DIAS }).catch(nada)]);
 
     const h = m.hourly;
@@ -184,8 +186,11 @@ const Motor = (() => {
       const w = vs.hourly;
       d.vientos = { t: w.time[0], v: VIENTOS.map(x => w['wind_speed_10m_' + x]), d: VIENTOS.map(x => w['wind_direction_10m_' + x]) };
     }
-    const fila = by && by.table && by.table.rows.filter(x => x[1] != null).pop();
-    if (fila) d.boya = { n: b[1], z: Date.parse(fila[0]) / 1000, h: fila[1], p: fila[2], d: fila[3] };
+    const fila = b && by && by.table && by.table.rows.filter(x => x[1] != null).pop();
+    if (fila) d.boya = { f: 'ICATMAR', n: b[1], z: Date.parse(fila[0]) / 1000, h: fila[1], p: fila[2], d: fila[3] };
+    // Fuera de Cataluña, la boya de la NOAA más cercana: [número, lat, lon, hora, altura, periodo, dirección].
+    const lejos = !b && by && Array.isArray(by) ? cercaDe(by) : null;
+    if (lejos) d.boya = { f: 'NOAA', n: lejos[1][0], z: lejos[1][3], h: lejos[1][4], p: lejos[1][5], d: lejos[1][6], u: 'https://www.ndbc.noaa.gov/station_page.php?station=' + lejos[1][0] };
     return d;
   }
 

@@ -14,7 +14,7 @@ let pies = leer('pies', false);
 let media = leer('media', true); // combinar los modelos de olas; false = previsión normal de Open-Meteo
 let pico = leer('pico', null);
 let fav = leer('fav', []);
-let crudo = null, d = null, dia = 0, sel = null, turno = 0, cargando = false, zonas = null, visto = null;
+let crudo = null, d = null, dia = 0, sel = null, turno = 0, cargando = false, zonas = null, enlaces = null, visto = null;
 if (muestra) {
   fav = Object.values(muestra.playas).map(x => x.pico);
   if (!pico || !muestra.playas[clave(pico)]) pico = fav[0];
@@ -152,11 +152,24 @@ function pintarVientos() {
     `<div class="modelo"><span>${t('paises')[k]}</span><i style="width:${Math.max(4, v / tope * 100)}%;background:${colorV(M.semaforo(M.tipoViento(d.pico, g), v))}"></i><b>${vel(v)} ${flecha(g)}</b></div>`).join('');
 }
 
+// Boyas y webcams de otras webs, de más cerca a más lejos.
+function pintarDirecto() {
+  const b = d.boya, [, la, lo] = d.pico;
+  const cerca = (l, y, x, tope, n) => (l || []).map(c => [M.km(la, lo, c[y], c[x]), c]).filter(c => c[0] < tope).sort((p, q) => p[0] - q[0]).slice(0, n);
+  const lejos = k => (k = pies ? k / 1.609 : k, (k < 1 ? '< 1' : num(k, 0)) + (pies ? ' mi' : ' km'));
+  const enlace = (url, titulo, sub) => `<a href="${esc(url)}" target="_blank" rel="noopener"><span>${esc(titulo)}</span><small>${esc(sub)}</small></a>`;
+  const FUENTES = [['Nuvoler', 'https://www.nuvoler.com/'], ['Camaramar', 'https://www.camaramar.com/webcam/'], ['Comunitat Valenciana', 'https://www.comunitatvalenciana.com/es/']];
+  const bs = cerca(enlaces?.boyas, 2, 3, 120, 2), cs = cerca(enlaces?.webcams, 3, 4, 25, 5);
+  $('boya').innerHTML = `<h2>${t('directo')}</h2>` +
+    (b ? `<div><span class="gran">${ola(b.h)}<small> ${uOla()}</small></span><span class="dato">${b.p == null ? '' : num(b.p, 0) + ' s '}${b.d == null ? '' : `${flecha(b.d)} ${t('del')} ${rumbo(b.d)}`}</span></div>
+    <p>${t('boyaDe')} ${b.u ? `<a href="${esc(b.u)}" target="_blank" rel="noopener">${esc(b.n)}</a>` : esc(b.n)}, ${t('medida')} ${reloj(b.z)}. ${t('previsto')}: ${ola(en(d.mar.h, indiceAhora()))} ${uOla()}. ${esc(b.f || 'ICATMAR')}</p>` : '') +
+    (bs.length ? `<h3>${t('graficas')}</h3>` + bs.map(([k, x]) => enlace(`https://portus.puertos.es/PortusData/rtChart?station=${x[0]}&params=Hm0&locale=${idioma ? 'en' : 'es'}`, x[1], `Puertos del Estado, ${lejos(k)}`)).join('') : '') +
+    `<h3>${t('webcams')}</h3>` + cs.map(([k, x]) => enlace(FUENTES[x[1]][1] + x[2], x[0], `${FUENTES[x[1]][0]}, ${lejos(k)}`)).join('') +
+    enlace(`https://www.windy.com/-Webcams/webcams?${la.toFixed(3)},${lo.toFixed(3)},11`, t('mapaCams'), 'Windy');
+}
+
 function pintarExtra() {
-  const b = d.boya, md = d.modelos;
-  $('boya').hidden = !b;
-  if (b) $('boya').innerHTML = `<h2>${t('boya')}</h2><div><span class="gran">${ola(b.h)}<small> ${uOla()}</small></span><span class="dato">${num(b.p, 0)} s ${flecha(b.d)} ${t('del')} ${rumbo(b.d)}</span></div>
-    <p>${t('boyaDe')} ${esc(b.n)}, ${t('medida')} ${reloj(b.z)}. ${t('previsto')}: ${ola(en(d.mar.h, indiceAhora()))} ${uOla()}. ICATMAR</p>`;
+  const md = d.modelos;
   const i = md ? M.indice(md.t, 120, ahoraS()) : -1, hs = i < 0 ? [] : md.f.map(f => en(f, i)), hay = hs.filter(h => h != null);
   $('modelos').hidden = hay.length < 2;
   if (hay.length < 2) return;
@@ -191,7 +204,7 @@ function pintar(mover) {
   pintarFijo();
   $('datos').hidden = !d;
   if (!d) { $('ahora').innerHTML = cargando ? `<p class="cuando">${t('cargando')}</p>` : ''; escena(12); return; }
-  pintarAhora(); pintarDias(); pintarHoras(mover); pintarExtra(); pintarVientos();
+  pintarAhora(); pintarDias(); pintarHoras(mover); pintarExtra(); pintarDirecto(); pintarVientos();
 }
 
 function entrar(nuevo) {
@@ -358,5 +371,6 @@ $('botonInstalar').onclick = () => { if (instalador) instalador.prompt(); instal
 if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('instalar').hidden = true;
 if (!muestra && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
+fetch('enlaces.json').then(r => r.ok ? r.json() : null).then(x => { enlaces = x; if (d) pintarDirecto(); }).catch(() => {});
 cargar();
 }

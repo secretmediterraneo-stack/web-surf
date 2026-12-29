@@ -4,5 +4,5 @@
   "name": "web-surf",
   "main": "servidor/index.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "public" }
+  "assets": { "directory": "public", "binding": "ASSETS" }
 }
