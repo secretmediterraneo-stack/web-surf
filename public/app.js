@@ -53,29 +53,33 @@ function nombreDia(k, largo) {
   return s[0].toUpperCase() + s.slice(1) + ' ' + x.getUTCDate();
 }
 
-// ---- Escena: el mar sube con la ola y el cielo cambia con la luz ----
+// ---- Fondo: una foto según la luz y el tamaño de la ola de la hora elegida ----
+const TONOS = { amanecer: '#6b5a70', atardecer: '#3d4a78', calma: '#0b4f86', ola: '#3a6478', tubo: '#1f5f93', noche: '#0c2a63' };
+let fondo = '';
+function cualFondo(i) {
+  if (!d) return 'atardecer';
+  const base = Math.floor(i / 24) * 24, luz = M.horasLuz(d, base), k = i - base, h = en(d.mar.h, i) || 0;
+  if (k < luz[0] || k > luz[1]) return 'noche';
+  if (k <= luz[0] + 1) return 'amanecer';
+  if (k >= luz[1] - 1) return 'atardecer';
+  return h < 0.6 ? 'calma' : h < 1.5 ? 'ola' : 'tubo';
+}
 function escena(i) {
-  const caja = $('cielo'), W = caja.clientWidth, H = caja.clientHeight;
-  if (!W) return;
-  const base = Math.floor(i / 24) * 24, luz = d ? M.horasLuz(d, base) : [8, 18], k = i - base;
-  const noche = !!d && (k < luz[0] || k > luz[1]);
-  caja.classList.toggle('noche', noche);
-  document.querySelector('meta[name=theme-color]').content = noche ? '#0a1638' : '#ff9d5c';
-  const h = d ? en(d.mar.h, i) || 0 : 0.6, amp = Math.min(30, 5 + h * 11), mar = H - 112;
-  const onda = (y, a, l, f, c) => {
-    let p = `M0 ${H}`;
-    for (let x = 0; x <= W + 12; x += 12) p += `L${x} ${(y - a * (Math.sin(x / l + f) + .35 * Math.sin(2 * x / l + 2 * f + .8))).toFixed(1)}`;
-    return `<path d="${p}L${W + 12} ${H}z" fill="${c}"/>`;
-  };
-  const av = Math.max(0, Math.min(1, (k - luz[0]) / (luz[1] - luz[0])));
-  const sx = W * (.12 + .76 * av), sy = mar - 24 - Math.sin(av * Math.PI) * (H * .34);
-  const r = Math.min(44, W * .1), px = W > 700 ? W * .72 : W * .83, py = mar - amp * .5 - 22;
-  const T = pts => pts.map(l => 'M' + l.map(([a, b]) => `${a * 30} ${b * 30}`).join('L')).join('');
-  const cuerpo = noche ? '' : `<g id="surf"><g transform="translate(${px} ${py})"><path d="M-31 15L-18 19 18 22 32 15 18 26-18 24z" fill="#fff"/><g fill="none" stroke="#062330" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="6.500" d="${T([[[.02, -.4], [-.18, .05]], [[-.18, .05], [.3, .2], [.32, .6]], [[-.18, .05], [-.5, .28], [-.42, .6]]])}"/><path stroke-width="4.800" d="${T([[[.02, -.4], [.42, -.3], [.8, -.42]], [[.02, -.4], [-.42, -.42], [-.75, -.18]]])}"/></g><circle cx="4" cy="-22" r="6" fill="#062330"/></g></g>`;
-  $('escena').setAttribute('viewBox', `0 0 ${W} ${H}`);
-  $('escena').innerHTML = (noche ? `<path transform="translate(${W * .88} ${mar - 62})" d="M-8-26A28 28 0 1 0 26 12 24 24 0 0 1-8-26z" fill="#dfe6ff"/>` : `<circle cx="${sx}" cy="${sy}" r="${r}" fill="#fff3cf"/>`) +
-    onda(mar - 6, amp * .6, 70, 1.200, noche ? '#29527c' : '#38b3c4') + onda(mar + 8, amp * .8, 92, 3.400, noche ? '#153c62' : '#138ba3') + cuerpo +
-    onda(mar + 24, amp * .7, 78, 5.200, noche ? '#0c2c4c' : '#0a6680') + onda(mar + 54, 7, 64, 2, '#06303f');
+  if (!d && cargando) return; // enseguida se sabrá qué foto toca
+  const n = cualFondo(i), url = `fondos/${n}-${innerWidth > innerHeight ? 'h' : 'v'}.webp`;
+  if (url === fondo) return;
+  fondo = url;
+  document.querySelector('meta[name=theme-color]').content = TONOS[n];
+  const im = new Image();
+  im.alt = ''; im.src = url;
+  // Entra ya descargada, encima de la anterior. Sin conexión se queda la que hubiera.
+  im.decode().then(() => {
+    if (fondo !== url) return;
+    const viejas = [...$('fondo').children];
+    $('fondo').append(im);
+    im.offsetWidth; im.className = 'ver';
+    setTimeout(() => viejas.forEach(v => v.remove()), 900);
+  }).catch(() => { if (fondo === url) fondo = ''; });
 }
 
 function pintarAhora() {
