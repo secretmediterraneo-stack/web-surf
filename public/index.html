@@ -18,11 +18,12 @@
 <body>
 <header id="cielo">
   <div id="fondo" aria-hidden="true"></div>
-  <p id="marca">Secret Surf</p>
+  <div id="marca"><!-- Mano de hang loose; la línea bajo los dedos es una ola -->
+    <svg viewBox="2 5 60 58" aria-hidden="true"><mask id="mano"><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path fill="#fff" stroke-width="4" d="M20 35h24v4c0 5-2 8-3 13v8H24v-8c-3-4-4-8-4-13z"/><path stroke-width="9.5" d="M24 48C16 44 11 37 6.800 29M42 38C48 31 53 22 56.500 12"/><path stroke-width="8.400" d="M21.700 23v12M31 20v15M40.300 23v12"/></g><path fill="none" stroke="#000" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" d="M26.350 16v20.500M35.650 16v20.500M17 40c3 2 6 1.500 9.300 0 3 2 6.300 2 9.300 0 3 1.500 5.400 1.500 8.400-1"/></mask><path fill="currentColor" mask="url(#mano)" d="M0 0h64v64H0z"/></svg>
+    <strong>Secret Surf</strong><button id="idioma"></button></div>
   <nav>
     <button id="abrir"><span id="playa">Secret Surf</span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg></button>
     <button id="guardar" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.3L12 17.1l-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z"/></svg></button>
-    <button id="idioma"></button>
   </nav>
   <div id="ahora" aria-live="polite"></div>
 </header>

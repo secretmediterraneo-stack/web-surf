@@ -17,13 +17,14 @@ header>*,main,footer{max-width:1080px;margin-inline:auto}
 #fondo{position:absolute;inset:0 0 auto;height:100%;max-width:none;background:linear-gradient(120deg,#0b3a66,#0f6f8c);overflow:hidden}
 #fondo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s}#fondo img.ver{opacity:1}
 #marca,nav,.cuando,.grande,.linea{color:#fff;text-shadow:0 1px 3px #071c2799,0 2px 16px #071c2780}
-#marca{position:relative;padding:0 var(--lado);font-size:17px;font-weight:700;line-height:1.2}
+#marca{position:relative;display:flex;align-items:center;gap:10px;margin-bottom:6px;padding:0 var(--lado) 8px;font-size:30px;line-height:1}
+#marca::after{content:"";position:absolute;inset:auto var(--lado) 0;height:1px;background:#ffffff80}#marca svg{flex:none;width:42px}
 nav{position:relative;display:flex;align-items:center;gap:6px;padding:0 var(--lado)}
 #abrir{flex:0 1 auto;display:flex;align-items:center;gap:10px;font-size:clamp(28px,8vw,40px);font-weight:700;line-height:1;text-align:start}
 #playa{overflow-wrap:anywhere}
 #abrir svg{flex:none;width:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #guardar{flex:none;width:44px;margin-inline-end:auto}#guardar svg{width:26px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}#guardar[aria-pressed=true] svg{fill:currentColor}
-#idioma{flex:none;min-width:48px;border-radius:24px;background:#fff;color:var(--tinta);text-shadow:none;font-weight:700;padding:0 12px}
+#idioma{flex:none;margin-left:auto;font-size:17px;min-width:48px;border-radius:24px;background:#fff;color:var(--tinta);text-shadow:none;font-weight:700;padding:0 12px}
 #ahora{padding:4px var(--lado) 0;min-height:70px}#ahora>*{position:relative}
 #ahora .cuando{font-size:22px;font-weight:700}
 .grande{display:flex;align-items:center;justify-content:space-between;gap:12px}
