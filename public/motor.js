@@ -78,11 +78,11 @@ const Motor = (() => {
     return [n, Math.max(n, Math.round(nota({ ...d, viento: { v: d.viento.v.map(() => 0), d: [] } }, i) / 2))];
   }
 
-  // Fuerza de la ola: energía que trae por metro de costa, en kW/m. h en metros, p en segundos.
-  const fuerza = (h, p) => h == null || p == null ? null : 0.49 * h * h * p;
+  // Fuerza de la ola: energía de una ola por metro de cresta, en kJ (ρg²h²p²/16π). h en metros, p en segundos.
+  const fuerza = (h, p) => h == null || p == null ? null : 1.96 * h * h * p * p;
 
   // 0 floja, 1 media, 2 fuerte, 3 muy fuerte, -1 sin dato.
-  const nivelFuerza = f => f == null ? -1 : f < 2 ? 0 : f < 8 ? 1 : f < 25 ? 2 : 3;
+  const nivelFuerza = f => f == null ? -1 : f < 100 ? 0 : f < 300 ? 1 : f < 1000 ? 2 : 3;
 
   // Hora local, con minutos, de amanecer ('s') u ocaso ('p') del día que empieza en base.
   function horaSol(d, clave, base) {
