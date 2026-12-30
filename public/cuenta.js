@@ -3,7 +3,7 @@
 const Cuenta = (() => {
   // La dirección antigua no tiene usuarios: los manda a la nueva, con las playas que ya tuvieran guardadas.
   const VIEJA = location.hostname.startsWith('web-surf.'), NUEVA = 'https://secret-surf.secretmediterraneo.workers.dev/';
-  let w = null, yo = null, spots = [], error = '', nota = '', borrando = false, ocupado = false, escrito = '', enviando = false;
+  let w = null, yo = null, spots = [], error = '', nota = '', borrando = false, recuperando = false, codigo = '', ocupado = false, escrito = '', enviando = false;
   const $ = id => document.getElementById(id);
 
   const deB64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
@@ -24,7 +24,7 @@ const Cuenta = (() => {
     const p = pendientes(), l = cuenta.playas.filter(x => !(w.clave(x) in p));
     w.ponerFav([...l, ...Object.values(p).filter(Boolean)]);
   }
-  function fuera() { yo = null; spots = []; w.poner('yo', null); w.poner('pend', {}); pintar(); }
+  function fuera() { yo = null; spots = []; codigo = ''; w.poner('yo', null); w.poner('pend', {}); pintar(); }
 
   async function sincronizar() {
     if (!yo || enviando) return;
@@ -50,10 +50,11 @@ const Cuenta = (() => {
     sincronizar();
   }
 
-  async function llave(nombre) {
-    const o = await api('POST', '/reto', nombre === undefined ? {} : { nombre });
+  // datos: { nombre } para hacerse usuario, { codigo } para recuperar la cuenta, {} para entrar.
+  async function llave(datos) {
+    const o = await api('POST', '/reto', datos);
     o.challenge = deB64(o.challenge);
-    const alta = nombre !== undefined;
+    const alta = 'nombre' in datos || 'codigo' in datos;
     for (const k of ['excludeCredentials', 'allowCredentials']) if (o[k]) o[k] = o[k].map(c => ({ ...c, id: deB64(c.id) }));
     if (alta) o.user.id = deB64(o.user.id);
     const c = await (alta ? navigator.credentials.create({ publicKey: o }) : navigator.credentials.get({ publicKey: o }));
@@ -63,14 +64,16 @@ const Cuenta = (() => {
       response: alta ? { clientDataJSON: b64(r.clientDataJSON), attestationObject: b64(r.attestationObject) }
         : { clientDataJSON: b64(r.clientDataJSON), authenticatorData: b64(r.authenticatorData), signature: b64(r.signature), userHandle: si(r.userHandle) }
     };
-    mostrar(await api('POST', alta ? '/alta' : '/entrar', { credencial, playas: w.fav().slice(0, 100) }));
+    const x = await api('POST', alta ? '/alta' : '/entrar', { credencial, playas: w.fav().slice(0, 100) });
+    codigo = x.codigo || ''; recuperando = false; escrito = '';
+    mostrar(x);
   }
 
   async function hacer(f) {
     if (ocupado) return;
     ocupado = true; error = nota = ''; ficha();
     try { await f(); } catch (e) {
-      error = e.estado === 429 ? 'esperaPoco' : e.message === 'desconocido' ? 'noExiste' : e.message === 'nombre' ? 'faltaNombre' : ['NotAllowedError', 'AbortError'].includes(e.name) ? 'noEntra' : 'falloCuenta';
+      error = e.estado === 429 ? 'esperaPoco' : e.message === 'desconocido' ? 'noExiste' : e.message === 'codigo' ? 'codigoMalo' : e.message === 'nombre' ? 'faltaNombre' : ['NotAllowedError', 'AbortError'].includes(e.name) ? 'noEntra' : 'falloCuenta';
       if (e.estado === 401) fuera();
     }
     ocupado = false; ficha();
@@ -81,28 +84,49 @@ const Cuenta = (() => {
     $('cuentaTit').textContent = t('cuenta'); $('cerrarCuenta').textContent = t('cerrar');
     const pie = `<p class="error" role="alert">${error ? t(error) : ''}</p>${nota ? `<p class="nota" role="status">${t(nota)}</p>` : ''}`;
     const privado = `<p class="nota"><a href="/privacidad">${t('privacidad')}</a></p>`;
+    if (yo && codigo) {
+      $('ficha').innerHTML = `<h3>${t('tuCodigo')}</h3><p>${t('codigoPara')}</p><p class="codigo">${codigo}</p><button class="boton" data-que="guardarCodigo">${t(navigator.share ? 'codigoGuardar' : 'codigoCopiar')}</button><button class="boton claro" data-que="codigoListo">${t('codigoListo')}</button>${pie}`;
+      return;
+    }
+    if (!yo && recuperando) {
+      $('ficha').innerHTML = `<h3>${t('recuperar')}</h3><p>${t('recuperarComo')}</p><form><label>${t('elCodigo')}<input name="codigo" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(escrito)}"></label><button class="boton"${no}>${t('recuperarYa')}</button></form>
+        <button class="boton claro" data-que="noRecuperar"${no}>${t('cancelar')}</button>${pie}${privado}`;
+      return;
+    }
     if (!yo) {
       $('ficha').innerHTML = `<h3>${t('hazte')}</h3><p>${t('sinClave')}</p>` + (window.PublicKeyCredential
         ? `<form><label>${t('tuNombre')}<input name="nombre" maxlength="30" autocomplete="nickname" value="${esc(escrito)}"></label><button class="boton"${no}>${t('crear')}</button></form>
-        <button class="boton claro" data-que="entrar"${no}>${t('yaTengo')}</button>${pie}` : `<p class="error">${t('sinLlaves')}</p>`) + privado;
+        <button class="boton claro" data-que="entrar"${no}>${t('yaTengo')}</button><button class="enlace" data-que="recuperar"${no}>${t('recuperar')}</button>${pie}` : `<p class="error">${t('sinLlaves')}</p>`) + privado;
       return;
     }
     const suyos = new Set(spots.map(s => w.clave([0, s.lat, s.lon]))), l = w.fav().map((p, k) => [p, k]).filter(([p]) => !suyos.has(w.clave(p)));
     $('ficha').innerHTML = `<h3>${t('hola')}, ${esc(yo.nombre)}</h3><p>${t(l.length || spots.length ? 'otroAparato' : 'tocaEstrella')}</p>
       <ul>${l.map(([p, k]) => `<li><span>${esc(p[0])}${p[4] ? ' 🤫' : ''}</span><button data-quitar="${k}" aria-label="${t('quitarEsta')}: ${esc(p[0])}">${t('quitarEsta')}</button></li>`).join('')}</ul>${spots.length ? `<h4>${t('tusSpots')} 🤫</h4><p>${t('spotsPrivados')}</p><ul>${spots.map((s, k) => `<li><span>${esc(s.nombre)}${s.publicado ? `<small>${t('spotPublicado')}</small>` : ''}${s.notas ? `<small>${esc(s.notas)}</small>` : ''}</span><button data-spot="${k}" aria-label="${t('quitarSpot')}: ${esc(s.nombre)}"${no}>${t('quitarSpot')}</button></li>`).join('')}</ul>` : ''}${pie}
-      <button class="boton" data-que="salir"${no}>${t('salir')}</button>` + (borrando
+      <button class="boton claro" data-que="otroCodigo"${no}>${t('otroCodigo')}</button><button class="boton" data-que="salir"${no}>${t('salir')}</button>` + (borrando
         ? `<p class="error">${t('borrarSeguro')}</p><button class="boton peligro" data-que="borrarSi"${no}>${t('borrarSi')}</button><button class="boton claro" data-que="cancelar">${t('cancelar')}</button>`
         : `<button class="boton claro" data-que="borrar"${no}>${t('borrar')}</button>`) + privado;
   }
 
   const ACCIONES = {
-    entrar: () => hacer(async () => { await llave(); await traerSpots(); }),
+    entrar: () => hacer(async () => { await llave({}); await traerSpots(); }),
     // Antes de salir se guarda lo pendiente. Las playas se quitan de este aparato y siguen en la cuenta.
     salir: () => hacer(async () => {
       await sincronizar();
       if (yo && Object.keys(pendientes()).length) throw new Error('pendiente');
       await api('POST', '/salir', {}); fuera(); w.ponerFav([]);
     }),
+    recuperar: () => { recuperando = true; escrito = error = nota = ''; ficha(); },
+    noRecuperar: () => { recuperando = false; escrito = error = ''; ficha(); },
+    otroCodigo: () => hacer(async () => { codigo = (await api('POST', '/codigo', {})).codigo; }),
+    guardarCodigo: async () => {
+      const x = `${w.t('codigoTexto')}: ${codigo}`;
+      try {
+        if (navigator.share) await navigator.share({ text: x }); else await navigator.clipboard.writeText(x);
+        error = ''; nota = navigator.share ? '' : 'codigoCopiado';
+      } catch (e) { if (e.name === 'AbortError') return; nota = ''; error = 'codigoAMano'; }
+      ficha();
+    },
+    codigoListo: () => { codigo = error = nota = ''; ficha(); traerSpots(); },
     borrar: () => { borrando = true; ficha(); },
     cancelar: () => { borrando = false; ficha(); },
     borrarSi: () => hacer(async () => { await api('DELETE', ''); borrando = false; fuera(); nota = 'borrada'; })
@@ -121,7 +145,7 @@ const Cuenta = (() => {
 
   function abrir() {
     if (VIEJA) { location.href = enlace(); return; }
-    error = nota = ''; borrando = false; ficha(); $('cuenta').showModal(); traerSpots();
+    error = nota = escrito = ''; borrando = recuperando = false; ficha(); $('cuenta').showModal(); traerSpots();
   }
   const enlace = () => NUEVA + (w.fav().length ? '#playas=' + encodeURIComponent(JSON.stringify(w.fav())) : '');
 
@@ -156,7 +180,7 @@ const Cuenta = (() => {
     $('usuario').onclick = abrir;
     $('cerrarCuenta').onclick = () => $('cuenta').close();
     $('ficha').oninput = e => { escrito = e.target.value; };
-    $('ficha').onsubmit = e => { e.preventDefault(); if (escrito.trim()) hacer(() => llave(escrito.trim())); else { error = 'faltaNombre'; ficha(); } };
+    $('ficha').onsubmit = e => { e.preventDefault(); const x = escrito.trim(); if (x) hacer(() => llave(recuperando ? { codigo: x } : { nombre: x })); else { error = recuperando ? 'codigoMalo' : 'faltaNombre'; ficha(); } };
     $('ficha').onclick = e => {
       const b = e.target.closest('button');
       if (!b) return;

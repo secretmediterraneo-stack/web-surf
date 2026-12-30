@@ -9,6 +9,10 @@ const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, 
 const deB64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 const alAzar = n => b64(crypto.getRandomValues(new Uint8Array(n)));
 const huella = async s => b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
+// Código de recuperación: 16 letras y números sin los que se confunden (80 bits). Solo se guarda su huella.
+const LETRAS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const codigoNuevo = () => [...crypto.getRandomValues(new Uint8Array(16))].map(x => LETRAS[x % 32]).join('').replace(/(.{4})(?=.)/g, '$1-');
+const huellaCodigo = c => huella('codigo:' + String(c).toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1'));
 const clave = p => p[1].toFixed(3) + ',' + p[2].toFixed(3);
 class Fallo extends Error { constructor(estado, que) { super(que); this.estado = estado; } }
 
@@ -34,13 +38,14 @@ export class Cuentas extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
-    this.sql.exec(`CREATE TABLE IF NOT EXISTS usuarios (id TEXT PRIMARY KEY, nombre TEXT NOT NULL, playas TEXT NOT NULL, creado INTEGER NOT NULL);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS usuarios (id TEXT PRIMARY KEY, nombre TEXT NOT NULL, playas TEXT NOT NULL, creado INTEGER NOT NULL, codigo TEXT NOT NULL);
+      CREATE UNIQUE INDEX IF NOT EXISTS usuarios_codigo ON usuarios (codigo);
       CREATE TABLE IF NOT EXISTS llaves (id TEXT PRIMARY KEY, usuario TEXT NOT NULL, publica TEXT NOT NULL, contador INTEGER NOT NULL);
       CREATE INDEX IF NOT EXISTS llaves_usuario ON llaves (usuario);
       CREATE TABLE IF NOT EXISTS sesiones (id TEXT PRIMARY KEY, usuario TEXT NOT NULL, caduca INTEGER NOT NULL);
       CREATE INDEX IF NOT EXISTS sesiones_usuario ON sesiones (usuario);
       CREATE INDEX IF NOT EXISTS sesiones_caduca ON sesiones (caduca);
-      CREATE TABLE IF NOT EXISTS retos (id TEXT PRIMARY KEY, usuario TEXT, nombre TEXT, caduca INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS retos (id TEXT PRIMARY KEY, usuario TEXT, nombre TEXT, caduca INTEGER NOT NULL, codigo TEXT);
       CREATE INDEX IF NOT EXISTS retos_caduca ON retos (caduca);`);
   }
 
@@ -78,6 +83,11 @@ export class Cuentas extends DurableObject {
     }
     if (!s) return responder({ error: 'sesion' }, 401, galletas('', 0));
     if (que === 'GET ') return responder(this.usuario(s.usuario), 200, s.cookies);
+    if (que === 'POST /codigo') {
+      const codigo = codigoNuevo();
+      this.sql.exec('UPDATE usuarios SET codigo = ? WHERE id = ?', await huellaCodigo(codigo), s.usuario);
+      return responder({ codigo }, 200, s.cookies);
+    }
     if (que === 'POST /playas') return this.cambiar(s, cuerpo);
     if (que === 'DELETE ') {
       this.ctx.storage.transactionSync(() => {
@@ -89,26 +99,33 @@ export class Cuentas extends DurableObject {
     throw new Fallo(404, 'ruta');
   }
 
-  // Con nombre, para hacerse usuario; sin nombre, para entrar.
-  async reto(peticion, u, { nombre }) {
+  // Con nombre, para hacerse usuario; con código, para recuperar la cuenta con una llave nueva; sin nada, para entrar.
+  async reto(peticion, u, { nombre, codigo }) {
     const ahora = Date.now(), ip = peticion.headers.get('cf-connecting-ip') || '';
     for (const [k, v] of this.intentos) if (v.hasta < ahora) this.intentos.delete(k);
     const n = this.intentos.get(ip) || { veces: 0, hasta: ahora + RETO };
     if (++n.veces > MAX_INTENTOS) throw new Fallo(429, 'intentos');
     this.intentos.set(ip, n);
 
-    let opciones, id = null, limpio = null;
-    if (nombre !== undefined) {
+    let opciones, id = null, limpio = null, h = null;
+    if (codigo !== undefined) {
+      h = await huellaCodigo(codigo);
+      const x = this.una('SELECT id, nombre FROM usuarios WHERE codigo = ?', h);
+      if (!x) throw new Fallo(404, 'codigo');
+      id = x.id; limpio = x.nombre;
+    } else if (nombre !== undefined) {
       limpio = String(nombre).replace(/[\p{C}\s]+/gu, ' ').trim();
       if (!limpio || [...limpio].length > 30) throw new Fallo(400, 'nombre');
       id = alAzar(16);
+    }
+    if (id) {
       opciones = await generateRegistrationOptions({
         rpName: 'Secret Surf', rpID: u.hostname, userID: deB64(id), userName: limpio, userDisplayName: limpio, attestationType: 'none',
         authenticatorSelection: { residentKey: 'required', userVerification: 'preferred' }
       });
     } else opciones = await generateAuthenticationOptions({ rpID: u.hostname, userVerification: 'preferred' });
     this.sql.exec('DELETE FROM retos WHERE caduca < ?', ahora);
-    this.sql.exec('INSERT INTO retos VALUES (?, ?, ?, ?)', opciones.challenge, id, limpio, ahora + RETO);
+    this.sql.exec('INSERT INTO retos VALUES (?, ?, ?, ?, ?)', opciones.challenge, id, limpio, ahora + RETO, h);
     return responder(opciones);
   }
 
@@ -128,14 +145,19 @@ export class Cuentas extends DurableObject {
       v = await verifyRegistrationResponse({ response: credencial, expectedChallenge: reto.id, expectedOrigin: u.origin, expectedRPID: u.hostname, requireUserVerification: false });
     } catch { throw new Fallo(400, 'credencial'); }
     if (!v.verified) throw new Fallo(400, 'credencial');
-    const c = v.registrationInfo.credential, s = await this.sesionNueva();
+    const c = v.registrationInfo.credential, s = await this.sesionNueva(), codigo = codigoNuevo(), h = await huellaCodigo(codigo);
     this.ctx.storage.transactionSync(() => {
       if (this.una('SELECT 1 FROM llaves WHERE id = ?', c.id)) throw new Fallo(409, 'credencial');
-      this.sql.exec('INSERT INTO usuarios VALUES (?, ?, ?, ?)', reto.usuario, reto.nombre, JSON.stringify(l), Date.now());
+      if (reto.codigo) {
+        // Recuperar: el código se gasta, y las llaves y sesiones anteriores dejan de valer por si el móvil perdido lo tiene otra persona.
+        if (!this.una('UPDATE usuarios SET codigo = ? WHERE id = ? AND codigo = ? RETURNING id', h, reto.usuario, reto.codigo)) throw new Fallo(404, 'codigo');
+        for (const t of ['llaves', 'sesiones']) this.sql.exec(`DELETE FROM ${t} WHERE usuario = ?`, reto.usuario);
+        this.aplicar(reto.usuario, l, []);
+      } else this.sql.exec('INSERT INTO usuarios VALUES (?, ?, ?, ?, ?)', reto.usuario, reto.nombre, JSON.stringify(l), Date.now(), h);
       this.sql.exec('INSERT INTO llaves VALUES (?, ?, ?, ?)', c.id, reto.usuario, b64(c.publicKey), c.counter);
       this.sql.exec('INSERT INTO sesiones VALUES (?, ?, ?)', s.id, reto.usuario, s.caduca);
     });
-    return responder(this.usuario(reto.usuario), 200, s.cookies);
+    return responder({ ...this.usuario(reto.usuario), codigo }, 200, s.cookies);
   }
 
   // Las playas que hubiera en el aparato se suman a las de la cuenta.
