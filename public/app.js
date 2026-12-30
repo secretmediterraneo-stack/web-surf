@@ -35,7 +35,7 @@ const local = s => new Date((s + d.mar.o) * 1000);
 const reloj = s => { const x = local(s), h = x.getUTCHours(), m = String(x.getUTCMinutes()).padStart(2, '0'); return doce() ? `${h % 12 || 12}:${m} ${h < 12 ? 'am' : 'pm'}` : `${h}:${m}`; };
 // Hacia dónde va la ola o el viento: el dato dice de dónde viene.
 const flecha = g => g == null ? '' : `<svg class="fl" viewBox="-10 -10 20 20" aria-hidden="true"><path transform="rotate(${(+g + 180) % 360})" d="M0-9L6.500 7 0 3.500-6.500 7z"/></svg>`;
-const fuerzaEn = i => M.fuerza(en(d.mar.h, i), en(d.mar.p, i));
+const fuerzaEn = i => M.fuerza(d, i);
 // A partir de 100, de diez en diez: más detalle sería fingir precisión.
 const numF = f => num(f != null && f >= 100 ? Math.round(f / 10) * 10 : f, 0);
 // Cuatro rayas, tantas llenas como fuerza tenga la ola.
