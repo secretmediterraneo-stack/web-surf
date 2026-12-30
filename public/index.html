@@ -30,12 +30,15 @@
 </header>
 <main>
   <p id="aviso" role="status" hidden></p>
+  <div id="hoy" hidden>
+    <section><div class="cab"><h2 id="titHoras"></h2><p id="leyenda"></p></div>
+      <div id="tabla"><div id="rotulos" aria-hidden="true"></div><div id="horas"></div></div></section>
+  </div>
+  <div id="detalle" hidden></div>
   <button id="cerca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10.5l7.5 3L13.500 21z"/></svg><span data-t="cerca"></span></button>
   <a id="irPaises" href="/playas" data-t="hispano">Surf en España y Latinoamérica</a>
   <div id="datos" hidden>
     <section><h2 data-t="mejores"></h2><div id="dias"></div></section>
-    <section><div class="cab"><h2 id="titHoras"></h2><p id="leyenda"></p></div>
-      <div id="tabla"><div id="rotulos" aria-hidden="true"></div><div id="horas"></div></div></section>
     <section id="comparar"></section>
     <div id="extra"><section id="boya"></section><section id="modelos"></section><section id="vientos"></section></div>
   </div>
