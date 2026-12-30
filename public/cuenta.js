@@ -1,0 +1,164 @@
+// Usuario y playas favoritas: la sección «Tus playas» y la ficha de la cuenta. El servidor está en servidor/cuentas.js.
+// Sin usuario, las playas se guardan solo en el aparato. Con usuario, además, en su cuenta.
+const Cuenta = (() => {
+  // La dirección antigua no tiene usuarios: los manda a la nueva, con las playas que ya tuvieran guardadas.
+  const VIEJA = location.hostname.startsWith('web-surf.'), NUEVA = 'https://secret-surf.secretmediterraneo.workers.dev/';
+  let w = null, yo = null, error = '', nota = '', borrando = false, ocupado = false, escrito = '', enviando = false;
+  const $ = id => document.getElementById(id);
+
+  const deB64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+  async function api(metodo, ruta, datos) {
+    const r = await fetch('/api/cuenta' + ruta, { method: metodo, body: datos && JSON.stringify(datos), signal: AbortSignal.timeout(15000) });
+    const x = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(x.error || 'servidor'), { estado: r.status });
+    return x;
+  }
+
+  // Los cambios pendientes sobreviven sin conexión: { clave: playa } para añadir, { clave: 0 } para quitar.
+  const pendientes = () => w.leer('pend', {});
+  function mostrar(cuenta) {
+    yo = { nombre: cuenta.nombre }; w.poner('yo', yo);
+    // Si se ha tocado algo mientras contestaba el servidor, manda lo tocado.
+    const p = pendientes(), l = cuenta.playas.filter(x => !(w.clave(x) in p));
+    w.ponerFav([...l, ...Object.values(p).filter(Boolean)]);
+  }
+  function fuera() { yo = null; w.poner('yo', null); w.poner('pend', {}); pintar(); }
+
+  async function sincronizar() {
+    if (!yo || enviando) return;
+    enviando = true;
+    try {
+      let p;
+      do {
+        p = pendientes();
+        const cs = Object.keys(p);
+        const r = cs.length ? await api('POST', '/playas', { mas: cs.filter(c => p[c]).map(c => p[c]), menos: cs.filter(c => !p[c]) }) : await api('GET', '');
+        const q = pendientes();
+        cs.forEach(c => { if (JSON.stringify(q[c]) === JSON.stringify(p[c])) delete q[c]; });
+        w.poner('pend', q);
+        mostrar(r);
+      } while (Object.keys(pendientes()).length);
+    } catch (e) { if (e.estado === 401) fuera(); } // sin conexión: se vuelve a intentar al volver
+    enviando = false;
+  }
+
+  function cambio(playa, dentro) {
+    if (!yo) return;
+    w.poner('pend', { ...pendientes(), [w.clave(playa)]: dentro ? playa : 0 });
+    sincronizar();
+  }
+
+  async function llave(nombre) {
+    const o = await api('POST', '/reto', nombre === undefined ? {} : { nombre });
+    o.challenge = deB64(o.challenge);
+    const alta = nombre !== undefined;
+    for (const k of ['excludeCredentials', 'allowCredentials']) if (o[k]) o[k] = o[k].map(c => ({ ...c, id: deB64(c.id) }));
+    if (alta) o.user.id = deB64(o.user.id);
+    const c = await (alta ? navigator.credentials.create({ publicKey: o }) : navigator.credentials.get({ publicKey: o }));
+    const r = c.response, si = x => x ? b64(x) : undefined;
+    const credencial = {
+      id: c.id, rawId: b64(c.rawId), type: c.type, clientExtensionResults: {},
+      response: alta ? { clientDataJSON: b64(r.clientDataJSON), attestationObject: b64(r.attestationObject) }
+        : { clientDataJSON: b64(r.clientDataJSON), authenticatorData: b64(r.authenticatorData), signature: b64(r.signature), userHandle: si(r.userHandle) }
+    };
+    mostrar(await api('POST', alta ? '/alta' : '/entrar', { credencial, playas: w.fav().slice(0, 100) }));
+  }
+
+  async function hacer(f) {
+    if (ocupado) return;
+    ocupado = true; error = nota = ''; ficha();
+    try { await f(); } catch (e) {
+      error = e.estado === 429 ? 'esperaPoco' : e.message === 'desconocido' ? 'noExiste' : e.message === 'nombre' ? 'faltaNombre' : ['NotAllowedError', 'AbortError'].includes(e.name) ? 'noEntra' : 'falloCuenta';
+      if (e.estado === 401) fuera();
+    }
+    ocupado = false; ficha();
+  }
+
+  function ficha() {
+    const { t, esc } = w, no = ocupado ? ' disabled' : '';
+    $('cuentaTit').textContent = t('cuenta'); $('cerrarCuenta').textContent = t('cerrar');
+    const pie = `<p class="error" role="alert">${error ? t(error) : ''}</p>${nota ? `<p class="nota" role="status">${t(nota)}</p>` : ''}`;
+    const privado = `<p class="nota"><a href="/privacidad">${t('privacidad')}</a></p>`;
+    if (!yo) {
+      $('ficha').innerHTML = `<h3>${t('hazte')}</h3><p>${t('sinClave')}</p>` + (window.PublicKeyCredential
+        ? `<form><label>${t('tuNombre')}<input name="nombre" maxlength="30" autocomplete="nickname" value="${esc(escrito)}"></label><button class="boton"${no}>${t('crear')}</button></form>
+        <button class="boton claro" data-que="entrar"${no}>${t('yaTengo')}</button>${pie}` : `<p class="error">${t('sinLlaves')}</p>`) + privado;
+      return;
+    }
+    const l = w.fav();
+    $('ficha').innerHTML = `<h3>${t('hola')}, ${esc(yo.nombre)}</h3><p>${t(l.length ? 'otroAparato' : 'tocaEstrella')}</p>
+      <ul>${l.map((p, k) => `<li><span>${esc(p[0])}</span><button data-quitar="${k}" aria-label="${t('quitarEsta')}: ${esc(p[0])}">${t('quitarEsta')}</button></li>`).join('')}</ul>${pie}
+      <button class="boton" data-que="salir"${no}>${t('salir')}</button>` + (borrando
+        ? `<p class="error">${t('borrarSeguro')}</p><button class="boton peligro" data-que="borrarSi"${no}>${t('borrarSi')}</button><button class="boton claro" data-que="cancelar">${t('cancelar')}</button>`
+        : `<button class="boton claro" data-que="borrar"${no}>${t('borrar')}</button>`) + privado;
+  }
+
+  const ACCIONES = {
+    entrar: () => hacer(() => llave()),
+    // Antes de salir se guarda lo pendiente. Las playas se quitan de este aparato y siguen en la cuenta.
+    salir: () => hacer(async () => {
+      await sincronizar();
+      if (yo && Object.keys(pendientes()).length) throw new Error('pendiente');
+      await api('POST', '/salir', {}); fuera(); w.ponerFav([]);
+    }),
+    borrar: () => { borrando = true; ficha(); },
+    cancelar: () => { borrando = false; ficha(); },
+    borrarSi: () => hacer(async () => { await api('DELETE', ''); borrando = false; fuera(); nota = 'borrada'; })
+  };
+
+  function abrir() {
+    if (VIEJA) { location.href = enlace(); return; }
+    error = nota = ''; borrando = false; ficha(); $('cuenta').showModal();
+  }
+  const enlace = () => NUEVA + (w.fav().length ? '#playas=' + encodeURIComponent(JSON.stringify(w.fav())) : '');
+
+  // «Tus playas», en la portada.
+  function pintar() {
+    if (!w) return;
+    const { t, esc } = w, l = w.fav(), actual = w.clave(w.pico());
+    $('usuario').hidden = !!w.muestra;
+    $('usuario').className = yo ? 'dentro' : '';
+    $('usuario').setAttribute('aria-label', yo ? `${t('cuenta')}: ${yo.nombre}` : t('hazte'));
+    $('tuyas').hidden = !!w.muestra;
+    $('tuyas').innerHTML = `<h2>${t('favoritas')}</h2>${l.length ? `<div class="chips">${l.map((p, k) => `<button data-p="${k}" aria-pressed="${w.clave(p) === actual}">${esc(p[0])}</button>`).join('')}</div>` : `<p>${t('tocaEstrella')}</p>`}${yo ? '' : `<button class="boton" data-abrir>${t('hazte')}</button>`}`;
+    if ($('cuenta').open && !ocupado) ficha();
+  }
+
+  // Playas que llegan de la dirección antigua en el propio enlace.
+  function recibir() {
+    if (!location.hash.startsWith('#playas=')) return;
+    try {
+      const l = JSON.parse(decodeURIComponent(location.hash.slice(8))).filter(p => Array.isArray(p) && typeof p[0] === 'string' && Number.isFinite(p[1]) && Number.isFinite(p[2]) && Math.abs(p[1]) <= 90 && Math.abs(p[2]) <= 180)
+        .slice(0, 100).map(p => [p[0].slice(0, 100), p[1], p[2], Number.isFinite(p[3]) ? p[3] : -1]);
+      const tengo = new Set(w.fav().map(w.clave)), nuevas = l.filter(p => !tengo.has(w.clave(p)));
+      w.ponerFav([...w.fav(), ...nuevas]);
+      nuevas.forEach(p => cambio(p, true));
+    } catch { /* enlace cortado */ }
+    history.replaceState(null, '', location.pathname);
+  }
+
+  function iniciar(web) {
+    w = web;
+    $('tuyas').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.p) w.elegir(w.fav()[b.dataset.p]); else abrir(); };
+    $('usuario').onclick = abrir;
+    $('cerrarCuenta').onclick = () => $('cuenta').close();
+    $('ficha').oninput = e => { escrito = e.target.value; };
+    $('ficha').onsubmit = e => { e.preventDefault(); if (escrito.trim()) hacer(() => llave(escrito.trim())); else { error = 'faltaNombre'; ficha(); } };
+    $('ficha').onclick = e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      if (b.dataset.que) ACCIONES[b.dataset.que]();
+      else if (b.dataset.quitar) { const p = w.fav()[b.dataset.quitar]; w.ponerFav(w.fav().filter(x => x !== p)); cambio(p, false); }
+    };
+    if (w.muestra || VIEJA) return;
+    // La galleta «cuenta» dura más que lo guardado por la web, que Safari puede borrar a los siete días.
+    if (/(^|;\s*)cuenta=1/.test(document.cookie)) yo = w.leer('yo', null) || { nombre: '' };
+    recibir();
+    sincronizar();
+    addEventListener('online', sincronizar);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) sincronizar(); });
+  }
+  return { iniciar, pintar, cambio };
+})();

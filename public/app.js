@@ -320,6 +320,7 @@ function pintarFijo() {
   $('busca').placeholder = t('buscar'); $('busca').setAttribute('aria-label', t('buscar')); $('cerrar').textContent = t('cerrar');
   const g = fav.some(f => clave(f) === clave(pico));
   $('guardar').setAttribute('aria-pressed', g); $('guardar').setAttribute('aria-label', t(g ? 'quitar' : 'guardar'));
+  Cuenta.pintar();
 }
 
 function pintar(mover) {
@@ -506,10 +507,11 @@ $('horas').onclick = e => {
 };
 $('guardar').onclick = () => {
   const c = clave(pico), g = fav.some(f => clave(f) === c);
-  fav = g ? fav.filter(f => clave(f) !== c) : [...fav, pico];
-  if (!muestra) poner('fav', fav);
-  pintarFijo();
+  ponerFav(g ? fav.filter(f => clave(f) !== c) : [...fav, pico]);
+  Cuenta.cambio(pico, !g);
 };
+function ponerFav(l) { fav = l; if (!muestra) poner('fav', fav); pintarFijo(); }
+Cuenta.iniciar({ $, t, esc, leer, poner, clave, elegir, ponerFav, muestra, fav: () => fav, pico: () => pico });
 $('idioma').onclick = () => { idioma = 1 - idioma; poner('idioma', idioma); if (d) avisoFijo(); pintar(true); };
 $('media').onclick = () => {
   media = !media; poner('media', media);
