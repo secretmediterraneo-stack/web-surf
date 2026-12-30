@@ -3,7 +3,7 @@
 const Cuenta = (() => {
   // La dirección antigua no tiene usuarios: los manda a la nueva, con las playas que ya tuvieran guardadas.
   const VIEJA = location.hostname.startsWith('web-surf.'), NUEVA = 'https://secret-surf.secretmediterraneo.workers.dev/';
-  let w = null, yo = null, error = '', nota = '', borrando = false, ocupado = false, escrito = '', enviando = false;
+  let w = null, yo = null, spots = [], error = '', nota = '', borrando = false, ocupado = false, escrito = '', enviando = false;
   const $ = id => document.getElementById(id);
 
   const deB64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
@@ -24,7 +24,7 @@ const Cuenta = (() => {
     const p = pendientes(), l = cuenta.playas.filter(x => !(w.clave(x) in p));
     w.ponerFav([...l, ...Object.values(p).filter(Boolean)]);
   }
-  function fuera() { yo = null; w.poner('yo', null); w.poner('pend', {}); pintar(); }
+  function fuera() { yo = null; spots = []; w.poner('yo', null); w.poner('pend', {}); pintar(); }
 
   async function sincronizar() {
     if (!yo || enviando) return;
@@ -87,16 +87,16 @@ const Cuenta = (() => {
         <button class="boton claro" data-que="entrar"${no}>${t('yaTengo')}</button>${pie}` : `<p class="error">${t('sinLlaves')}</p>`) + privado;
       return;
     }
-    const l = w.fav();
-    $('ficha').innerHTML = `<h3>${t('hola')}, ${esc(yo.nombre)}</h3><p>${t(l.length ? 'otroAparato' : 'tocaEstrella')}</p>
-      <ul>${l.map((p, k) => `<li><span>${esc(p[0])}</span><button data-quitar="${k}" aria-label="${t('quitarEsta')}: ${esc(p[0])}">${t('quitarEsta')}</button></li>`).join('')}</ul>${pie}
+    const suyos = new Set(spots.map(s => w.clave([0, s.lat, s.lon]))), l = w.fav().map((p, k) => [p, k]).filter(([p]) => !suyos.has(w.clave(p)));
+    $('ficha').innerHTML = `<h3>${t('hola')}, ${esc(yo.nombre)}</h3><p>${t(l.length || spots.length ? 'otroAparato' : 'tocaEstrella')}</p>
+      <ul>${l.map(([p, k]) => `<li><span>${esc(p[0])}${p[4] ? ' 🤫' : ''}</span><button data-quitar="${k}" aria-label="${t('quitarEsta')}: ${esc(p[0])}">${t('quitarEsta')}</button></li>`).join('')}</ul>${spots.length ? `<h4>${t('tusSpots')} 🤫</h4><p>${t('spotsPrivados')}</p><ul>${spots.map((s, k) => `<li><span>${esc(s.nombre)}${s.publicado ? `<small>${t('spotPublicado')}</small>` : ''}${s.notas ? `<small>${esc(s.notas)}</small>` : ''}</span><button data-spot="${k}" aria-label="${t('quitarSpot')}: ${esc(s.nombre)}"${no}>${t('quitarSpot')}</button></li>`).join('')}</ul>` : ''}${pie}
       <button class="boton" data-que="salir"${no}>${t('salir')}</button>` + (borrando
         ? `<p class="error">${t('borrarSeguro')}</p><button class="boton peligro" data-que="borrarSi"${no}>${t('borrarSi')}</button><button class="boton claro" data-que="cancelar">${t('cancelar')}</button>`
         : `<button class="boton claro" data-que="borrar"${no}>${t('borrar')}</button>`) + privado;
   }
 
   const ACCIONES = {
-    entrar: () => hacer(() => llave()),
+    entrar: () => hacer(async () => { await llave(); await traerSpots(); }),
     // Antes de salir se guarda lo pendiente. Las playas se quitan de este aparato y siguen en la cuenta.
     salir: () => hacer(async () => {
       await sincronizar();
@@ -108,9 +108,20 @@ const Cuenta = (() => {
     borrarSi: () => hacer(async () => { await api('DELETE', ''); borrando = false; fuera(); nota = 'borrada'; })
   };
 
+  // Los spots mandados con la cuenta se leen al abrir la ficha.
+  async function traerSpots() {
+    if (!yo) return;
+    try { const l = await api('GET', '/spots'); if (yo) { spots = l; ficha(); } } catch (e) { if (e.estado === 401) fuera(); }
+  }
+  const borrarSpot = s => hacer(async () => {
+    spots = await api('POST', '/spots', { borrar: s.id });
+    const p = w.fav().find(x => w.clave(x) === w.clave([0, s.lat, s.lon]));
+    if (p) { w.ponerFav(w.fav().filter(x => x !== p)); cambio(p, false); }
+  });
+
   function abrir() {
     if (VIEJA) { location.href = enlace(); return; }
-    error = nota = ''; borrando = false; ficha(); $('cuenta').showModal();
+    error = nota = ''; borrando = false; ficha(); $('cuenta').showModal(); traerSpots();
   }
   const enlace = () => NUEVA + (w.fav().length ? '#playas=' + encodeURIComponent(JSON.stringify(w.fav())) : '');
 
@@ -122,7 +133,7 @@ const Cuenta = (() => {
     $('usuario').className = yo ? 'dentro' : '';
     $('usuario').setAttribute('aria-label', yo ? `${t('cuenta')}: ${yo.nombre}` : t('hazte'));
     $('tuyas').hidden = !!w.muestra;
-    $('tuyas').innerHTML = `<h2>${t('favoritas')}</h2>${l.length ? `<div class="chips">${l.map((p, k) => `<button data-p="${k}" aria-pressed="${w.clave(p) === actual}">${esc(p[0])}</button>`).join('')}</div>` : `<p>${t('tocaEstrella')}</p>`}${yo ? '' : `<button class="boton" data-abrir>${t('hazte')}</button>`}`;
+    $('tuyas').innerHTML = `<h2>${t('favoritas')}</h2>${l.length ? `<div class="chips">${l.map((p, k) => `<button data-p="${k}" aria-pressed="${w.clave(p) === actual}">${esc(p[0])}${p[4] ? ' 🤫' : ''}</button>`).join('')}</div>` : `<p>${t('tocaEstrella')}</p>`}${yo ? '' : `<button class="boton" data-abrir>${t('hazte')}</button>`}`;
     if ($('cuenta').open && !ocupado) ficha();
   }
 
@@ -131,7 +142,7 @@ const Cuenta = (() => {
     if (!location.hash.startsWith('#playas=')) return;
     try {
       const l = JSON.parse(decodeURIComponent(location.hash.slice(8))).filter(p => Array.isArray(p) && typeof p[0] === 'string' && Number.isFinite(p[1]) && Number.isFinite(p[2]) && Math.abs(p[1]) <= 90 && Math.abs(p[2]) <= 180)
-        .slice(0, 100).map(p => [p[0].slice(0, 100), p[1], p[2], Number.isFinite(p[3]) ? p[3] : -1]);
+        .slice(0, 100).map(p => [p[0].slice(0, 100), p[1], p[2], Number.isFinite(p[3]) ? p[3] : -1, ...(p[4] === 1 ? [1] : [])]);
       const tengo = new Set(w.fav().map(w.clave)), nuevas = l.filter(p => !tengo.has(w.clave(p)));
       w.ponerFav([...w.fav(), ...nuevas]);
       nuevas.forEach(p => cambio(p, true));
@@ -150,6 +161,7 @@ const Cuenta = (() => {
       const b = e.target.closest('button');
       if (!b) return;
       if (b.dataset.que) ACCIONES[b.dataset.que]();
+      else if (b.dataset.spot) borrarSpot(spots[b.dataset.spot]);
       else if (b.dataset.quitar) { const p = w.fav()[b.dataset.quitar]; w.ponerFav(w.fav().filter(x => x !== p)); cambio(p, false); }
     };
     if (w.muestra || VIEJA) return;

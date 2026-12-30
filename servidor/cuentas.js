@@ -1,6 +1,7 @@
 // Usuarios de la web: nombre, llave de acceso (passkey: Face ID, huella o PIN) y playas favoritas. Sin correo ni contraseña.
 // Todo vive en un Durable Object con SQLite, que Cloudflare crea solo al publicar. Incluido en el plan gratis.
 import { DurableObject } from 'cloudflare:workers';
+import { almacen as almacenSpots } from './spots.js';
 import { generateRegistrationOptions, verifyRegistrationResponse, generateAuthenticationOptions, verifyAuthenticationResponse } from '@simplewebauthn/server';
 
 const DIA = 86400000, SESION = 365 * DIA, RETO = 10 * 60000, MAX_PLAYAS = 100, MAX_INTENTOS = 60;
@@ -11,10 +12,10 @@ const huella = async s => b64(await crypto.subtle.digest('SHA-256', new TextEnco
 const clave = p => p[1].toFixed(3) + ',' + p[2].toFixed(3);
 class Fallo extends Error { constructor(estado, que) { super(que); this.estado = estado; } }
 
-// Una playa es [nombre, latitud, longitud, hacia dónde mira]; -1 si no se sabe.
+// Una playa es [nombre, latitud, longitud, hacia dónde mira]; -1 si no se sabe. Los secret spots llevan además un 1.
 function playa(p) {
   if (!Array.isArray(p) || typeof p[0] !== 'string' || !p[0].trim() || ![p[1], p[2]].every(Number.isFinite) || Math.abs(p[1]) > 90 || Math.abs(p[2]) > 180) throw new Fallo(400, 'playa');
-  return [p[0].trim().slice(0, 100), p[1], p[2], Number.isFinite(p[3]) ? p[3] : -1];
+  return [p[0].trim().slice(0, 100), p[1], p[2], Number.isFinite(p[3]) ? p[3] : -1, ...(p[4] === 1 ? [1] : [])];
 }
 const lista = l => { if (!Array.isArray(l)) throw new Fallo(400, 'playas'); return l.slice(0, MAX_PLAYAS).map(playa); };
 
@@ -201,10 +202,28 @@ function almacen(peticion, ctx) {
   return todas.getByName('todas');
 }
 
-export function cuentas(peticion, ctx) {
+export async function cuentas(peticion, entorno, ctx) {
   // La dirección antigua no tiene usuarios: manda a la nueva (public/cuenta.js).
-  if (new URL(peticion.url).hostname.startsWith('web-surf.')) return new Response('Aquí no', { status: 404 });
-  return almacen(peticion, ctx).fetch(peticion);
+  const u = new URL(peticion.url), que = `${peticion.method} ${u.pathname.slice('/api/cuenta'.length)}`;
+  if (u.hostname.startsWith('web-surf.')) return new Response('Aquí no', { status: 404 });
+  if (!['GET /spots', 'POST /spots', 'DELETE '].includes(que)) return almacen(peticion, ctx).fetch(peticion);
+
+  // Los secret spots que ha mandado cada usuario están en otro almacén (almacen.js).
+  if (que !== 'GET /spots' && peticion.headers.get('origin') !== u.origin) return responder({ error: 'origen' }, 403);
+  const yo = await usuarioDe(peticion, ctx);
+  if (!yo) return responder({ error: 'sesion' }, 401, galletas('', 0));
+  const db = almacenSpots(entorno, u.hostname);
+  if (que === 'DELETE ') {
+    // Primero los spots: si algo falla, la cuenta sigue ahí y se puede repetir.
+    await db.olvidarUsuario(yo.id);
+    return almacen(peticion, ctx).fetch(peticion);
+  }
+  if (que === 'POST /spots') {
+    const { borrar } = await peticion.json().catch(() => null) || {};
+    if (typeof borrar !== 'string') return responder({ error: 'datos' }, 400);
+    await db.borrar(borrar, yo.id);
+  }
+  return responder((await db.deUsuario(yo.id)).map(({ id, nombre, lat, lon, notas, publicado }) => ({ id, nombre, lat, lon, notas, publicado: !!publicado })));
 }
 
 // Quién hace la petición: { id, nombre }, o null si no ha entrado.

@@ -6,8 +6,10 @@
   "main": "servidor/index.js",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "public", "binding": "ASSETS" },
-  // Usuarios y favoritos (servidor/cuentas.js). Cloudflare crea la base de datos al publicar.
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Cuentas"] }],
+  // Secret spots. Cada proyecto de Cloudflare tiene su propio almacén.
+  "durable_objects": { "bindings": [{ "name": "ALMACEN", "class_name": "Almacen" }] },
+  // Cuentas son los usuarios y sus favoritos (servidor/cuentas.js). Cloudflare crea los almacenes al publicar.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Almacen"] }, { "tag": "v2", "new_sqlite_classes": ["Cuentas"] }],
   // Cloudflare lo exige para poder probar las ramas antes de publicar.
-  "previews": {}
+  "previews": { "durable_objects": { "bindings": [{ "name": "ALMACEN", "class_name": "Almacen" }] } }
 }
