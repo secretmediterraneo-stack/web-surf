@@ -1,0 +1,70 @@
+# Playas con página propia: dirección | nombre | nombre en playas.json | municipio | dónde está
+[Castellón]
+vinaros | Playa del Fortí, Vinaròs | El Fortí | Vinaròs | Es la playa urbana de Vinaròs, junto al puerto.
+benicarlo | Playa del Morrongo, Benicarló | El Morrongo | Benicarló | Está en Benicarló, al lado del puerto.
+peniscola | Playa Norte de Peníscola | Platja Nord de Peníscola | Peníscola | Es el arenal largo que sale del castillo de Peníscola hacia Benicarló.
+alcossebre | Playa del Cargador, Alcossebre | Alcossebre | Alcalà de Xivert | Está en Alcossebre, el núcleo de playa de Alcalà de Xivert, al sur de la sierra de Irta.
+torrenostra | Playa de Torrenostra, Torreblanca | Torrenostra | Torreblanca | Es la playa de Torreblanca, junto al parque natural del Prat de Cabanes-Torreblanca.
+torre-la-sal | Playa de Torre la Sal, Cabanes | Torre de la Sal | Cabanes | Está en la costa de Cabanes, entre el Prat y Oropesa.
+oropesa-morro-de-gos | Playa Morro de Gos, Oropesa del Mar | El Morro de Gos | Orpesa/Oropesa del Mar | Está al norte del casco urbano de Oropesa del Mar.
+oropesa-la-concha | Playa de la Concha, Oropesa del Mar | La Conxa | Orpesa/Oropesa del Mar | Es una bahía pequeña con forma de concha en Oropesa del Mar.
+benicassim-voramar | Playa Voramar, Benicàssim | Platja Voramar (Benicàssim) | Benicàssim | Es el extremo norte de Benicàssim, donde empieza la vía verde a Oropesa.
+benicassim-heliopolis | Playa Heliópolis, Benicàssim | Platja Heliópolis | Benicàssim | Es la playa más al sur de Benicàssim, ya hacia Castelló.
+castellon-gurugu | Playa del Gurugú, Castelló de la Plana | Castelló (Gurugú) | Castelló de la Plana | Está en Castelló de la Plana, entre El Pinar y Benicàssim.
+castellon-el-pinar | Playa del Pinar, Castelló de la Plana | El Pinar (Castelló) | Castelló de la Plana | Es la playa de Castelló de la Plana más cercana al Grau y al puerto.
+burriana | Playa del Arenal, Burriana | L'Arenal (Borriana) | Borriana/Burriana | Está en Burriana, junto al puerto.
+nules | Playa de Nules | Nules | Nules | Es la costa de Nules, entre Burriana y Moncofa.
+moncofa | Playa de Moncofa | Moncofa | Moncofa | Está en la zona del Grau de Moncofa.
+almenara | Playa Casablanca, Almenara | Casablanca | Almenara | Es la playa de Almenara, la más al sur de la provincia de Castellón.
+[Valencia]
+canet | Playa de Canet d'en Berenguer | Canet | Canet d'en Berenguer | Está al norte del puerto deportivo de Canet, pegada a Puerto de Sagunto.
+puerto-de-sagunto | Playa de Puerto de Sagunto | Port de Sagunt | Sagunt/Sagunto | Es la playa urbana de Puerto de Sagunto.
+puzol | Playa de Puçol | Puçol | Puçol | Está en l'Horta Nord, entre Sagunto y El Puig.
+el-puig | Playa de El Puig | El Puig | El Puig de Santa Maria | Está en l'Horta Nord, entre Puçol y la Pobla de Farnals.
+pobla-de-farnals | Playa de la Pobla de Farnals | Pobla de Farnals | la Pobla de Farnals | Está en l'Horta Nord, junto al puerto deportivo de la Pobla.
+port-saplaya | Playa de Port Saplaya, Alboraia | Port Saplaya | Alboraia/Alboraya | Está en Alboraia, junto al puerto y los canales de Port Saplaya.
+patacona | Playa de la Patacona, Alboraia | La Patacona | Alboraia/Alboraya | Es la continuación de la Malvarrosa hacia el norte, ya en el término de Alboraia.
+malvarrosa | Playa de la Malvarrosa, Valencia | La Malva-rosa | València | Es la playa urbana más conocida de Valencia, entre la Patacona y el Cabanyal, al norte del puerto.
+cabanyal | Playa del Cabanyal (Las Arenas), Valencia | El Cabanyal (Las Arenas) | València | Es la playa de Valencia más cercana al puerto por el lado norte. También se la llama Las Arenas o Levante.
+pinedo | Playa de Pinedo, Valencia | Pinedo | València | Está al sur del puerto de Valencia y de la desembocadura del Turia.
+el-saler | Playa de El Saler, Valencia | El Saler | València | Es una playa con dunas dentro del parque natural de l'Albufera, al sur de Valencia.
+el-perellonet | Playa del Perellonet, Valencia | El Perellonet | València | Está dentro del parque natural de l'Albufera, entre la Devesa y El Perelló.
+el-perello | Playa de El Perelló | El Perelló | Sueca | Está al sur de la gola del Perelló, en la costa de l'Albufera.
+mareny-blau | Playa del Mareny Blau, Sueca | El Mareny Blau | Sueca | Es una de las playas de Sueca, entre El Perelló y Cullera.
+cullera-dosel | Playa del Dosel, Cullera | El Dosser (Dosel) | Cullera | Está al norte del cabo de Cullera, con dunas y mar abierto.
+cullera-san-antonio | Playa de San Antonio, Cullera | Sant Antoni (Cullera) | Cullera | Es la playa urbana de Cullera, al sur del cabo.
+tavernes | Playa de Tavernes de la Valldigna | Tavernes | Tavernes de la Valldigna | Está en la Safor, entre Cullera y Xeraco.
+xeraco | Playa de Xeraco | Xeraco | Xeraco | Está en la Safor, entre Tavernes y Gandia.
+gandia | Playa Norte de Gandia | Platja Nord de Gandia | Gandia | Es el arenal largo y urbano que sale del puerto de Gandia hacia el norte.
+daimus | Playa de Daimús | Daimús | Daimús | Está en la Safor, al sur de Gandia.
+miramar | Playa de Miramar | Miramar | Miramar | Está en la Safor, entre Bellreguard y Piles.
+piles | Playa de Piles | Piles | Piles | Está en la Safor, entre Miramar y Oliva.
+oliva | Playa de Oliva | Oliva | Oliva | Es la costa más al sur de la provincia de Valencia, con dunas en varios tramos.
+[Alicante]
+denia-les-deveses | Playa de Les Deveses, Dénia | Les Deveses (Dénia) | Dénia | Es la playa más al norte de Dénia y de la provincia, pegada a Oliva.
+denia-las-marinas | Playa de Las Marinas, Dénia | Dénia (Marines) | Dénia | Está al norte del puerto de Dénia, en la zona de Las Marinas.
+javea-arenal | Playa del Arenal, Xàbia | Xàbia (Arenal) | Xàbia/Jávea | Es la playa de arena de Xàbia (Jávea), en el centro de la bahía.
+la-granadella | Cala de la Granadella, Xàbia | Cala de la Granadella | Xàbia/Jávea | Es una cala de grava entre acantilados, al sur de Xàbia (Jávea).
+moraira | Playa de l'Ampolla, Moraira | Moraira (L'Ampolla) | Teulada | Es la playa de arena de Moraira, junto al castillo.
+calpe-la-fossa | Playa de la Fossa, Calp | Cala de la Fossa | Calp | Está en Calp (Calpe), al norte del Peñón de Ifach. También se la llama Levante.
+calpe-arenal | Playa del Arenal-Bol, Calp | L'Arenal (Calp) | Calp | Es la playa urbana de Calp (Calpe), al sur del Peñón de Ifach.
+altea | Playa de Cap Blanc, Altea | Cap Blanc (Altea) | Altea | Es una playa de cantos en la bahía de Altea, entre el pueblo y l'Albir.
+albir | Playa de l'Albir | L'Albir | l'Alfàs del Pi | Está en l'Alfàs del Pi, al abrigo de la sierra Gelada, y es de cantos.
+benidorm-levante | Playa de Levante, Benidorm | Llevant / Levante (Benidorm) | Benidorm | Es la playa urbana de Benidorm al este del casco antiguo.
+benidorm-poniente | Playa de Poniente, Benidorm | Ponent / Poniente (Benidorm) | Benidorm | Es la playa urbana de Benidorm al oeste del casco antiguo.
+villajoyosa | Playa de La Vila Joiosa | La Vila Joiosa | la Vila Joiosa/Villajoyosa | Es la playa urbana de Villajoyosa, frente a las casas de colores.
+el-campello | Playa de El Campello | El Carrerlamar | el Campello | Es la playa urbana de El Campello, al sur de su puerto.
+muchavista | Playa de Muchavista, El Campello | Muchavista (Mutxavista) | el Campello | Es la continuación de la playa de San Juan hacia el norte, ya en El Campello.
+san-juan | Playa de San Juan, Alicante | Sant Joan | Alacant/Alicante | Es la playa larga de Alicante, entre el cabo de la Huerta y Muchavista.
+postiguet | Playa del Postiguet, Alicante | Postiguet (Alacant) | Alacant/Alicante | Es la playa del centro de Alicante, bajo el castillo de Santa Bárbara y junto al puerto.
+urbanova | Playa de Urbanova, Alicante | Urbanova | Alacant/Alicante | Está al sur de la ciudad de Alicante, cerca del aeropuerto.
+arenales-del-sol | Playa de Los Arenales del Sol, Elche | Arenals del Sol | Elx/Elche | Es una playa de Elche con dunas, entre l'Altet y El Carabassí.
+el-carabassi | Playa del Carabassí, Elche | El Carabassí | Elx/Elche | Es una playa de Elche con dunas, al norte del cabo de Santa Pola.
+santa-pola | Playa Gran, Santa Pola | Platja Gran (Santa Pola) | Santa Pola | Está en Santa Pola, al oeste del puerto y resguardada de levante por el cabo.
+la-marina | Playa de La Marina, Elche | La Marina | Elx/Elche | Es una playa de Elche con dunas y pinar, entre El Pinet y Guardamar.
+guardamar | Playa de Guardamar del Segura | Platja Centre (Guardamar) | Guardamar del Segura | Es la playa del centro de Guardamar, al sur de la desembocadura del Segura.
+la-mata | Playa de La Mata, Torrevieja | La Mata | Torrevieja | Es la playa larga del norte de Torrevieja, junto a las lagunas de La Mata.
+torrevieja-los-locos | Playa de Los Locos, Torrevieja | Torrevieja (Los Locos) | Torrevieja | Es una playa urbana de Torrevieja, al norte del centro.
+cabo-roig | Playa de Cabo Roig, Orihuela Costa | Cabo Roig | Orihuela | Está en Orihuela Costa, al lado del cabo.
+campoamor | Playa de La Glea, Campoamor | Campoamor (La Glea) | Orihuela | Está en Dehesa de Campoamor, en Orihuela Costa.
+mil-palmeras | Playa de Mil Palmeras | Mil Palmeras | Pilar de la Horadada | Está en el extremo sur de la provincia de Alicante, en Pilar de la Horadada.

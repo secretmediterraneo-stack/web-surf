@@ -1,5 +1,7 @@
 // Servidor de la web (Cloudflare Workers). Los archivos de public/ se sirven solos;
 // aquí solo llegan las boyas y las noticias, porque sus servidores no dejan que las lea otra web desde el navegador.
+import { paginas } from './paginas.js';
+
 const ICATMAR = ['BUOY_CDCR_WAVE', 'BUOY_TORD_WAVE', 'BUOY_TARR_WAVE', 'BUOY_TORT_WAVE'];
 // Diez minutos de caché, para no pedir de más. Los errores no se guardan.
 const opciones = () => ({ cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 600, '300-599': 0 } }, signal: AbortSignal.timeout(10000) });
@@ -61,6 +63,6 @@ export default {
       if (u.pathname === '/api/noticias') return await noticias(MEDIOS);
       if (u.pathname === '/api/seleccion') return await noticias(SELECCION);
     } catch { return new Response('Sin datos', { status: 502 }); }
-    return entorno.ASSETS.fetch(peticion);
+    return await paginas(peticion, entorno) || entorno.ASSETS.fetch(peticion);
   }
 };

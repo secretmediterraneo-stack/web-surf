@@ -9,7 +9,9 @@ const poner = (k, v) => { try { localStorage.setItem('mar.' + k, JSON.stringify(
 const muestra = window.MUESTRA || null;
 const clave = p => p[1].toFixed(3) + ',' + p[2].toFixed(3);
 
-let idioma = leer('idioma', (navigator.language || 'es').toLowerCase().startsWith('es') ? 0 : 1);
+// Páginas de una playa (/playas/malvarrosa): el servidor dice cuál es. Están en español salvo que se haya elegido inglés.
+let pagina = window.PAGINA || null;
+let idioma = leer('idioma', pagina ? 0 : (navigator.language || 'es').toLowerCase().startsWith('es') ? 0 : 1);
 let pies = leer('pies', false);
 let media = leer('media', true); // combinar los modelos de olas; false = previsión normal de Open-Meteo
 let pico = leer('pico', null);
@@ -19,6 +21,7 @@ if (muestra) {
   fav = Object.values(muestra.playas).map(x => x.pico);
   if (!pico || !muestra.playas[clave(pico)]) pico = fav[0];
 }
+if (pagina) { pico = pagina.pico; poner('pico', pico); }
 if (!pico) pico = ['La Malva-rosa', 39.475, -0.323, 95];
 
 const t = k => TEXTOS[k][idioma];
@@ -307,7 +310,8 @@ const avisoFijo = () => muestra ? avisar(`${t('muestra')} ${new Date(muestra.ts 
 
 function pintarFijo() {
   document.documentElement.lang = idioma ? 'en' : 'es';
-  document.title = t('titulo');
+  // Google abre la web en inglés: el título solo se traduce si alguien ha elegido el idioma.
+  document.title = pagina ? pagina.titulo : TEXTOS.titulo[leer('idioma', 0)];
   document.querySelectorAll('[data-t]').forEach(x => { x.textContent = t(x.dataset.t); });
   Actualidad.pintar(idioma);
   $('playa').textContent = pico[0];
@@ -380,6 +384,8 @@ function guardarDatos(c, x) {
 
 function elegir(p, desde, instante = null) {
   origen = desde || { lat: p[1], lon: p[2] }; quiero = instante;
+  // Al cambiar de playa, la dirección y el texto de la página ya no corresponden.
+  if (pagina && clave(p) !== clave(pico)) { pagina = null; $('sobre')?.remove(); history.replaceState(null, '', '/'); }
   pico = p; poner('pico', p);
   if ($('buscador').open) $('buscador').close();
   scrollTo(0, 0);
