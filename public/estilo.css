@@ -1,5 +1,6 @@
 @font-face{font-family:Saira;font-weight:500;font-display:swap;src:url(fuentes/saira-semi-condensed-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:Saira;font-weight:700;font-display:swap;src:url(fuentes/saira-semi-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Righteous;font-display:swap;src:url(fuentes/righteous-latin-400-normal.woff2) format("woff2")}
 :root{color-scheme:light;--panel:#edf2f5;--borde:#c3cfd6;--suave:#435a66;--cielo:#005f87;--mar:#0077b6;
 --v0:#1fb257;--v1:#f5ac00;--v2:#f4544f;--v9:#9fb1ba;--tinta:#071c27;--lado:max(16px,env(safe-area-inset-left),env(safe-area-inset-right))}
 *{box-sizing:border-box;min-width:0}
@@ -17,7 +18,7 @@ header>*,main,footer{max-width:1080px;margin-inline:auto}
 #fondo{position:absolute;inset:0 0 auto;height:100%;max-width:none;background:linear-gradient(120deg,#0b3a66,#0f6f8c);overflow:hidden}
 #fondo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s}#fondo img.ver{opacity:1}
 nav,.cuando,.grande,.linea{color:#fff;text-shadow:0 1px 3px #071c2799,0 2px 16px #071c2780}
-#marca{position:relative;max-width:none;display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:calc(8px + env(safe-area-inset-top)) max(var(--lado),calc(50% - 540px + var(--lado))) 8px;background:#fff;font-size:30px;line-height:1}#marca img{flex:none}
+#marca{position:relative;max-width:none;display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:calc(8px + env(safe-area-inset-top)) max(var(--lado),calc(50% - 540px + var(--lado))) 8px;background:#fff;font-size:30px;line-height:1}#marca img{flex:none;border-radius:50%}#marca strong{font:400 29px/1 Righteous,Saira,sans-serif}
 nav{position:relative;display:flex;align-items:center;gap:6px;padding:0 var(--lado)}
 #abrir{flex:0 1 auto;display:flex;align-items:center;gap:10px;font-size:clamp(28px,8vw,40px);font-weight:700;line-height:1;text-align:start}
 #playa{overflow-wrap:anywhere}
@@ -105,6 +106,7 @@ main section{margin-top:14px;padding:16px 14px;border:1px solid var(--borde);bor
 .modelo i{display:block;height:24px;border-radius:7px;background:var(--cielo)}.modelo b{white-space:nowrap;font-size:30px;font-weight:700;line-height:1;text-align:end}
 footer{background:var(--panel);box-shadow:0 0 0 100vmax var(--panel);clip-path:inset(0 -100vmax -100vmax);padding:28px var(--lado) calc(32px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px 32px;color:var(--suave)}
 #instalar{border-radius:14px;padding:18px;background:linear-gradient(90deg,#071c27c4,#071c278c),url(fondos/atardecer.webp) center/cover;color:#fff}#instalar h2{color:#fff}
+#emblema{grid-column:1/-1;justify-self:center;width:min(240px,60vw);height:auto}
 footer p{margin-top:8px}footer a{color:var(--cielo);text-decoration:underline}
 .modelo b .fl{font-size:20px}
 .nota{font-size:16px}
