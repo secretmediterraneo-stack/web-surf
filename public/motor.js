@@ -78,10 +78,17 @@ const Motor = (() => {
     return [n, Math.max(n, Math.round(nota({ ...d, viento: { v: d.viento.v.map(() => 0), d: [] } }, i) / 2))];
   }
 
-  // Fuerza de la ola: energía de una ola por metro de cresta, en kJ (ρg²h²p²/16π). h en metros, p en segundos.
-  const fuerza = (h, p) => h == null || p == null ? null : 1.96 * h * h * p * p;
+  // Fuerza de la ola en kJ, en la escala de Surfline: 4,4 pies y 17 s son 680 kJ; 1 pie y 10 s, 12 kJ.
+  // Eso da 1,3 × altura² × periodo de pico²; Open-Meteo da el periodo medio, unas 1,19 veces menor: 1,3 × 1,19² = 1,85.
+  // Si la ola llega de lado o de tierra (más de 60 grados), a la playa entra menos: baja hasta una quinta parte a 120.
+  function fuerza(d, i) {
+    const h = en(d.mar.h, i), p = en(d.mar.p, i), o = en(d.mar.d, i);
+    if (h == null || p == null) return null;
+    const g = o == null || d.pico[3] < 0 ? 0 : angulo(o, d.pico[3]);
+    return 1.85 * h * h * p * p * Math.max(0.2, Math.min(1, 1 - (g - 60) / 75));
+  }
 
-  // 0 floja, 1 media, 2 fuerte, 3 muy fuerte, -1 sin dato.
+  // Cortes de las guías de Surf-Forecast. 0 floja, 1 media, 2 alta, 3 muy alta, -1 sin dato.
   const nivelFuerza = f => f == null ? -1 : f < 100 ? 0 : f < 300 ? 1 : f < 1000 ? 2 : 3;
 
   // Hora local, con minutos, de amanecer ('s') u ocaso ('p') del día que empieza en base.
