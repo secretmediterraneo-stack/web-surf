@@ -14,7 +14,7 @@ let pies = leer('pies', false);
 let media = leer('media', true); // combinar los modelos de olas; false = previsión normal de Open-Meteo
 let pico = leer('pico', null);
 let fav = leer('fav', []);
-let crudo = null, d = null, dia = 0, sel = null, turno = 0, cargando = false, zonas = null, enlaces = null, visto = null;
+let crudo = null, d = null, dia = 0, sel = null, turno = 0, quiero = null, cargando = false, zonas = null, enlaces = null, visto = null;
 if (muestra) {
   fav = Object.values(muestra.playas).map(x => x.pico);
   if (!pico || !muestra.playas[clave(pico)]) pico = fav[0];
@@ -39,6 +39,10 @@ const fuerzaEn = i => M.fuerza(en(d.mar.h, i), en(d.mar.p, i));
 const numF = f => num(f, f != null && f < 9.95 ? 1 : 0);
 // Cuatro rayas, tantas llenas como fuerza tenga la ola.
 const rayasF = f => `<span class="rayas" aria-hidden="true">${[0, 1, 2, 3].map(k => `<i${k <= M.nivelFuerza(f) ? ' class="si"' : ''}></i>`).join('')}</span>`;
+const estrellas = (x, i) => {
+  const [n, sin] = M.estrellas(x, i);
+  return `<span class="est" role="img" aria-label="${n} ${t('estrellas')}">${[0, 1, 2, 3, 4].map(k => `<svg viewBox="0 0 24 24" aria-hidden="true"${k < n ? ' class="si"' : k < sin ? ' class="casi"' : ''}><path d="M12 2l3 6.600 7.100.900-5.200 4.900 1.300 7.100-6.200-3.500-6.200 3.500 1.300-7.100L1.900 9.500 9 8.600z"/></svg>`).join('')}</span>`;
+};
 const colorV = s => `var(--v${s < 0 ? 9 : s})`;
 const colorN = n => `var(--v${n >= 4.5 ? 0 : n >= 2.5 ? 1 : 2})`;
 
@@ -132,7 +136,7 @@ function pintarAhora() {
   const sube = niv != null && sig != null ? (prox ? prox.s > 0 : sig >= niv) : null;
   const casilla = (k, rotulo, valor) => `<div>${icono(k)}<span>${rotulo}</span><b>${valor}</b></div>`;
   $('ahora').innerHTML = `<p class="cuando">${nombreDia(dia, true)}, ${esAhora ? t('ahora') + ' ' + reloj(ahoraS()) : hora(i - base)}</p>
-  <div class="grande"><div class="alto">${ola(en(m.h, i))}<small>${uOla()}</small></div>${anillo(n)}</div>
+  <div class="grande"><div class="alto">${ola(en(m.h, i))}<small>${uOla()}</small></div><div class="nota5">${anillo(n)}${estrellas(d, i)}</div></div>
   <div class="linea"><span>${num(en(m.p, i), 0)} s</span><span>${flecha(en(m.d, i))}${t('del')} ${rumbo(en(m.d, i))}</span>${f == null ? '' : `<span class="energia">${rayasF(f)}${t('fuerzas')[M.nivelFuerza(f)]}<small>${numF(f)} kW/m</small></span>`}</div>
   <div class="viento" style="--c:${colorV(s)}">${brujula(i, s)}<div>${s < 0 ? `<p>${t('sinViento')}</p>` : `<p class="fuerza">${vel(en(v.v, i))}<small> ${uVel()} ${rumbo(en(v.d, i))}</small></p><p class="cal">${t('vcal')[s]}</p><p>${[hasta < fin && hasta > i - base ? `${t('hasta')} ${hora(hasta)}` : '', en(v.r, i) != null ? `${t('rachas')} ${vel(en(v.r, i))}` : ''].filter(Boolean).join(' · ')}</p>`}</div>${claves(i, s)}</div>
   <div class="pie">${casilla('marea', sube == null ? t('marea') : t(sube ? 'mareaSube' : 'mareaBaja'), prox ? t(prox.s > 0 ? 'alta' : 'baja') + ' ' + hora(prox.i) : '–')}${casilla('agua', t('agua'), grados(en(m.a, i)))}${casilla('aire', t('aire'), grados(v && en(v.a, i)))}${casilla('ocaso', t('ocaso'), ocaso ? reloj(ocaso) : '–')}${ropa(en(m.a, i))}</div>`;
@@ -147,7 +151,7 @@ function pintarDias() {
     const base = medianoche() + k * 24, mejor = M.mejorHora(d, base, k ? 0 : Math.min(indiceAhora() - base, M.horasLuz(d, base)[1])), n = M.nota(d, mejor), [a, b] = M.tramo(d, base);
     let minis = '';
     for (let x = a; x <= b; x++) minis += `<i style="--c:${colorV(M.vientoEn(d, base + x))};height:${Math.max(8, (en(d.mar.h, base + x) || 0) / tope * 100).toFixed(0)}%"></i>`;
-    html += `<button data-i="${mejor}" data-k="${k}" aria-pressed="${k === dia}"><span>${nombreDia(k)}</span><span class="bola" style="--c:${colorN(n)}">${n.toFixed(0)}</span><b>${ola(en(d.mar.h, mejor))}<small> ${uOla()}</small></b><span>${hora(mejor)}</span><span class="minis" aria-hidden="true">${minis}</span></button>`;
+    html += `<button data-i="${mejor}" data-k="${k}" aria-pressed="${k === dia}"><span>${nombreDia(k)}</span><span class="bola" style="--c:${colorN(n)}">${n.toFixed(0)}</span>${estrellas(d, mejor)}<b>${ola(en(d.mar.h, mejor))}<small> ${uOla()}</small></b><span>${hora(mejor)}</span><span class="minis" aria-hidden="true">${minis}</span></button>`;
   }
   $('dias').innerHTML = html;
 }
@@ -156,7 +160,7 @@ function pintarHoras(mover) {
   const base = medianoche() + dia * 24, [a, b] = M.tramo(d, base), luz = M.horasLuz(d, base), ahora = indiceAhora(), m = d.mar, v = d.viento;
   $('titHoras').textContent = `${t('horas')}, ${idioma ? nombreDia(dia, true) : nombreDia(dia, true).toLowerCase()}`;
   $('leyenda').innerHTML = t('leyenda') + ' ' + t('cal').map((x, k) => `<span><i style="background:var(--v${k})"></i>${x}</span>`).join('');
-  $('rotulos').innerHTML = [`${t('ola')} (${uOla()})`, '', t('periodo'), `${t('fuerza')} (kW/m)`, t('viene'), `${t('viento')} (${uVel()})`, `${t('marea')} (${uOla()})`].map(x => `<span>${x}</span>`).join('');
+  $('rotulos').innerHTML = [`${t('ola')} (${uOla()})`, '', t('calidad'), t('periodo'), `${t('fuerza')} (kW/m)`, t('viene'), `${t('viento')} (${uVel()})`, `${t('marea')} (${uOla()})`].map(x => `<span>${x}</span>`).join('');
   // Escala mínima de 0,6 m, para que con poca ola también se vean las barras.
   let tope = 0.6;
   for (let k = a; k <= b; k++) tope = Math.max(tope, en(m.h, base + k) || 0);
@@ -165,7 +169,7 @@ function pintarHoras(mover) {
   for (let k = a; k <= b; k++) {
     const i = base + k, h = en(m.h, i), f = fuerzaEn(i), s = M.vientoEn(d, i), osc = k < luz[0] || k > luz[1];
     html += `<button class="h${osc ? ' osc' : ''}${i < ahora ? ' pasada' : ''}" data-i="${i}" aria-pressed="${i === sel}" style="--c:${colorV(s)}">
-    <span class="barra">${ola(h)}<i style="--a:${Math.max(8, (h || 0) / tope * 122).toFixed(0)}px"></i></span><span class="hora">${hora(k)}</span><span class="per">${num(en(m.p, i), 0)} s</span><span class="ene">${numF(f)}${rayasF(f)}</span>
+    <span class="barra">${ola(h)}<i style="--a:${Math.max(8, (h || 0) / tope * 122).toFixed(0)}px"></i></span><span class="hora">${hora(k)}</span>${estrellas(d, i)}<span class="per">${num(en(m.p, i), 0)} s</span><span class="ene">${numF(f)}${rayasF(f)}</span>
     <span class="dir">${flecha(en(m.d, i))}${rumbo(en(m.d, i))}</span><span class="aire">${v ? flecha(en(v.d, i)) + vel(en(v.v, i)) : '–'}</span><span class="niv">${en(m.n, i) == null ? '–' : num((en(m.n, i) - bajo) * (pies ? 3.281 : 1), 1)}</span></button>`;
   }
   $('horas').innerHTML = `<div id="carril">${html}<svg id="curva" aria-hidden="true"></svg></div>`;
@@ -198,11 +202,80 @@ function pintarVientos() {
     `<div class="modelo"><span>${t('paises')[k]}</span><i style="width:${Math.max(4, v / tope * 100)}%;background:${colorV(M.semaforo(M.tipoViento(d.pico, g), v))}"></i><b>${vel(v)} ${flecha(g)}</b></div>`).join('');
 }
 
+// ---- Comparar playas cercanas a la hora elegida ----
+// Las distancias salen de donde estás si has usado «Cerca de mí»; si no, de la playa elegida.
+let origen = null, comp = null, compEstado = '', compVista = false, compTodas = false;
+let orden = leer('ordenComp', 1);
+const lejos = k => (k = pies ? k / 1.609 : k, (k < 1 ? '< 1' : num(k, 0)) + (pies ? ' mi' : ' km'));
+const claveComp = () => origen.lat.toFixed(2) + ',' + origen.lon.toFixed(2);
+const compVale = () => comp && comp.c === claveComp() && Date.now() - comp.ts < 3600000 && comp.l.some(x => clave(x.pico) === clave(pico));
+
+async function cargarComparacion() {
+  if (muestra || !d || !compVista || compEstado === 'cargando' || compVale()) return;
+  const c = claveComp(), mio = pico;
+  comp = null; compEstado = 'cargando'; pintarComparar();
+  try {
+    const z = await traerZonas(), fijas = [mio, ...fav.filter(f => clave(f) !== clave(mio))];
+    const l = await M.comparar(M.vecinas(z.zonas.flatMap(x => x[2]), fijas, origen.lat, origen.lon));
+    compEstado = '';
+    // Si faltó el viento, se vuelve a pedir a los cinco minutos.
+    if (l.length) { comp = { c, ts: Date.now() - (l.some(x => x.viento) ? 0 : 3300000), l }; poner('comp', comp); } else compEstado = 'fallo';
+  } catch { compEstado = 'fallo'; }
+  // Mientras llegaban los datos se pudo elegir otra playa.
+  if (c !== claveComp() || clave(mio) !== clave(pico)) { compEstado = ''; cargarComparacion(); }
+  pintarComparar();
+}
+
+function pintarComparar() {
+  const caja = $('comparar');
+  caja.hidden = !!muestra;
+  if (muestra) return;
+  const cab = `<h2>${t('comparar')}</h2><p>${nombreDia(dia, true)}, ${sel === indiceAhora() ? t('ahora') : hora(sel % 24)}</p>`;
+  if (!compVale()) {
+    caja.innerHTML = cab + (compEstado === 'fallo' ? `<p>${t('falloComparar')} <button data-otra>${t('reintentar')}</button></p>` : `<p>${t('comparando')}</p>`);
+    return;
+  }
+  const instante = d.mar.t + sel * 3600;
+  const filasC = comp.l.map(x => {
+    // La playa que se está viendo usa los mismos datos que el resto de la página.
+    const suya = clave(x.pico) === clave(pico), y = suya ? d : media ? M.combinar(x) : x, i = Math.floor((instante - y.mar.t) / 3600);
+    const v = y.viento ? en(y.viento.v, i) : null, g = y.viento ? en(y.viento.d, i) : null;
+    return { p: x.pico, y, i, v, g, suya, h: en(y.mar.h, i), k: M.km(origen.lat, origen.lon, x.pico[1], x.pico[2]), n: M.nota(y, i), s: M.vientoEn(y, i), tipo: M.tipoViento(x.pico, g) };
+  }).filter(x => x.h != null);
+  const porK = (a, b) => a.k - b.k, peor = x => x.s < 0 ? 9 : x.s;
+  filasC.sort([porK, (a, b) => b.n - a.n || porK(a, b), (a, b) => peor(a) - peor(b) || b.tipo - a.tipo || porK(a, b)][orden]);
+  const off = filasC.filter(x => x.tipo === 2).sort(porK)[0], hayViento = filasC.some(x => x.v != null);
+  const fila = x => `<button class="cp" data-c="${clave(x.p)}"${x.suya ? ' aria-current="true"' : ''}>
+    <span class="nom"><b>${esc(x.p[0])}</b><small>${lejos(x.k)}${origen.gps ? ' ' + t('aTuLado') : ''}${x.suya ? ', ' + t('estas') : ''}</small></span>${estrellas(x.y, x.i)}
+    <span class="alt">${ola(x.h)}<small> ${uOla()}</small></span><span class="vto" style="--c:${colorV(x.s)}">${x.v == null ? '–' : `${flecha(x.g)}${vel(x.v)}<small>${x.tipo < 0 ? uVel() : t('tipos')[x.tipo]}</small>`}</span></button>`;
+  caja.innerHTML = cab + (off ? `<div class="off"><h3>${t('masOffshore')}</h3>${fila(off)}</div>` : hayViento ? `<p class="off">${t('noOffshore')}</p>` : `<p class="off">${t('sinViento')}</p>`) +
+    `<div class="ord" role="group" aria-label="${t('orden')}">${t('ordenes').map((x, k) => `<button data-o="${k}" aria-pressed="${k === orden}">${x}</button>`).join('')}</div>` +
+    (compTodas ? filasC : filasC.slice(0, 6)).map(fila).join('') +
+    (filasC.length > 6 ? `<button class="mas" data-mas>${t(compTodas ? 'verMenos' : 'verTodas')}</button>` : '') + `<p class="nota">${t('notaComparar')}</p>`;
+}
+
+$('comparar').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.c) {
+    const x = comp.l.find(y => clave(y.pico) === b.dataset.c);
+    if (b.dataset.c === clave(pico)) { scrollTo(0, 0); return; }
+    // Se queda la hora que se estaba comparando.
+    if (x) elegir(x.pico, origen, sel === indiceAhora() ? null : d.mar.t + sel * 3600);
+    return;
+  }
+  if (b.dataset.o) { orden = +b.dataset.o; poner('ordenComp', orden); }
+  else if ('mas' in b.dataset) compTodas = !compTodas;
+  else { compEstado = ''; cargarComparacion(); return; }
+  pintarComparar();
+  const q = b.dataset.o ? `[data-o="${orden}"]` : '[data-mas]';
+  $('comparar').querySelector(q)?.focus({ preventScroll: true });
+};
+
 // Boyas y webcams de otras webs, de más cerca a más lejos.
 function pintarDirecto() {
   const b = d.boya, [, la, lo] = d.pico;
   const cerca = (l, y, x, tope, n) => (l || []).map(c => [M.km(la, lo, c[y], c[x]), c]).filter(c => c[0] < tope).sort((p, q) => p[0] - q[0]).slice(0, n);
-  const lejos = k => (k = pies ? k / 1.609 : k, (k < 1 ? '< 1' : num(k, 0)) + (pies ? ' mi' : ' km'));
   const enlace = (url, titulo, sub) => `<a href="${esc(url)}" target="_blank" rel="noopener"><span>${esc(titulo)}</span><small>${esc(sub)}</small></a>`;
   const FUENTES = [['Nuvoler', 'https://www.nuvoler.com/'], ['Camaramar', 'https://www.camaramar.com/webcam/'], ['Comunitat Valenciana', 'https://www.comunitatvalenciana.com/es/']];
   const bs = cerca(enlaces?.boyas, 2, 3, 120, 2), cs = cerca(enlaces?.webcams, 3, 4, 25, 5);
@@ -251,7 +324,8 @@ function pintar(mover) {
   pintarFijo();
   $('datos').hidden = !d;
   if (!d) { $('ahora').innerHTML = cargando ? `<p class="cuando">${t('cargando')}</p>` : ''; escena(12); return; }
-  pintarAhora(); pintarDias(); pintarHoras(mover); pintarExtra(); pintarDirecto(); pintarVientos();
+  pintarAhora(); pintarDias(); pintarHoras(mover); pintarComparar(); pintarExtra(); pintarDirecto(); pintarVientos();
+  cargarComparacion();
 }
 
 function entrar(nuevo) {
@@ -262,6 +336,10 @@ function entrar(nuevo) {
   dia = 0; sel = indiceAhora();
   const [a, b] = M.tramo(d, medianoche());
   sel = Math.max(medianoche() + a, Math.min(medianoche() + b, sel));
+  if (quiero != null) {
+    const i = M.indice(d.mar.t, d.mar.h.length, quiero), k = Math.floor((i - medianoche()) / 24);
+    if (i >= 0 && k >= 0 && hayDia(k)) { dia = k; sel = i; }
+  }
   return true;
 }
 
@@ -282,6 +360,7 @@ async function cargar() {
     const antes = hayPrevio && d ? { dia, sel, t: d.mar.t, eraAhora: dia === 0 && sel === indiceAhora() } : null;
     entrar(nuevo);
     if (antes && !antes.eraAhora && d && antes.t === d.mar.t) { dia = antes.dia; sel = antes.sel; }
+    quiero = null;
     pintar(!antes);
   } catch (e) {
     if (mio !== turno) return;
@@ -298,7 +377,8 @@ function guardarDatos(c, x) {
   poner('orden', orden); poner('d.' + c, x);
 }
 
-function elegir(p) {
+function elegir(p, desde, instante = null) {
+  origen = desde || { lat: p[1], lon: p[2] }; quiero = instante;
   pico = p; poner('pico', p);
   if ($('buscador').open) $('buscador').close();
   scrollTo(0, 0);
@@ -401,7 +481,7 @@ $('cerca').onclick = () => {
   navigator.geolocation.getCurrentPosition(async g => {
     try {
       const z = await traerZonas(), p = M.masCercana([...fav, ...z.zonas.flatMap(x => x[2])], g.coords.latitude, g.coords.longitude);
-      if (p) elegir(p); else avisar(t('gpsLejos'));
+      if (p) elegir(p, { lat: g.coords.latitude, lon: g.coords.longitude, gps: true }); else avisar(t('gpsLejos'));
     } catch { avisar(t('fallo')); }
   }, () => avisar(t('gpsNo')), { timeout: 15000, maximumAge: 300000 });
 };
@@ -412,7 +492,7 @@ $('horas').onclick = e => {
   if (!b) return;
   sel = +b.dataset.i;
   const x = $('horas').scrollLeft;
-  pintarAhora(); pintarHoras(false); pintarVientos();
+  pintarAhora(); pintarHoras(false); pintarComparar(); pintarVientos();
   $('horas').scrollLeft = x;
   $('horas').querySelector('[aria-pressed=true]').focus({ preventScroll: true });
 };
@@ -447,6 +527,11 @@ if (!muestra && 'serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (fondo) fetch(fondo).catch(() => {}); });
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
+
+origen = { lat: pico[1], lon: pico[2] };
+comp = muestra ? null : leer('comp', null);
+// Solo se piden las playas de alrededor al llegar a esa parte de la página: Open-Meteo tiene un límite diario.
+new IntersectionObserver((l, o) => { if (l.some(x => x.isIntersecting)) { o.disconnect(); compVista = true; cargarComparacion(); } }, { rootMargin: '150px' }).observe($('comparar'));
 
 fetch('enlaces.json').then(r => r.ok ? r.json() : null).then(x => { enlaces = x; if (d) pintarDirecto(); }).catch(() => {});
 cargar();

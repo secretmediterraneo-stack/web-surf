@@ -71,6 +71,13 @@ const Motor = (() => {
     return Math.max(0, Math.min(10, n));
   }
 
+  // Estrellas sobre 5: las que hay y las que habría sin el viento en contra (como en Magicseaweed).
+  function estrellas(d, i) {
+    const n = Math.round(nota(d, i) / 2);
+    if (!d.viento || en(d.viento.v, i) == null) return [n, n];
+    return [n, Math.max(n, Math.round(nota({ ...d, viento: { v: d.viento.v.map(() => 0), d: [] } }, i) / 2))];
+  }
+
   // Fuerza de la ola: energía que trae por metro de costa, en kW/m. h en metros, p en segundos.
   const fuerza = (h, p) => h == null || p == null ? null : 0.49 * h * h * p;
 
@@ -223,6 +230,48 @@ const Motor = (() => {
     }).sort((a, b) => km(lat, lon, a[1], a[2]) - km(lat, lon, b[1], b[2])).slice(0, 30);
   }
 
+  // Playas para comparar: repartidas hasta 100 km. Las muy juntas y que miran al mismo lado tienen
+  // la misma previsión, así que solo va la más cercana. `fijas` entran siempre.
+  function vecinas(lista, fijas, lat, lon, max = 20) {
+    const a = p => km(lat, lon, p[1], p[2]);
+    const cerca = lista.filter(p => p[3] >= 0).map(p => [a(p), p]).filter(x => x[0] <= 100).sort((x, y) => x[0] - y[0]);
+    const ini = fijas.filter(p => a(p) <= 100).slice(0, 8);
+    let r = ini;
+    for (let f = 1; f < 40; f *= 1.25) {
+      r = [...ini];
+      for (const [k, p] of cerca) {
+        const hueco = (1.5 + k * 0.1) * f;
+        if (r.every(q => { const x = km(p[1], p[2], q[1], q[2]); return x > hueco || (x > hueco * 0.4 && q[3] >= 0 && angulo(p[3], q[3]) > 45); })) r.push(p);
+        if (r.length > max) break;
+      }
+      if (r.length <= max) break;
+    }
+    return r.slice(0, max);
+  }
+
+  // Olas y viento de varias playas en dos peticiones, con los mismos modelos que cargar().
+  async function comparar(playas) {
+    const base = { latitude: playas.map(p => p[1].toFixed(4)).join(), longitude: playas.map(p => p[2].toFixed(4)).join(), timeformat: 'unixtime', timezone: 'auto', forecast_days: DIAS };
+    const olas = [aleman(playas[0]), 'meteofrance_wave', 'ecmwf_wam', 'ncep_gfswave016'];
+    const [m, v] = await Promise.all([
+      json(MAR, { ...base, hourly: 'wave_height,wave_period,wave_direction', models: 'best_match,' + olas }),
+      json(AIRE, { ...base, hourly: 'wind_speed_10m,wind_direction_10m', models: 'best_match,meteofrance_seamless', cell_selection: 'nearest' }).catch(() => null)]);
+    const lista = x => (x ? Array.isArray(x) ? x : [x] : []), ms = lista(m), vs = lista(v);
+    // La previsión normal llega como «..._best_match» o «..._marine_best_match», según la fuente.
+    const normal = (h, k) => h[Object.keys(h).find(x => x.startsWith(k + '_') && x.endsWith('best_match'))];
+    return playas.map((pico, n) => {
+      const h = ms[n]?.hourly, w = vs[n]?.hourly, alto = h && normal(h, 'wave_height');
+      if (!alto || alto[0] == null) return null;
+      const d = { pico, viento: null, mar: { t: h.time[0], h: alto, p: normal(h, 'wave_period'), d: normal(h, 'wave_direction') }, modelos: { t: h.time[0], f: olas.map(x => h['wave_height_' + x]) } };
+      if (w && w.time[0] === d.mar.t) {
+        const fv = w.wind_speed_10m_meteofrance_seamless, fd = w.wind_direction_10m_meteofrance_seamless;
+        const fino = i => i < 48 && hayFino(pico) && en(fv, i) != null && en(fd, i) != null;
+        d.viento = { v: normal(w, 'wind_speed_10m').map((x, i) => fino(i) ? fv[i] : x), d: normal(w, 'wind_direction_10m').map((x, i) => fino(i) ? fd[i] : x) };
+      }
+      return d;
+    }).filter(Boolean);
+  }
+
   // La playa más cercana de una lista, o null si todas están a más de 100 km.
   function masCercana(lista, lat, lon) {
     let mejor = null, menos = 100;
@@ -230,6 +279,6 @@ const Motor = (() => {
     return mejor;
   }
 
-  return { DIAS, en, km, angulo, tipoViento, semaforo, vientoEn, nota, fuerza, nivelFuerza, horaSol, horasLuz, tramo, mejorHora, indice, extremos, boyaCerca, cargar, combinar, masPlayas, masCercana };
+  return { DIAS, en, km, angulo, tipoViento, semaforo, vientoEn, nota, estrellas, fuerza, nivelFuerza, horaSol, horasLuz, tramo, mejorHora, indice, extremos, boyaCerca, cargar, combinar, masPlayas, masCercana, vecinas, comparar };
 })();
 if (typeof module !== 'undefined') module.exports = Motor;
