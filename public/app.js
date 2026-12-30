@@ -397,7 +397,11 @@ async function traerZonas() {
   if (!zonas) {
     const r = await fetch('playas.json');
     if (!r.ok) throw new Error('playas ' + r.status);
-    zonas = await r.json();
+    const z = await r.json();
+    // Secret spots publicados. Si fallan, la lista sale igual.
+    const s = muestra ? [] : await fetch('api/spots', { signal: AbortSignal.timeout(4000) }).then(x => x.ok ? x.json() : []).catch(() => []);
+    if (s.length) { z.grupos.push(['Secret spots', z.zonas.length, 1, 'Secret spots']); z.zonas.push(['Secret spots', 'Secret spots', s]); }
+    zonas = z;
   }
   return zonas;
 }
@@ -441,7 +445,7 @@ function pintarLista() {
     }
     html = html || `<p>${t('ninguna')}</p>`;
   } else {
-    if (fav.length) html += `<h3>${t('favoritas')}</h3>` + fav.map(p => boton(p)).join('');
+    if (fav.length) html += `<h3>${t('favoritas')}</h3>` + fav.map(p => boton(p, p[4] ? '🤫' : '')).join('');
     html += otras === null ? `<button class="mas" id="mas">${t('mas')} ${esc(pico[0])}</button>` : otras === 0 ? `<p>${t('buscando')}</p>` :
       typeof otras === 'string' ? `<p>${esc(otras)}</p>` : `<h3>${t('mas')} ${esc(pico[0])}</h3>` + otras.map(p => boton(p, num(M.km(pico[1], pico[2], p[1], p[2]) / (pies ? 1.609 : 1), 0) + (pies ? ' mi' : ' km'))).join('');
     html += '<h3></h3>' + gruposOrden().map(([es, ini, n, ing]) => `<details name="g"><summary>${esc(idioma ? ing : es)}</summary><div>` +
@@ -535,6 +539,12 @@ if (!muestra && 'serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (fondo) fetch(fondo).catch(() => {}); });
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
+
+Spot.iniciar({
+  t, pico: () => pico, ver: p => elegir(p),
+  // `antes` es el mismo spot guardado en un envío que falló: se cambia por el nuevo.
+  guardar: (p, antes) => { fav = [...fav.filter(f => clave(f) !== clave(p) && !(antes && clave(f) === clave(antes))), p]; if (!muestra) poner('fav', fav); pintarFijo(); }
+});
 
 origen = { lat: pico[1], lon: pico[2] };
 comp = muestra ? null : leer('comp', null);
