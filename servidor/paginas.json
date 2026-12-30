@@ -1,0 +1,743 @@
+[
+ {
+  "nombre": "Castellón",
+  "playas": [
+   {
+    "ruta": "vinaros",
+    "nombre": "Playa del Fortí, Vinaròs",
+    "municipio": "Vinaròs",
+    "donde": "Es la playa urbana de Vinaròs, junto al puerto.",
+    "pico": [ "El Fortí", 40.469, 0.478, 115],
+    "dias": 64,
+    "meses": [ 8.0, 4.2, 13.5, 7.0, 1.5, 3.0, 0.8, 1.8, 3.5, 6.8, 7.8, 6.8],
+    "rumbo": 2,
+    "periodo": 7
+   },
+   {
+    "ruta": "benicarlo",
+    "nombre": "Playa del Morrongo, Benicarló",
+    "municipio": "Benicarló",
+    "donde": "Está en Benicarló, al lado del puerto.",
+    "pico": [ "El Morrongo", 40.412, 0.431, 135],
+    "dias": 65,
+    "meses": [ 8.5, 4.2, 13.5, 7.0, 1.5, 3.0, 0.8, 1.8, 3.5, 6.8, 7.8, 6.5],
+    "rumbo": 2,
+    "periodo": 7
+   },
+   {
+    "ruta": "peniscola",
+    "nombre": "Playa Norte de Peníscola",
+    "municipio": "Peníscola",
+    "donde": "Es el arenal largo que sale del castillo de Peníscola hacia Benicarló.",
+    "pico": [ "Platja Nord de Peníscola", 40.381, 0.412, 120],
+    "dias": 68,
+    "meses": [ 9.2, 4.5, 13.5, 7.8, 2.0, 3.8, 1.0, 2.0, 3.8, 6.2, 7.2, 7.0],
+    "rumbo": 2,
+    "periodo": 6
+   },
+   {
+    "ruta": "alcossebre",
+    "nombre": "Playa del Cargador, Alcossebre",
+    "municipio": "Alcalà de Xivert",
+    "donde": "Está en Alcossebre, el núcleo de playa de Alcalà de Xivert, al sur de la sierra de Irta.",
+    "pico": [ "Alcossebre", 40.243, 0.277, 110],
+    "dias": 55,
+    "meses": [ 7.5, 4.5, 13.0, 6.5, 1.5, 2.2, 0.5, 1.2, 3.2, 5.2, 4.8, 4.8],
+    "rumbo": 2,
+    "periodo": 7
+   },
+   {
+    "ruta": "torrenostra",
+    "nombre": "Playa de Torrenostra, Torreblanca",
+    "municipio": "Torreblanca",
+    "donde": "Es la playa de Torreblanca, junto al parque natural del Prat de Cabanes-Torreblanca.",
+    "pico": [ "Torrenostra", 40.19, 0.212, 120],
+    "dias": 55,
+    "meses": [ 7.5, 4.5, 13.0, 6.5, 1.5, 2.2, 0.5, 1.0, 3.2, 5.2, 4.8, 4.8],
+    "rumbo": 2,
+    "periodo": 7
+   },
+   {
+    "ruta": "torre-la-sal",
+    "nombre": "Playa de Torre la Sal, Cabanes",
+    "municipio": "Cabanes",
+    "donde": "Está en la costa de Cabanes, entre el Prat y Oropesa.",
+    "pico": [ "Torre de la Sal", 40.129, 0.164, 118],
+    "dias": 53,
+    "meses": [ 7.0, 4.5, 12.5, 6.2, 1.8, 2.0, 0.5, 1.2, 2.8, 5.0, 4.5, 4.8],
+    "rumbo": 2,
+    "periodo": 7
+   },
+   {
+    "ruta": "oropesa-morro-de-gos",
+    "nombre": "Playa Morro de Gos, Oropesa del Mar",
+    "municipio": "Orpesa/Oropesa del Mar",
+    "donde": "Está al norte del casco urbano de Oropesa del Mar.",
+    "pico": [ "El Morro de Gos", 40.096, 0.149, 110],
+    "dias": 52,
+    "meses": [ 6.8, 4.8, 12.5, 6.2, 1.8, 2.0, 0.5, 1.2, 2.8, 5.0, 4.0, 4.8],
+    "rumbo": 2,
+    "periodo": 7
+   },
+   {
+    "ruta": "oropesa-la-concha",
+    "nombre": "Playa de la Concha, Oropesa del Mar",
+    "municipio": "Orpesa/Oropesa del Mar",
+    "donde": "Es una bahía pequeña con forma de concha en Oropesa del Mar.",
+    "pico": [ "La Conxa", 40.082, 0.139, 110],
+    "dias": 52,
+    "meses": [ 6.8, 4.8, 12.5, 6.2, 1.8, 2.0, 0.5, 1.2, 2.8, 5.0, 4.0, 4.8],
+    "rumbo": 2,
+    "periodo": 7
+   },
+   {
+    "ruta": "benicassim-voramar",
+    "nombre": "Playa Voramar, Benicàssim",
+    "municipio": "Benicàssim",
+    "donde": "Es el extremo norte de Benicàssim, donde empieza la vía verde a Oropesa.",
+    "pico": [ "Platja Voramar (Benicàssim)", 40.056, 0.084, 148],
+    "dias": 53,
+    "meses": [ 7.0, 4.5, 12.5, 6.2, 1.8, 2.0, 0.5, 1.2, 2.8, 5.0, 4.5, 4.8],
+    "rumbo": 2,
+    "periodo": 7
+   },
+   {
+    "ruta": "benicassim-heliopolis",
+    "nombre": "Playa Heliópolis, Benicàssim",
+    "municipio": "Benicàssim",
+    "donde": "Es la playa más al sur de Benicàssim, ya hacia Castelló.",
+    "pico": [ "Platja Heliópolis", 40.026, 0.045, 134],
+    "dias": 59,
+    "meses": [ 8.0, 4.2, 12.2, 6.2, 2.5, 2.2, 0.5, 2.5, 3.2, 5.5, 5.5, 6.2],
+    "rumbo": 2,
+    "periodo": 6
+   },
+   {
+    "ruta": "castellon-gurugu",
+    "nombre": "Playa del Gurugú, Castelló de la Plana",
+    "municipio": "Castelló de la Plana",
+    "donde": "Está en Castelló de la Plana, entre El Pinar y Benicàssim.",
+    "pico": [ "Castelló (Gurugú)", 40.01, 0.032, 105],
+    "dias": 38,
+    "meses": [ 5.0, 3.5, 10.0, 5.2, 1.8, 1.0, 0.5, 0.8, 1.8, 3.2, 3.0, 2.8],
+    "rumbo": 2,
+    "periodo": 7
+   },
+   {
+    "ruta": "castellon-el-pinar",
+    "nombre": "Playa del Pinar, Castelló de la Plana",
+    "municipio": "Castelló de la Plana",
+    "donde": "Es la playa de Castelló de la Plana más cercana al Grau y al puerto.",
+    "pico": [ "El Pinar (Castelló)", 39.986, 0.026, 121],
+    "dias": 39,
+    "meses": [ 5.2, 3.5, 10.0, 5.2, 1.8, 1.0, 0.5, 0.8, 1.8, 3.2, 3.5, 2.8],
+    "rumbo": 2,
+    "periodo": 7
+   },
+   {
+    "ruta": "burriana",
+    "nombre": "Playa del Arenal, Burriana",
+    "municipio": "Borriana/Burriana",
+    "donde": "Está en Burriana, junto al puerto.",
+    "pico": [ "L'Arenal (Borriana)", 39.87, -0.06, 110],
+    "dias": 52,
+    "meses": [ 6.2, 3.8, 11.8, 6.0, 2.5, 2.0, 1.2, 2.0, 2.8, 4.2, 3.8, 5.2],
+    "rumbo": 2,
+    "periodo": 7
+   },
+   {
+    "ruta": "nules",
+    "nombre": "Playa de Nules",
+    "municipio": "Nules",
+    "donde": "Es la costa de Nules, entre Burriana y Moncofa.",
+    "pico": [ "Nules", 39.823, -0.108, 110],
+    "dias": 46,
+    "meses": [ 5.8, 3.5, 10.2, 6.0, 2.0, 1.8, 1.0, 1.5, 2.2, 4.0, 4.0, 4.5],
+    "rumbo": 2,
+    "periodo": 7
+   },
+   {
+    "ruta": "moncofa",
+    "nombre": "Playa de Moncofa",
+    "municipio": "Moncofa",
+    "donde": "Está en la zona del Grau de Moncofa.",
+    "pico": [ "Moncofa", 39.805, -0.128, 115],
+    "dias": 46,
+    "meses": [ 5.8, 3.5, 10.2, 6.0, 2.0, 1.8, 1.0, 1.5, 2.2, 4.0, 4.0, 4.5],
+    "rumbo": 2,
+    "periodo": 7
+   },
+   {
+    "ruta": "almenara",
+    "nombre": "Playa Casablanca, Almenara",
+    "municipio": "Almenara",
+    "donde": "Es la playa de Almenara, la más al sur de la provincia de Castellón.",
+    "pico": [ "Casablanca", 39.734, -0.181, 100],
+    "dias": 34,
+    "meses": [ 4.2, 3.0, 9.2, 3.8, 1.0, 0.8, 0.5, 1.0, 1.8, 3.0, 2.8, 3.2],
+    "rumbo": 2,
+    "periodo": 7
+   }
+  ]
+ },
+ {
+  "nombre": "Valencia",
+  "playas": [
+   {
+    "ruta": "canet",
+    "nombre": "Playa de Canet d'en Berenguer",
+    "municipio": "Canet d'en Berenguer",
+    "donde": "Está al norte del puerto deportivo de Canet, pegada a Puerto de Sagunto.",
+    "pico": [ "Canet", 39.675, -0.2, 100],
+    "dias": 34,
+    "meses": [ 4.2, 3.0, 9.2, 3.8, 1.0, 0.8, 0.5, 1.0, 1.8, 3.0, 2.8, 3.2],
+    "rumbo": 2,
+    "periodo": 7
+   },
+   {
+    "ruta": "puerto-de-sagunto",
+    "nombre": "Playa de Puerto de Sagunto",
+    "municipio": "Sagunt/Sagunto",
+    "donde": "Es la playa urbana de Puerto de Sagunto.",
+    "pico": [ "Port de Sagunt", 39.658, -0.21, 100],
+    "dias": 20,
+    "meses": [ 3.2, 2.0, 6.0, 2.0, 0.5, 0.0, 0.5, 0.2, 1.5, 1.5, 1.0, 1.2],
+    "rumbo": 2,
+    "periodo": 7
+   },
+   {
+    "ruta": "puzol",
+    "nombre": "Playa de Puçol",
+    "municipio": "Puçol",
+    "donde": "Está en l'Horta Nord, entre Sagunto y El Puig.",
+    "pico": [ "Puçol", 39.607, -0.267, 110],
+    "dias": 33,
+    "meses": [ 3.8, 3.0, 9.0, 3.5, 1.2, 0.8, 0.5, 1.0, 1.8, 3.0, 2.5, 3.2],
+    "rumbo": 2,
+    "periodo": 7
+   },
+   {
+    "ruta": "el-puig",
+    "nombre": "Playa de El Puig",
+    "municipio": "El Puig de Santa Maria",
+    "donde": "Está en l'Horta Nord, entre Puçol y la Pobla de Farnals.",
+    "pico": [ "El Puig", 39.571, -0.278, 110],
+    "dias": 33,
+    "meses": [ 3.8, 3.0, 9.0, 3.5, 1.2, 0.8, 0.5, 1.0, 1.8, 3.0, 2.5, 3.2],
+    "rumbo": 2,
+    "periodo": 7
+   },
+   {
+    "ruta": "pobla-de-farnals",
+    "nombre": "Playa de la Pobla de Farnals",
+    "municipio": "la Pobla de Farnals",
+    "donde": "Está en l'Horta Nord, junto al puerto deportivo de la Pobla.",
+    "pico": [ "Pobla de Farnals", 39.57, -0.284, 110],
+    "dias": 33,
+    "meses": [ 3.8, 3.0, 9.0, 3.5, 1.2, 0.8, 0.5, 1.0, 1.8, 3.0, 2.5, 3.2],
+    "rumbo": 2,
+    "periodo": 7
+   },
+   {
+    "ruta": "port-saplaya",
+    "nombre": "Playa de Port Saplaya, Alboraia",
+    "municipio": "Alboraia/Alboraya",
+    "donde": "Está en Alboraia, junto al puerto y los canales de Port Saplaya.",
+    "pico": [ "Port Saplaya", 39.51, -0.317, 105],
+    "dias": 40,
+    "meses": [ 5.0, 3.0, 9.2, 3.5, 1.8, 1.2, 0.5, 2.0, 2.5, 3.8, 3.2, 3.8],
+    "rumbo": 2,
+    "periodo": 7
+   },
+   {
+    "ruta": "patacona",
+    "nombre": "Playa de la Patacona, Alboraia",
+    "municipio": "Alboraia/Alboraya",
+    "donde": "Es la continuación de la Malvarrosa hacia el norte, ya en el término de Alboraia.",
+    "pico": [ "La Patacona", 39.49, -0.323, 100],
+    "dias": 40,
+    "meses": [ 5.0, 3.0, 9.2, 3.5, 1.8, 1.2, 0.5, 2.0, 2.5, 3.5, 3.5, 3.8],
+    "rumbo": 2,
+    "periodo": 7
+   },
+   {
+    "ruta": "malvarrosa",
+    "nombre": "Playa de la Malvarrosa, Valencia",
+    "municipio": "València",
+    "donde": "Es la playa urbana más conocida de Valencia, entre la Patacona y el Cabanyal, al norte del puerto.",
+    "pico": [ "La Malva-rosa", 39.475, -0.323, 95],
+    "dias": 40,
+    "meses": [ 5.0, 3.0, 9.2, 3.5, 1.8, 1.2, 0.5, 2.0, 2.5, 3.5, 3.5, 3.8],
+    "rumbo": 2,
+    "periodo": 7
+   },
+   {
+    "ruta": "cabanyal",
+    "nombre": "Playa del Cabanyal (Las Arenas), Valencia",
+    "municipio": "València",
+    "donde": "Es la playa de Valencia más cercana al puerto por el lado norte. También se la llama Las Arenas o Levante.",
+    "pico": [ "El Cabanyal (Las Arenas)", 39.469, -0.322, 95],
+    "dias": 40,
+    "meses": [ 5.0, 3.0, 9.2, 3.5, 1.8, 1.2, 0.5, 2.0, 2.5, 3.5, 3.5, 3.8],
+    "rumbo": 2,
+    "periodo": 7
+   },
+   {
+    "ruta": "pinedo",
+    "nombre": "Playa de Pinedo, Valencia",
+    "municipio": "València",
+    "donde": "Está al sur del puerto de Valencia y de la desembocadura del Turia.",
+    "pico": [ "Pinedo", 39.42, -0.333, 90],
+    "dias": 41,
+    "meses": [ 5.2, 3.0, 9.2, 3.2, 1.8, 1.2, 0.8, 1.8, 2.8, 3.5, 4.0, 4.8],
+    "rumbo": 1,
+    "periodo": 7
+   },
+   {
+    "ruta": "el-saler",
+    "nombre": "Playa de El Saler, Valencia",
+    "municipio": "València",
+    "donde": "Es una playa con dunas dentro del parque natural de l'Albufera, al sur de Valencia.",
+    "pico": [ "El Saler", 39.38, -0.325, 80],
+    "dias": 41,
+    "meses": [ 5.2, 3.0, 9.2, 3.2, 1.8, 1.2, 0.8, 1.8, 2.8, 3.5, 4.0, 4.8],
+    "rumbo": 1,
+    "periodo": 7
+   },
+   {
+    "ruta": "el-perellonet",
+    "nombre": "Playa del Perellonet, Valencia",
+    "municipio": "València",
+    "donde": "Está dentro del parque natural de l'Albufera, entre la Devesa y El Perelló.",
+    "pico": [ "El Perellonet", 39.3, -0.295, 75],
+    "dias": 39,
+    "meses": [ 5.0, 3.0, 9.2, 3.2, 1.5, 1.0, 0.5, 1.8, 2.5, 3.2, 4.0, 4.2],
+    "rumbo": 1,
+    "periodo": 7
+   },
+   {
+    "ruta": "el-perello",
+    "nombre": "Playa de El Perelló",
+    "municipio": "Sueca",
+    "donde": "Está al sur de la gola del Perelló, en la costa de l'Albufera.",
+    "pico": [ "El Perelló", 39.275, -0.275, 70],
+    "dias": 34,
+    "meses": [ 5.0, 3.0, 8.0, 3.2, 1.0, 0.8, 0.5, 1.5, 2.0, 2.5, 3.2, 2.8],
+    "rumbo": 1,
+    "periodo": 7
+   },
+   {
+    "ruta": "mareny-blau",
+    "nombre": "Playa del Mareny Blau, Sueca",
+    "municipio": "Sueca",
+    "donde": "Es una de las playas de Sueca, entre El Perelló y Cullera.",
+    "pico": [ "El Mareny Blau", 39.227, -0.246, 62],
+    "dias": 34,
+    "meses": [ 5.0, 3.0, 8.0, 3.2, 1.0, 0.8, 0.5, 1.5, 2.0, 2.5, 3.2, 2.8],
+    "rumbo": 1,
+    "periodo": 7
+   },
+   {
+    "ruta": "cullera-dosel",
+    "nombre": "Playa del Dosel, Cullera",
+    "municipio": "Cullera",
+    "donde": "Está al norte del cabo de Cullera, con dunas y mar abierto.",
+    "pico": [ "El Dosser (Dosel)", 39.196, -0.227, 59],
+    "dias": 34,
+    "meses": [ 5.0, 3.0, 8.0, 3.2, 1.0, 0.8, 0.5, 1.5, 2.0, 2.5, 3.2, 2.8],
+    "rumbo": 1,
+    "periodo": 7
+   },
+   {
+    "ruta": "cullera-san-antonio",
+    "nombre": "Playa de San Antonio, Cullera",
+    "municipio": "Cullera",
+    "donde": "Es la playa urbana de Cullera, al sur del cabo.",
+    "pico": [ "Sant Antoni (Cullera)", 39.168, -0.238, 90],
+    "dias": 33,
+    "meses": [ 5.0, 3.0, 8.0, 3.2, 1.0, 0.8, 0.5, 1.5, 2.0, 2.5, 3.2, 2.5],
+    "rumbo": 1,
+    "periodo": 7
+   },
+   {
+    "ruta": "tavernes",
+    "nombre": "Playa de Tavernes de la Valldigna",
+    "municipio": "Tavernes de la Valldigna",
+    "donde": "Está en la Safor, entre Cullera y Xeraco.",
+    "pico": [ "Tavernes", 39.09, -0.205, 65],
+    "dias": 58,
+    "meses": [ 7.5, 4.2, 10.2, 5.8, 2.5, 2.0, 1.8, 2.8, 4.0, 4.2, 5.8, 6.8],
+    "rumbo": 1,
+    "periodo": 7
+   },
+   {
+    "ruta": "xeraco",
+    "nombre": "Playa de Xeraco",
+    "municipio": "Xeraco",
+    "donde": "Está en la Safor, entre Tavernes y Gandia.",
+    "pico": [ "Xeraco", 39.035, -0.188, 65],
+    "dias": 46,
+    "meses": [ 6.0, 3.8, 9.0, 4.8, 2.0, 0.8, 0.8, 1.5, 3.0, 3.2, 5.0, 6.2],
+    "rumbo": 1,
+    "periodo": 7
+   },
+   {
+    "ruta": "gandia",
+    "nombre": "Playa Norte de Gandia",
+    "municipio": "Gandia",
+    "donde": "Es el arenal largo y urbano que sale del puerto de Gandia hacia el norte.",
+    "pico": [ "Platja Nord de Gandia", 39.004, -0.161, 60],
+    "dias": 46,
+    "meses": [ 6.0, 3.8, 9.0, 4.8, 2.0, 0.8, 0.8, 1.5, 3.0, 3.2, 5.0, 6.2],
+    "rumbo": 1,
+    "periodo": 7
+   },
+   {
+    "ruta": "daimus",
+    "nombre": "Playa de Daimús",
+    "municipio": "Daimús",
+    "donde": "Está en la Safor, al sur de Gandia.",
+    "pico": [ "Daimús", 38.977, -0.142, 50],
+    "dias": 46,
+    "meses": [ 6.2, 3.8, 9.0, 4.8, 2.0, 0.8, 0.8, 1.5, 3.0, 3.2, 5.0, 6.2],
+    "rumbo": 1,
+    "periodo": 7
+   },
+   {
+    "ruta": "miramar",
+    "nombre": "Playa de Miramar",
+    "municipio": "Miramar",
+    "donde": "Está en la Safor, entre Bellreguard y Piles.",
+    "pico": [ "Miramar", 38.955, -0.121, 59],
+    "dias": 46,
+    "meses": [ 6.0, 3.8, 9.0, 4.8, 2.0, 0.8, 0.8, 1.5, 3.0, 3.2, 5.0, 6.2],
+    "rumbo": 1,
+    "periodo": 7
+   },
+   {
+    "ruta": "piles",
+    "nombre": "Playa de Piles",
+    "municipio": "Piles",
+    "donde": "Está en la Safor, entre Miramar y Oliva.",
+    "pico": [ "Piles", 38.948, -0.113, 44],
+    "dias": 46,
+    "meses": [ 6.2, 3.8, 9.0, 4.8, 2.0, 0.8, 0.8, 1.5, 3.0, 3.2, 5.0, 6.2],
+    "rumbo": 1,
+    "periodo": 7
+   },
+   {
+    "ruta": "oliva",
+    "nombre": "Playa de Oliva",
+    "municipio": "Oliva",
+    "donde": "Es la costa más al sur de la provincia de Valencia, con dunas en varios tramos.",
+    "pico": [ "Oliva", 38.93, -0.085, 50],
+    "dias": 46,
+    "meses": [ 6.2, 3.8, 9.0, 4.8, 2.0, 0.8, 0.8, 1.5, 3.0, 3.2, 5.0, 6.2],
+    "rumbo": 1,
+    "periodo": 7
+   }
+  ]
+ },
+ {
+  "nombre": "Alicante",
+  "playas": [
+   {
+    "ruta": "denia-les-deveses",
+    "nombre": "Playa de Les Deveses, Dénia",
+    "municipio": "Dénia",
+    "donde": "Es la playa más al norte de Dénia y de la provincia, pegada a Oliva.",
+    "pico": [ "Les Deveses (Dénia)", 38.878, -0.022, 30],
+    "dias": 51,
+    "meses": [ 8.0, 4.0, 9.2, 5.0, 2.0, 0.8, 1.0, 1.5, 3.0, 3.5, 6.5, 6.8],
+    "rumbo": 1,
+    "periodo": 7
+   },
+   {
+    "ruta": "denia-las-marinas",
+    "nombre": "Playa de Las Marinas, Dénia",
+    "municipio": "Dénia",
+    "donde": "Está al norte del puerto de Dénia, en la zona de Las Marinas.",
+    "pico": [ "Dénia (Marines)", 38.86, 0.06, 30],
+    "dias": 65,
+    "meses": [ 10.5, 5.2, 10.0, 6.2, 2.8, 0.8, 1.8, 2.5, 3.8, 4.0, 8.5, 8.8],
+    "rumbo": 1,
+    "periodo": 7
+   },
+   {
+    "ruta": "javea-arenal",
+    "nombre": "Playa del Arenal, Xàbia",
+    "municipio": "Xàbia/Jávea",
+    "donde": "Es la playa de arena de Xàbia (Jávea), en el centro de la bahía.",
+    "pico": [ "Xàbia (Arenal)", 38.77, 0.19, 110],
+    "dias": 88,
+    "meses": [ 10.0, 6.5, 15.0, 9.2, 5.5, 5.0, 4.8, 4.2, 6.5, 6.5, 6.8, 8.2],
+    "rumbo": 1,
+    "periodo": 6
+   },
+   {
+    "ruta": "la-granadella",
+    "nombre": "Cala de la Granadella, Xàbia",
+    "municipio": "Xàbia/Jávea",
+    "donde": "Es una cala de grava entre acantilados, al sur de Xàbia (Jávea).",
+    "pico": [ "Cala de la Granadella", 38.73, 0.197, 150],
+    "dias": 66,
+    "meses": [ 5.2, 4.0, 13.0, 8.0, 4.5, 4.5, 4.2, 3.0, 5.2, 5.0, 6.0, 3.8],
+    "rumbo": 2,
+    "periodo": 6
+   },
+   {
+    "ruta": "moraira",
+    "nombre": "Playa de l'Ampolla, Moraira",
+    "municipio": "Teulada",
+    "donde": "Es la playa de arena de Moraira, junto al castillo.",
+    "pico": [ "Moraira (L'Ampolla)", 38.688, 0.13, 160],
+    "dias": 65,
+    "meses": [ 5.2, 3.5, 14.0, 7.8, 4.0, 4.0, 3.8, 2.2, 4.2, 5.2, 6.0, 5.0],
+    "rumbo": 2,
+    "periodo": 6
+   },
+   {
+    "ruta": "calpe-la-fossa",
+    "nombre": "Playa de la Fossa, Calp",
+    "municipio": "Calp",
+    "donde": "Está en Calp (Calpe), al norte del Peñón de Ifach. También se la llama Levante.",
+    "pico": [ "Cala de la Fossa", 38.641, 0.073, 120],
+    "dias": 83,
+    "meses": [ 8.5, 6.0, 16.5, 9.2, 5.0, 4.2, 4.2, 3.0, 5.8, 6.2, 7.5, 6.8],
+    "rumbo": 2,
+    "periodo": 7
+   },
+   {
+    "ruta": "calpe-arenal",
+    "nombre": "Playa del Arenal-Bol, Calp",
+    "municipio": "Calp",
+    "donde": "Es la playa urbana de Calp (Calpe), al sur del Peñón de Ifach.",
+    "pico": [ "L'Arenal (Calp)", 38.641, 0.048, 150],
+    "dias": 77,
+    "meses": [ 6.8, 5.0, 16.2, 9.2, 4.8, 4.2, 4.2, 2.8, 5.5, 6.0, 6.5, 5.8],
+    "rumbo": 2,
+    "periodo": 6
+   },
+   {
+    "ruta": "altea",
+    "nombre": "Playa de Cap Blanc, Altea",
+    "municipio": "Altea",
+    "donde": "Es una playa de cantos en la bahía de Altea, entre el pueblo y l'Albir.",
+    "pico": [ "Cap Blanc (Altea)", 38.58, -0.063, 118],
+    "dias": 64,
+    "meses": [ 7.5, 4.8, 14.5, 7.2, 3.0, 3.8, 2.8, 2.2, 4.0, 4.5, 5.8, 4.0],
+    "rumbo": 2,
+    "periodo": 7
+   },
+   {
+    "ruta": "albir",
+    "nombre": "Playa de l'Albir",
+    "municipio": "l'Alfàs del Pi",
+    "donde": "Está en l'Alfàs del Pi, al abrigo de la sierra Gelada, y es de cantos.",
+    "pico": [ "L'Albir", 38.575, -0.064, 122],
+    "dias": 64,
+    "meses": [ 7.8, 4.8, 14.5, 7.2, 3.0, 3.8, 2.8, 2.2, 4.0, 4.5, 5.8, 4.0],
+    "rumbo": 2,
+    "periodo": 7
+   },
+   {
+    "ruta": "benidorm-levante",
+    "nombre": "Playa de Levante, Benidorm",
+    "municipio": "Benidorm",
+    "donde": "Es la playa urbana de Benidorm al este del casco antiguo.",
+    "pico": [ "Llevant / Levante (Benidorm)", 38.534, -0.119, 170],
+    "dias": 82,
+    "meses": [ 7.5, 5.2, 13.5, 10.2, 5.8, 4.8, 5.2, 5.5, 6.0, 5.5, 7.5, 5.5],
+    "rumbo": 2,
+    "periodo": 6
+   },
+   {
+    "ruta": "benidorm-poniente",
+    "nombre": "Playa de Poniente, Benidorm",
+    "municipio": "Benidorm",
+    "donde": "Es la playa urbana de Benidorm al oeste del casco antiguo.",
+    "pico": [ "Ponent / Poniente (Benidorm)", 38.532, -0.148, 166],
+    "dias": 78,
+    "meses": [ 6.8, 5.0, 15.2, 10.2, 5.5, 4.5, 5.0, 4.0, 5.0, 5.8, 6.2, 4.2],
+    "rumbo": 2,
+    "periodo": 6
+   },
+   {
+    "ruta": "villajoyosa",
+    "nombre": "Playa de La Vila Joiosa",
+    "municipio": "la Vila Joiosa/Villajoyosa",
+    "donde": "Es la playa urbana de Villajoyosa, frente a las casas de colores.",
+    "pico": [ "La Vila Joiosa", 38.503, -0.225, 140],
+    "dias": 73,
+    "meses": [ 8.0, 4.8, 14.0, 8.5, 5.0, 4.2, 4.5, 3.8, 4.8, 5.2, 5.8, 4.2],
+    "rumbo": 2,
+    "periodo": 6
+   },
+   {
+    "ruta": "el-campello",
+    "nombre": "Playa de El Campello",
+    "municipio": "el Campello",
+    "donde": "Es la playa urbana de El Campello, al sur de su puerto.",
+    "pico": [ "El Carrerlamar", 38.425, -0.389, 105],
+    "dias": 71,
+    "meses": [ 7.2, 4.5, 14.0, 8.8, 5.5, 4.2, 5.5, 4.5, 5.0, 5.0, 3.2, 3.8],
+    "rumbo": 2,
+    "periodo": 6
+   },
+   {
+    "ruta": "muchavista",
+    "nombre": "Playa de Muchavista, El Campello",
+    "municipio": "el Campello",
+    "donde": "Es la continuación de la playa de San Juan hacia el norte, ya en El Campello.",
+    "pico": [ "Muchavista (Mutxavista)", 38.398, -0.404, 117],
+    "dias": 75,
+    "meses": [ 7.8, 5.2, 14.8, 9.2, 5.8, 4.2, 5.5, 4.5, 5.0, 5.2, 3.8, 4.2],
+    "rumbo": 2,
+    "periodo": 6
+   },
+   {
+    "ruta": "san-juan",
+    "nombre": "Playa de San Juan, Alicante",
+    "municipio": "Alacant/Alicante",
+    "donde": "Es la playa larga de Alicante, entre el cabo de la Huerta y Muchavista.",
+    "pico": [ "Sant Joan", 38.38, -0.41, 110],
+    "dias": 74,
+    "meses": [ 7.5, 5.0, 14.5, 9.2, 5.5, 4.2, 5.5, 4.5, 5.0, 5.2, 3.8, 4.2],
+    "rumbo": 2,
+    "periodo": 6
+   },
+   {
+    "ruta": "postiguet",
+    "nombre": "Playa del Postiguet, Alicante",
+    "municipio": "Alacant/Alicante",
+    "donde": "Es la playa del centro de Alicante, bajo el castillo de Santa Bárbara y junto al puerto.",
+    "pico": [ "Postiguet (Alacant)", 38.347, -0.475, 130],
+    "dias": 77,
+    "meses": [ 8.5, 5.8, 15.0, 8.5, 6.0, 4.0, 5.2, 4.2, 4.5, 5.8, 5.5, 3.8],
+    "rumbo": 2,
+    "periodo": 6
+   },
+   {
+    "ruta": "urbanova",
+    "nombre": "Playa de Urbanova, Alicante",
+    "municipio": "Alacant/Alicante",
+    "donde": "Está al sur de la ciudad de Alicante, cerca del aeropuerto.",
+    "pico": [ "Urbanova", 38.295, -0.52, 100],
+    "dias": 71,
+    "meses": [ 7.5, 4.8, 13.8, 8.2, 6.0, 4.0, 5.2, 4.2, 4.5, 5.2, 3.8, 3.8],
+    "rumbo": 2,
+    "periodo": 6
+   },
+   {
+    "ruta": "arenales-del-sol",
+    "nombre": "Playa de Los Arenales del Sol, Elche",
+    "municipio": "Elx/Elche",
+    "donde": "Es una playa de Elche con dunas, entre l'Altet y El Carabassí.",
+    "pico": [ "Arenals del Sol", 38.26, -0.515, 90],
+    "dias": 64,
+    "meses": [ 5.8, 4.5, 12.0, 7.5, 5.8, 3.8, 5.2, 4.2, 4.5, 4.2, 3.5, 2.8],
+    "rumbo": 2,
+    "periodo": 6
+   },
+   {
+    "ruta": "el-carabassi",
+    "nombre": "Playa del Carabassí, Elche",
+    "municipio": "Elx/Elche",
+    "donde": "Es una playa de Elche con dunas, al norte del cabo de Santa Pola.",
+    "pico": [ "El Carabassí", 38.235, -0.513, 88],
+    "dias": 62,
+    "meses": [ 5.8, 4.5, 11.5, 7.5, 5.8, 3.8, 5.2, 4.2, 4.5, 3.8, 3.2, 2.8],
+    "rumbo": 2,
+    "periodo": 6
+   },
+   {
+    "ruta": "santa-pola",
+    "nombre": "Playa Gran, Santa Pola",
+    "municipio": "Santa Pola",
+    "donde": "Está en Santa Pola, al oeste del puerto y resguardada de levante por el cabo.",
+    "pico": [ "Platja Gran (Santa Pola)", 38.191, -0.572, 150],
+    "dias": 64,
+    "meses": [ 6.0, 5.8, 12.8, 6.8, 5.2, 3.2, 4.8, 3.2, 4.0, 4.0, 4.5, 3.2],
+    "rumbo": 2,
+    "periodo": 6
+   },
+   {
+    "ruta": "la-marina",
+    "nombre": "Playa de La Marina, Elche",
+    "municipio": "Elx/Elche",
+    "donde": "Es una playa de Elche con dunas y pinar, entre El Pinet y Guardamar.",
+    "pico": [ "La Marina", 38.14, -0.632, 90],
+    "dias": 58,
+    "meses": [ 5.5, 4.8, 11.8, 6.5, 5.2, 3.2, 4.8, 3.2, 4.0, 3.5, 3.0, 2.8],
+    "rumbo": 2,
+    "periodo": 6
+   },
+   {
+    "ruta": "guardamar",
+    "nombre": "Playa de Guardamar del Segura",
+    "municipio": "Guardamar del Segura",
+    "donde": "Es la playa del centro de Guardamar, al sur de la desembocadura del Segura.",
+    "pico": [ "Platja Centre (Guardamar)", 38.086, -0.647, 95],
+    "dias": 60,
+    "meses": [ 5.5, 4.8, 12.0, 6.5, 5.2, 3.2, 4.8, 3.2, 4.0, 3.8, 3.5, 3.2],
+    "rumbo": 2,
+    "periodo": 6
+   },
+   {
+    "ruta": "la-mata",
+    "nombre": "Playa de La Mata, Torrevieja",
+    "municipio": "Torrevieja",
+    "donde": "Es la playa larga del norte de Torrevieja, junto a las lagunas de La Mata.",
+    "pico": [ "La Mata", 38.025, -0.655, 95],
+    "dias": 68,
+    "meses": [ 7.8, 5.5, 12.2, 8.0, 5.8, 4.0, 5.0, 4.2, 4.2, 4.8, 3.5, 3.5],
+    "rumbo": 2,
+    "periodo": 6
+   },
+   {
+    "ruta": "torrevieja-los-locos",
+    "nombre": "Playa de Los Locos, Torrevieja",
+    "municipio": "Torrevieja",
+    "donde": "Es una playa urbana de Torrevieja, al norte del centro.",
+    "pico": [ "Torrevieja (Los Locos)", 37.988, -0.665, 100],
+    "dias": 72,
+    "meses": [ 8.5, 5.5, 13.2, 8.2, 5.8, 4.0, 5.0, 4.2, 4.2, 5.5, 4.2, 4.0],
+    "rumbo": 2,
+    "periodo": 6
+   },
+   {
+    "ruta": "cabo-roig",
+    "nombre": "Playa de Cabo Roig, Orihuela Costa",
+    "municipio": "Orihuela",
+    "donde": "Está en Orihuela Costa, al lado del cabo.",
+    "pico": [ "Cabo Roig", 37.913, -0.722, 105],
+    "dias": 44,
+    "meses": [ 4.0, 4.2, 8.8, 6.2, 3.2, 1.8, 2.5, 2.5, 2.8, 3.0, 2.8, 2.2],
+    "rumbo": 2,
+    "periodo": 6
+   },
+   {
+    "ruta": "campoamor",
+    "nombre": "Playa de La Glea, Campoamor",
+    "municipio": "Orihuela",
+    "donde": "Está en Dehesa de Campoamor, en Orihuela Costa.",
+    "pico": [ "Campoamor (La Glea)", 37.903, -0.745, 105],
+    "dias": 44,
+    "meses": [ 4.0, 4.2, 8.8, 6.2, 3.2, 1.8, 2.5, 2.5, 2.8, 3.0, 2.8, 2.2],
+    "rumbo": 2,
+    "periodo": 6
+   },
+   {
+    "ruta": "mil-palmeras",
+    "nombre": "Playa de Mil Palmeras",
+    "municipio": "Pilar de la Horadada",
+    "donde": "Está en el extremo sur de la provincia de Alicante, en Pilar de la Horadada.",
+    "pico": [ "Mil Palmeras", 37.885, -0.755, 95],
+    "dias": 43,
+    "meses": [ 4.0, 4.2, 8.5, 6.2, 3.2, 1.8, 2.5, 2.5, 2.8, 2.8, 2.5, 2.0],
+    "rumbo": 2,
+    "periodo": 6
+   }
+  ]
+ }
+]

@@ -141,3 +141,10 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#071
 #lista .mas{color:var(--cielo)}#lista p{padding:16px 0;color:var(--suave)}
 @media(min-width:700px){#cerca{width:auto;padding:0 28px}#dias b{font-size:30px}.minis{height:52px}#ahora{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,470px);column-gap:48px;align-items:center}.grande{justify-content:start;gap:40px}.viento{grid-column:2;grid-row:1/span 3;margin-top:0}.pie{grid-column:1/-1;margin-top:20px}main section{padding:20px 22px}#horas{margin-inline-end:-22px}}
 @media(prefers-reduced-motion:reduce){#fondo img{transition:none}}
+/* Texto de las páginas de playas y provincias (servidor/paginas.js) */
+#sobre h1{font-size:32px;line-height:1.05;margin:6px 0 10px;font-weight:700}#sobre h2{margin-top:22px}#sobre p{margin-top:6px;max-width:70ch}#sobre a{color:var(--cielo);text-decoration:underline}
+.migas,#sobre .nota{color:var(--suave)}
+.meses{list-style:none;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;max-width:640px;margin:14px 0 0;padding:0;text-align:center}
+.meses li{line-height:1.2}.meses i{display:block;background:var(--mar);border-radius:4px 4px 0 0}.meses b{font-size:19px;font-weight:700}.meses abbr{text-decoration:none;color:var(--suave)}
+.enlaces,.fichas{list-style:none;margin:8px 0 0;padding:0}#sobre .enlaces a{display:block;padding:11px 0;border-bottom:1px solid var(--borde);font-size:19px}
+.fichas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 28px;margin-bottom:18px}.fichas li{padding:12px 0;border-bottom:1px solid var(--borde)}.fichas a{font-size:21px;font-weight:700}

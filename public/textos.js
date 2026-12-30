@@ -1,6 +1,7 @@
 // Textos en los dos idiomas: [español, inglés].
 const TEXTOS = {
   titulo: ['Secret Surf: previsión de olas y viento', 'Secret Surf: wave and wind forecast'],
+  porPlayas: ['Surf por playas', 'Surf by beach'],
   cerca: ['Cerca de mí', 'Near me'], elegir: ['Elegir playa', 'Choose a beach'], cerrar: ['Cerrar', 'Close'],
   buscar: ['Busca una playa o zona', 'Search a beach or area'], favoritas: ['Tus playas', 'Your beaches'],
   mas: ['Más playas cerca de', 'More beaches near'], ninguna: ['No hay playas con ese nombre.', 'No beaches with that name.'],
