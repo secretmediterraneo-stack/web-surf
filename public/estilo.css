@@ -45,6 +45,7 @@ nav{position:relative;display:flex;align-items:center;gap:6px;padding:0 var(--la
 .cal{display:inline-block;background:var(--c);color:var(--tinta);font-size:18px;font-weight:700;border-radius:5px;padding:2px 9px;margin:4px 0 6px}
 .pie{margin-top:10px;padding:10px 4px;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;line-height:1.05;text-align:center}
 .pie div+div{border-inline-start:1px solid var(--borde)}.pie span{display:block;font-size:16px;color:var(--suave)}.pie b{display:block;font-size:27px;font-weight:700;white-space:nowrap}
+.pie .ropa{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 10px;border-top:1px solid var(--borde);margin:10px 8px 0;padding-top:10px}.pie .ropa small{flex-basis:100%;font-size:17px}
 .ico{width:25px;height:25px;fill:none;stroke:var(--cielo);stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}
 /* Los días y las horas */
 main{padding:12px var(--lado) 32px}

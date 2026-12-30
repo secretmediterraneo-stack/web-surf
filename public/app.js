@@ -106,7 +106,15 @@ const claves = (i, s) => {
 const anillo = n => `<div class="anillo" style="--c:${colorN(n)}"><svg viewBox="-50 -50 100 100" aria-hidden="true">${Array.from({ length: 10 }, (_, k) => `<circle${k < Math.round(n) ? ' class="arco"' : ''} r="44" pathLength="100" stroke-dasharray="7.800 92.200" transform="rotate(${k * 36 - 86})"/>`).join('')}</svg><b>${n.toFixed(0)}</b><small>${t('nota')}</small></div>`;
 const ICONOS = {
   marea: 'M2 9q2.500-3 5 0t5 0 5 0 5 0M2 15q2.500-3 5 0t5 0 5 0 5 0', agua: 'M12 3q6.500 8 6.500 12a6.500 6.500 0 0 1-13 0Q5.500 11 12 3z',
+  traje: 'M9 3L4.500 6 3 14l2.500.500L7.500 10 7 21h4l1-7 1 7h4l-.500-11 2 4.500L21 14l-1.500-8L15 3q-3 2.500-6 0z', banador: 'M5 4h14l1.500 15H13l-1-8-1 8H3.500zM5 8h14',
   aire: 'M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0zM12 9v8', ocaso: 'M3 18h18M7 18a5 5 0 0 1 10 0M12 4v5M9.500 7l2.500 2.500L14.500 7M4 12l1.500 1M20 12l-1.500 1'
+};
+// Qué ponerse según el agua en °C, redondeada como se enseña: [desde, texto].
+const ROPA = [[22, 'banador'], [17, 'n32'], [12, 'n43'], [8, 'n54'], [-9, 'n65']];
+const ropa = c => {
+  if (c == null) return '';
+  const k = ROPA.find(x => Math.round(c) >= x[0])[1], [que, extra] = t(k);
+  return `<p class="ropa">${icono(k === 'banador' ? 'banador' : 'traje')}<span>${t('ponte')}</span><b>${que}</b>${extra ? `<small>${extra}</small>` : ''}</p>`;
 };
 const icono = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONOS[k]}"/></svg>`;
 
@@ -123,7 +131,7 @@ function pintarAhora() {
   <div class="grande"><div class="alto">${ola(en(m.h, i))}<small>${uOla()}</small></div>${anillo(n)}</div>
   <div class="linea"><span>${num(en(m.p, i), 0)} s</span><span>${flecha(en(m.d, i))}${t('del')} ${rumbo(en(m.d, i))}</span></div>
   <div class="viento" style="--c:${colorV(s)}">${brujula(i, s)}<div>${s < 0 ? `<p>${t('sinViento')}</p>` : `<p class="fuerza">${vel(en(v.v, i))}<small> ${uVel()} ${rumbo(en(v.d, i))}</small></p><p class="cal">${t('vcal')[s]}</p><p>${[hasta < fin && hasta > i - base ? `${t('hasta')} ${hora(hasta)}` : '', en(v.r, i) != null ? `${t('rachas')} ${vel(en(v.r, i))}` : ''].filter(Boolean).join(' · ')}</p>`}</div>${claves(i, s)}</div>
-  <div class="pie">${casilla('marea', sube == null ? t('marea') : t(sube ? 'mareaSube' : 'mareaBaja'), prox ? t(prox.s > 0 ? 'alta' : 'baja') + ' ' + hora(prox.i) : '–')}${casilla('agua', t('agua'), grados(en(m.a, i)))}${casilla('aire', t('aire'), grados(v && en(v.a, i)))}${casilla('ocaso', t('ocaso'), ocaso ? reloj(ocaso) : '–')}</div>`;
+  <div class="pie">${casilla('marea', sube == null ? t('marea') : t(sube ? 'mareaSube' : 'mareaBaja'), prox ? t(prox.s > 0 ? 'alta' : 'baja') + ' ' + hora(prox.i) : '–')}${casilla('agua', t('agua'), grados(en(m.a, i)))}${casilla('aire', t('aire'), grados(v && en(v.a, i)))}${casilla('ocaso', t('ocaso'), ocaso ? reloj(ocaso) : '–')}${ropa(en(m.a, i))}</div>`;
   escena(i);
 }
 
