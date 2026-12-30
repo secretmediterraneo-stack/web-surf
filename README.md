@@ -1,4 +1,4 @@
-# Mar y olas
+# Secret Surf
 
 Web de previsión de surf, instalable en la pantalla de inicio. Sin compilación.
 
