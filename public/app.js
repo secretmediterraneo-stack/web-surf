@@ -447,11 +447,15 @@ function pintarLista() {
     if (fav.length) html += `<h3>${t('favoritas')}</h3>` + fav.map(p => boton(p)).join('');
     html += otras === null ? `<button class="mas" id="mas">${t('mas')} ${esc(pico[0])}</button>` : otras === 0 ? `<p>${t('buscando')}</p>` :
       typeof otras === 'string' ? `<p>${esc(otras)}</p>` : `<h3>${t('mas')} ${esc(pico[0])}</h3>` + otras.map(p => boton(p, num(M.km(pico[1], pico[2], p[1], p[2]) / (pies ? 1.609 : 1), 0) + (pies ? ' mi' : ' km'))).join('');
-    html += '<h3></h3>' + zonas.grupos.map(([es, ini, n, ing]) => `<details name="g"><summary>${esc(idioma ? ing : es)}</summary><div>` +
+    html += '<h3></h3>' + gruposOrden().map(([es, ini, n, ing]) => `<details name="g"><summary>${esc(idioma ? ing : es)}</summary><div>` +
       zonas.zonas.slice(ini, ini + n).map((z, k) => `<details data-z="${ini + k}"><summary>${esc(idioma ? z[1] : z[0])}</summary><div></div></details>`).join('') + '</div></details>').join('');
   }
   $('lista').innerHTML = html;
 }
+
+// En español, primero las zonas donde se habla.
+const HISPANOS = ['Sudamérica', 'México y Centroamérica', 'España'];
+const gruposOrden = () => idioma ? zonas.grupos : [...zonas.grupos].sort((a, b) => HISPANOS.indexOf(b[0]) - HISPANOS.indexOf(a[0]));
 
 async function abrirBuscador() {
   $('busca').value = ''; otras = null;

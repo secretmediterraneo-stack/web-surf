@@ -1,0 +1,404 @@
+# Spots de habla española fuera de la Comunitat Valenciana: nombre | nombre en playas.json | dónde está (completa «Está en …»)
+# Cabecera: [nombre | como se dice tras «en» | grupo | zonas de playas.json | vientos: sí si se usan levante, poniente…]
+[Girona | Girona | España | Girona,Barcelona | sí]
+Sant Pere Pescador | Sant Pere Pescador | el golfo de Roses, en el Alt Empordà
+Roses | Roses | el lado norte del golfo de Roses
+L'Estartit | L'Estartit | el Baix Empordà, frente a las islas Medes
+Platja de Pals | Platja de Pals | el Baix Empordà, al sur de l'Estartit
+Platja d'Aro | Platja d'Aro | la Costa Brava, entre Palamós y Sant Feliu de Guíxols
+Sant Feliu de Guíxols | Sant Feliu Guíxols | la Costa Brava, en el Baix Empordà
+Lloret de Mar | Lloret de Mar | el sur de la Costa Brava
+Blanes | Blanes | el extremo sur de la Costa Brava, junto a la desembocadura de la Tordera
+[Barcelona | Barcelona | España | Barcelona | sí]
+Malgrat de Mar | Malgrat de Mar | el Maresme, al sur del delta de la Tordera
+Calella | Calella | el Maresme, entre Pineda y Sant Pol de Mar
+Sant Pol de Mar | Sant Pol de Mar | el Maresme, entre Calella y Canet de Mar
+Arenys de Mar | Arenys de Mar | el Maresme, junto al puerto de Arenys
+Mataró | Mataró | la capital del Maresme
+Vilassar de Mar | Vilassar de Mar | el Maresme, entre Premià y Mataró
+Premià de Mar | Premià de Mar | el Maresme, entre El Masnou y Vilassar
+El Masnou | El Masnou | el Maresme, entre Montgat y Premià
+Montgat | Montgat | el Maresme, pegado a Badalona
+Badalona | Badalona | la ciudad de Badalona, justo al norte de Barcelona
+La Barceloneta | Barceloneta | la ciudad de Barcelona, junto al puerto
+Gavà Mar | Gavà Mar | el Baix Llobregat, al lado de Castelldefels
+Castelldefels | Castelldefels | el Baix Llobregat, al sur de Barcelona
+Sitges | Sitges | el Garraf, al sur de Barcelona
+[Tarragona | Tarragona | España | Tarragona | sí]
+Calafell | Calafell | la Costa Daurada, en el Baix Penedès
+Coma-ruga | Coma-ruga | El Vendrell, en la Costa Daurada
+Torredembarra | Torredembarra | la Costa Daurada, al norte de Tarragona
+L'Arrabassada | L'Arrabassada | la ciudad de Tarragona
+Salou | Salou | la Costa Daurada, al sur de Tarragona
+Cambrils | Cambrils | la Costa Daurada, al sur de Salou
+L'Ampolla | L'Ampolla | el lado norte del delta del Ebro
+Riumar | Riumar (Delta) | Deltebre, junto a la desembocadura del Ebro
+[Murcia | Murcia | España | Murcia | sí]
+La Manga | La Manga | el cordón de arena que separa el mar Menor del Mediterráneo
+Cala Reona | Cala Reona | Cartagena, junto a Cabo de Palos
+Calblanque | Calblanque | el parque regional de Calblanque, en Cartagena
+Mazarrón | Mazarrón | el golfo de Mazarrón
+Bolnuevo | Bolnuevo | Mazarrón, junto a las erosiones de Bolnuevo
+Calnegre | Calnegre | Lorca, entre Mazarrón y Águilas
+Águilas | Águilas | el extremo sur de la costa murciana
+[Almería | Almería | España | Almería y Granada,Murcia | sí]
+San Juan de los Terreros | San Juan Terreros | Pulpí, pegado a la Región de Murcia
+Vera | Vera | el Levante almeriense, entre Garrucha y Palomares
+Garrucha | Garrucha | el Levante almeriense, entre Vera y Mojácar
+Mojácar | Mojácar | el Levante almeriense, al sur de Garrucha
+Carboneras | Carboneras | el borde norte del parque natural Cabo de Gata-Níjar
+Las Negras | Las Negras | Níjar, dentro del parque natural Cabo de Gata-Níjar
+Los Genoveses | Los Genoveses | San José, dentro del parque natural Cabo de Gata-Níjar
+Cabo de Gata | Cabo de Gata | el lado oeste del cabo, en la ciudad de Almería
+Roquetas de Mar | Roquetas | el Poniente almeriense, al oeste de Almería
+Almerimar | Almerimar | El Ejido, en el Poniente almeriense
+Adra | Adra | el Poniente almeriense, cerca de Granada
+[Granada | Granada | España | Almería y Granada | sí]
+Motril | Motril | la Costa Tropical
+Salobreña | Salobreña | la Costa Tropical, al oeste de Motril
+La Herradura | La Herradura | Almuñécar, en la Costa Tropical
+[Málaga | Málaga | España | Málaga y Cádiz est | sí]
+Nerja | Nerja | la Axarquía, en el extremo este de la provincia
+Torrox | Torrox | la Axarquía, al oeste de Nerja
+Torre del Mar | Torre del Mar | Vélez-Málaga, en la Axarquía
+Rincón de la Victoria | Rincón de la Victoria | la costa al este de Málaga capital
+Málaga | Málaga | la capital
+Los Álamos | Los Álamos | Torremolinos, en la bahía de Málaga
+Torremolinos | Torremolinos | la bahía de Málaga
+Fuengirola | Fuengirola | la Costa del Sol, entre Benalmádena y Mijas
+Cabopino | Cabopino | Marbella, junto a las dunas de Artola
+Marbella | Marbella | la Costa del Sol
+Estepona | Estepona | la Costa del Sol occidental
+[Cádiz | Cádiz | España | Huelva y Cádiz,Málaga y Cádiz est | sí]
+Chipiona | Chipiona (Regla) | la desembocadura del Guadalquivir, frente al faro de Chipiona
+Costa Ballena | Costa Ballena | la costa entre Chipiona y Rota
+Rota | Rota | la bahía de Cádiz por el norte
+Cortadura | Cádiz (Cortadura) | la ciudad de Cádiz, en la salida hacia San Fernando
+La Barrosa | La Barrosa | Chiclana de la Frontera
+Roche | Roche | Conil de la Frontera, al sur de Chiclana
+Conil | Conil | Conil de la Frontera, en la costa de la Janda
+El Palmar | El Palmar | Vejer de la Frontera, entre Conil y Los Caños de Meca
+Los Caños de Meca | Caños de Meca | Barbate, junto al cabo de Trafalgar
+Barbate (Yerbabuena) | Barbate (Yerbabuena) | Barbate, en la costa de la Janda
+Bolonia | Bolonia | Tarifa, junto a las ruinas romanas de Baelo Claudia
+Valdevaqueros | Valdevaqueros | Tarifa, en el estrecho de Gibraltar
+Los Lances | Tarifa (Lances) | Tarifa, en el estrecho de Gibraltar
+La Línea | La Línea | La Línea de la Concepción, junto a Gibraltar
+Sotogrande | Sotogrande | San Roque, en el lado mediterráneo de Cádiz
+[Huelva | Huelva | España | Huelva y Cádiz | sí]
+Isla Canela | Isla Canela | Ayamonte, junto a la desembocadura del Guadiana
+Isla Cristina | Isla Cristina | la costa occidental de Huelva
+La Antilla | La Antilla | Lepe
+Punta Umbría | Punta Umbría | la ría de Huelva
+Mazagón | Mazagón | la costa entre Huelva y Matalascañas
+Matalascañas | Matalascañas | Almonte, al lado de Doñana
+[Galicia | Galicia | España | Galicia,Asturias]
+Esteiro (Ribadeo) | Esteiro (Ribadeo) | Ribadeo, en A Mariña de Lugo
+A Rapadoira (Foz) | Foz (A Rapadoira) | Foz, en A Mariña de Lugo
+Esteiro (Mañón) | Esteiro | Mañón, cerca de Estaca de Bares
+Pantín | Pantín | Valdoviño, en la costa de Ferrol
+Campelo | Campelo | Valdoviño, al sur de Pantín
+Doniños | Doniños | Ferrol
+San Jorge | San Jorge | Ferrol, al norte de Doniños
+Orzán | Orzán (Coruña) | la ciudad de A Coruña
+Sabón | Sabón | Arteixo, al oeste de A Coruña
+Barrañán | Barrañán | Arteixo, al oeste de A Coruña
+Razo | Razo | Carballo, en la Costa da Morte
+Malpica | Malpica | Malpica de Bergantiños, en la Costa da Morte
+Traba | Traba | Laxe, en la Costa da Morte
+Nemiña | Nemiña | Muxía, al norte de Fisterra
+Rostro | Rostro | Fisterra, en la Costa da Morte
+Carnota | Carnota | la costa entre Fisterra y Muros
+Lariño | Lariño | Carnota, al norte de Muros
+Río Sieira | Río Sieira | Porto do Son, en la península del Barbanza
+A Lanzada | A Lanzada | las Rías Baixas, entre Sanxenxo y O Grove
+Montalvo | Montalvo | Sanxenxo, en las Rías Baixas
+Nerga | Nerga | Cangas, en la ría de Vigo
+Samil | Samil | la ciudad de Vigo
+Patos | Patos | Nigrán, al sur de Vigo
+[Asturias | Asturias | España | Asturias,Cantabria]
+Peñarronda | Peñarronda | la costa entre Castropol y Tapia de Casariego
+Tapia de Casariego | Tapia | el occidente asturiano
+Frejulfe | Navia (Frejulfe) | Navia, en el occidente asturiano
+Otur | Otur | Valdés, cerca de Luarca
+Cadavedo | Cadavedo | Valdés, en el occidente asturiano
+Aguilar | Aguilar | Muros de Nalón
+Los Quebrantos | Los Quebrantos | Soto del Barco, en la desembocadura del Nalón
+Santa María del Mar | Santa María del Mar | Castrillón, al oeste de Salinas
+Salinas | Salinas | Castrillón, al lado de Avilés
+Xagó | Xagó | Gozón, al lado de Avilés
+Luanco | Luanco | Gozón, al este del cabo Peñas
+Xivares | Xivares | Carreño, al oeste de Gijón
+San Lorenzo (Gijón) | Gijón (San Lorenzo) | la ciudad de Gijón
+Playa España | España (Villaviciosa) | Villaviciosa, al este de Gijón
+Rodiles | Rodiles | Villaviciosa, en la desembocadura de la ría
+Vega | Vega | Ribadesella
+Santa Marina (Ribadesella) | Ribadesella | Ribadesella, en la desembocadura del Sella
+San Antolín | San Antolín | Llanes, en el oriente asturiano
+Torimbia | Torimbia | Llanes, en el oriente asturiano
+Andrín | Andrín | Llanes, en el oriente asturiano
+La Franca | La Franca | Ribadedeva, casi en Cantabria
+[Cantabria | Cantabria | España | Cantabria,País Vasco]
+Merón | Merón (San Vicente) | San Vicente de la Barquera
+Gerra | Gerra | San Vicente de la Barquera, al este de Merón
+Oyambre | Oyambre | Valdáliga, entre San Vicente y Comillas
+Comillas | Comillas | la costa occidental de Cantabria
+Los Locos | Los Locos (Suances) | Suances
+La Concha (Suances) | La Concha (Suances) | Suances, en la ría de San Martín
+Liencres | Liencres | Piélagos, al oeste de Santander
+Valdearenas | Valdearenas | Piélagos, en el parque de las dunas de Liencres
+El Sardinero | El Sardinero | la ciudad de Santander
+Somo | Somo | Ribamontán al Mar, frente a la bahía de Santander
+Loredo | Loredo | Ribamontán al Mar, al lado de Somo
+Langre | Langre | Ribamontán al Mar, bajo un acantilado
+Galizano | Galizano | Ribamontán al Mar, al este de Langre
+Cuberris (Ajo) | Ajo (Cuberris) | Bareyo
+Ris | Ris (Noja) | Noja
+Trengandín | Trengandín | Noja
+Berria | Berria (Santoña) | Santoña
+Laredo | Laredo | la bahía de Santoña
+Islares | Islares | Castro Urdiales
+Brazomar | Castro (Brazomar) | Castro Urdiales
+[País Vasco | el País Vasco | España | País Vasco]
+La Arena | La Arena | la costa de Zierbena y Muskiz, en Bizkaia
+Ereaga | Ereaga (Getxo) | Getxo, en Bizkaia
+Sopela | Sopela | la costa de Uribe, en Bizkaia
+Meñakoz | Meñakoz | la costa entre Sopela y Barrika, en Bizkaia
+Plentzia | Plentzia | la costa de Uribe, en Bizkaia
+Bakio | Bakio | la costa de Bizkaia, junto a San Juan de Gaztelugatxe
+Mundaka | Mundaka | la reserva de Urdaibai, en Bizkaia
+Laida | Laida | Ibarrangelu, frente a Mundaka, en Bizkaia
+Laga | Laga | Ibarrangelu, bajo el cabo Ogoño, en Bizkaia
+Karraspio | Karraspio (Lekeitio) | Mendexa, al lado de Lekeitio, en Bizkaia
+Saturraran | Saturraran | Mutriku, en Gipuzkoa
+Deba | Deba | la costa occidental de Gipuzkoa
+Itzurun (Zumaia) | Itzurun (Zumaia) | Zumaia, junto al flysch, en Gipuzkoa
+Zarautz | Zarautz | la costa de Gipuzkoa, entre Getaria y Orio
+Orio | Orio | la costa de Gipuzkoa, al este de Zarautz
+Ondarreta | Ondarreta | la ciudad de San Sebastián, en la bahía de la Concha
+La Zurriola | Zurriola | la ciudad de San Sebastián, en el barrio de Gros
+[Baleares | Baleares | España | Balears | sí]
+Playa de Muro | Playa de Muro | la bahía de Alcúdia, en Mallorca
+Can Picafort | Can Picafort | la bahía de Alcúdia, en Mallorca
+Son Serra de Marina | Son Serra | la bahía de Alcúdia, en Mallorca
+Cala Mesquida | Cala Mesquida | Capdepera, en Mallorca
+Cala Agulla | Cala Agulla | Cala Ratjada, en Mallorca
+Cala Millor | Cala Millor | el este de Mallorca
+Ciutat Jardí | Palma (Ciutat Jardí) | Palma, en Mallorca
+Es Trenc | Es Trenc | Campos, en el sur de Mallorca
+Cala Tirant | Cala Tirant | la costa norte de Menorca
+Son Bou | Son Bou | la costa sur de Menorca
+Punta Prima (Menorca) | Punta Prima | el sureste de Menorca
+Platja d'en Bossa | Platja d'en Bossa | la costa de Ibiza ciudad, en Ibiza
+Ses Salines | Eivissa (Salines) | el sur de Ibiza
+Migjorn | Formentera Migjorn | la costa sur de Formentera
+[Canarias | Canarias | España | Canarias este,Canarias oeste]
+Famara | Famara | Teguise, en Lanzarote
+La Santa | La Santa | Tinajo, en Lanzarote
+La Garita (Arrieta) | Arrieta (La Garita) | Haría, en Lanzarote
+Corralejo | Corralejo (Rocky P.) | el norte de Fuerteventura
+Majanicho | Majanicho | el norte de Fuerteventura
+El Cotillo | El Cotillo | La Oliva, en Fuerteventura
+La Pared | La Pared | Pájara, en Fuerteventura
+Cofete | Cofete | la península de Jandía, en Fuerteventura
+Las Canteras | Las Canteras | Las Palmas de Gran Canaria
+La Cícer | La Cícer | Las Palmas de Gran Canaria, en el extremo sur de Las Canteras
+El Confital | El Confital | Las Palmas de Gran Canaria, en La Isleta
+Maspalomas | Maspalomas | el sur de Gran Canaria
+El Médano | El Médano | Granadilla de Abona, en Tenerife
+Playa de las Américas | Las Américas | el sur de Tenerife
+El Socorro | El Socorro | Los Realejos, en Tenerife
+Bajamar | Bajamar | La Laguna, en Tenerife
+Punta del Hidalgo | Punta Hidalgo | La Laguna, en Tenerife
+Almáciga | Almáciga | Anaga, en Tenerife
+Los Cancajos | Los Cancajos | Breña Baja, en La Palma
+Puerto Naos | Puerto Naos (La Palma) | Los Llanos de Aridane, en La Palma
+[México | México | Latinoamérica | México Pacífico norte,México Pacífico sur,México Atlántico]
+Rosarito | Rosarito | Baja California, al sur de Tijuana
+K38 | K38 | Rosarito, en Baja California
+San Miguel (Ensenada) | San Miguel (Ensenada) | Ensenada, en Baja California
+Isla Todos Santos | Todos Santos (Isla) | la bahía de Ensenada, en Baja California
+San Quintín | San Quintín | Baja California
+Scorpion Bay | Scorpion Bay | San Juanico, en Baja California Sur
+Cerritos | Cerritos | El Pescadero, en Baja California Sur
+Costa Azul (Los Cabos) | Costa Azul (Cabo) | San José del Cabo, en Baja California Sur
+Mazatlán | Mazatlán | Sinaloa
+San Blas | San Blas (Matanchén) | la bahía de Matanchén, en Nayarit
+Sayulita | Sayulita | la Riviera Nayarit
+Punta Mita | Punta Mita | el extremo norte de la bahía de Banderas, en Nayarit
+Barra de Navidad | Barra de Navidad | la costa sur de Jalisco
+Pascuales | Pascuales | Tecomán, en Colima
+La Ticla | La Ticla | la costa de Michoacán
+Río Nexpa | Río Nexpa | la costa de Michoacán
+Troncones | Troncones | Guerrero, al norte de Zihuatanejo
+Playa Linda | Zihuatanejo (Linda) | Ixtapa-Zihuatanejo, en Guerrero
+Acapulco (Revolcadero) | Acapulco (Revolcadero) | Acapulco, en Guerrero
+Chacahua | Chacahua | las lagunas de Chacahua, en Oaxaca
+Puerto Escondido | Puerto Escondido | la costa de Oaxaca
+Zicatela | Punta Zicatela | Puerto Escondido, en Oaxaca
+San Agustinillo | San Agustinillo | la costa de Oaxaca, cerca de Mazunte
+Barra de la Cruz | Barra de la Cruz | la costa de Oaxaca, al este de Huatulco
+Salina Cruz | Salina Cruz (P. Conejo) | el istmo de Tehuantepec, en Oaxaca
+Playa Miramar (Tampico) | Tampico (Miramar) | Ciudad Madero, en Tamaulipas
+Veracruz | Veracruz | el golfo de México
+Playa Delfines (Cancún) | Cancún (Delfines) | la zona hotelera de Cancún, en Quintana Roo
+[Guatemala | Guatemala | Latinoamérica | Guatemala y El Salvador]
+El Paredón | El Paredón | la costa del Pacífico, en Escuintla
+Sipacate | Sipacate | la costa del Pacífico, en Escuintla
+Iztapa | Iztapa | la costa del Pacífico, en Escuintla
+[El Salvador | El Salvador | Latinoamérica | Guatemala y El Salvador]
+Punta Roca | Punta Roca | La Libertad
+La Libertad | La Libertad | el puerto de La Libertad
+El Sunzal | El Sunzal | La Libertad, junto a El Tunco
+El Zonte | El Zonte | La Libertad, al oeste de El Sunzal
+K59 | K59 | la costa de La Libertad
+Mizata | Mizata | la costa occidental de La Libertad
+Las Flores | Las Flores | el oriente del país, cerca de El Cuco
+Punta Mango | Punta Mango | el oriente del país, al oeste de Las Flores
+El Cuco | El Cuco | San Miguel, en el oriente del país
+[Nicaragua | Nicaragua | Latinoamérica | Nicaragua]
+Las Peñitas | Las Peñitas | León
+Popoyo | Popoyo | Tola, en Rivas
+Playa Colorado | Colorado | Tola, en Rivas
+Playa Gigante | Playa Gigante | Tola, en Rivas
+Maderas | Maderas | San Juan del Sur, en Rivas
+San Juan del Sur | San Juan del Sur | Rivas
+Playa Remanso | Remanso | San Juan del Sur, en Rivas
+Playa Yankee | Playa Yankee | San Juan del Sur, en Rivas
+[Costa Rica | Costa Rica | Latinoamérica | Costa Rica]
+Witch's Rock (Roca Bruja) | Witch's Rock | playa Naranjo, dentro del parque nacional Santa Rosa, en Guanacaste
+Ollie's Point | Ollie's Point | Potrero Grande, dentro del parque nacional Santa Rosa, en Guanacaste
+Playa Grande | Playa Grande | Guanacaste, al norte de Tamarindo
+Tamarindo | Tamarindo | Guanacaste
+Avellanas | Avellanas | Guanacaste, al sur de Tamarindo
+Playa Negra | Playa Negra (CR) | Guanacaste, al sur de Avellanas
+Playa Guiones (Nosara) | Nosara (Guiones) | Nosara, en Guanacaste
+Santa Teresa | Santa Teresa | la península de Nicoya, en Puntarenas
+Mal País | Mal País | la península de Nicoya, al sur de Santa Teresa
+Boca Barranca | Boca Barranca | Puntarenas
+Jacó | Jacó | Garabito, en el Pacífico central
+Playa Hermosa (Jacó) | Playa Hermosa | Garabito, al sur de Jacó
+Esterillos | Esterillos | Parrita, en el Pacífico central
+Manuel Antonio | Quepos (Manuel Ant.) | Quepos, en el Pacífico central
+Dominical | Dominical | el Pacífico sur
+Uvita | Playa Uvita | el Pacífico sur, junto al parque Marino Ballena
+Matapalo | Matapalo | la península de Osa
+Pavones | Pavones | Golfito, en el Pacífico sur
+Puerto Viejo (Salsa Brava) | Puerto Viejo (Salsa) | el Caribe sur, en Limón
+Playa Cocles | Playa Cocles | el Caribe sur, en Limón
+[Panamá | Panamá | Latinoamérica | Panamá]
+Santa Catalina | Santa Catalina | la costa pacífica de Veraguas
+Playa Morrillo | Playa Morrillo | la costa pacífica de Veraguas
+Cambutal | Cambutal | Tonosí, en la península de Azuero
+Guánico | Guánico | Tonosí, en la península de Azuero
+Playa Venao | Playa Venao | Pedasí, en la península de Azuero
+Playa Teta | Playa Teta | la costa pacífica al oeste de la capital
+Playa Bluff | Bocas (Bluff) | isla Colón, en Bocas del Toro
+Red Frog | Red Frog | isla Bastimentos, en Bocas del Toro
+[Puerto Rico | Puerto Rico | Latinoamérica | Caribe]
+Rincón | Rincón (Pto. Rico) | la costa oeste de la isla
+Wilderness (Aguadilla) | Wilderness (Pto. Rico) | Aguadilla, en el noroeste de la isla
+Middles | Middles | Isabela, en el noroeste de la isla
+Jobos | Jobos (Isabela) | Isabela, en el noroeste de la isla
+Arecibo | Arecibo | la costa norte de la isla
+La 8 | La 8 (San Juan) | Puerta de Tierra, en San Juan
+La Pared (Luquillo) | La Pared (Luquillo) | Luquillo, en el noreste de la isla
+[República Dominicana | República Dominicana | Latinoamérica | Caribe]
+Playa Encuentro | Encuentro (Cabarete) | Cabarete, en la costa norte
+Cabarete | Cabarete | la costa norte, en Puerto Plata
+Playa Preciosa | Preciosa (Rep. Dom.) | Río San Juan, en la costa norte
+Macao | Macao (Punta Cana) | Punta Cana, en el este del país
+[Cuba | Cuba | Latinoamérica | Caribe]
+Calle 70 (La Habana) | La Habana (Calle 70) | Miramar, en La Habana
+[Colombia | Colombia | Latinoamérica | Colombia y Venezuela]
+Palomino | Palomino | La Guajira, en el Caribe
+Costeño Beach | Costeño Beach | el Magdalena, cerca del parque Tayrona
+Pradomar | Pradomar | Puerto Colombia, al lado de Barranquilla
+Santa Verónica | Santa Verónica | el Atlántico, entre Barranquilla y Cartagena
+Cartagena | Cartagena | el Caribe
+Nuquí | Nuquí | el Pacífico chocoano
+El Valle | El Valle (Chocó) | Bahía Solano, en el Pacífico chocoano
+[Venezuela | Venezuela | Latinoamérica | Colombia y Venezuela]
+Cuyagua | Cuyagua | la costa de Aragua, en el parque Henri Pittier
+Choroní | Choroní | la costa de Aragua, en el parque Henri Pittier
+Los Caracas | La Guaira (Los Caracas) | La Guaira, al este de Caracas
+Playa Parguito | Margarita (Parguito) | la isla de Margarita
+[Ecuador | Ecuador | Latinoamérica | Ecuador y Galápagos]
+Mompiche | Mompiche | la provincia de Esmeraldas
+Canoa | Canoa | Manabí
+San Mateo (Manta) | San Mateo (Manta) | Manta, en Manabí
+Puerto Cayo | Puerto Cayo | Jipijapa, en Manabí
+Ayampe | Ayampe | el sur de Manabí
+Olón | Olón | Santa Elena, al norte de Montañita
+Montañita | Montañita | Santa Elena
+Salinas | Salinas | la punta de Santa Elena
+Engabao | Engabao | Playas, en Guayas
+Playas (Villamil) | Playas (Villamil) | la provincia del Guayas
+San Cristóbal (Galápagos) | San Cristóbal | las islas Galápagos
+[Perú | Perú | Latinoamérica | Perú norte,Perú centro,Chile]
+Punta Sal | Punta Sal | Tumbes
+Máncora | Máncora | Piura
+Los Órganos | Los Órganos | Piura, al sur de Máncora
+Cabo Blanco | Cabo Blanco | Piura
+Lobitos | Lobitos | Piura, al norte de Talara
+Pimentel | Pimentel | Chiclayo, en Lambayeque
+Pacasmayo | Pacasmayo | La Libertad
+Chicama | Chicama | Puerto Malabrigo, en La Libertad
+Huanchaco | Huanchaco | Trujillo, en La Libertad
+Centinela | Centinela | la costa de Áncash
+Barranca | Barranca | la costa norte del departamento de Lima
+Makaha (Miraflores) | Lima (Makaha) | Miraflores, en Lima
+La Herradura | La Herradura | Chorrillos, en Lima
+Pico Alto | Pico Alto | Punta Hermosa, al sur de Lima
+Señoritas | Señoritas | Punta Hermosa, al sur de Lima
+Caballeros | Caballeros | Punta Hermosa, al sur de Lima
+Punta Hermosa | Punta Hermosa | la costa al sur de Lima
+Punta Rocas | Punta Rocas | la costa al sur de Lima, junto a Punta Hermosa
+San Bartolo | San Bartolo | la costa al sur de Lima
+Cerro Azul | Cerro Azul | Cañete, al sur de Lima
+Mollendo | Mollendo | Arequipa
+Ilo | Ilo | Moquegua
+[Chile | Chile | Latinoamérica | Chile]
+El Gringo (Arica) | El Gringo (Arica) | Arica, en el extremo norte
+Arica | Arica | el extremo norte del país
+Cavancha (Iquique) | Iquique (Cavancha) | la ciudad de Iquique
+Huaiquique | Huaiquique | la ciudad de Iquique
+Tocopilla | Tocopilla | la región de Antofagasta
+Antofagasta | Antofagasta | el norte del país
+Bahía Inglesa | Bahía Inglesa | Caldera, en Atacama
+La Serena | La Serena | la región de Coquimbo
+Totoralillo | Totoralillo | Coquimbo, al sur de La Herradura
+Pichidangui | Pichidangui | Los Vilos, en la región de Coquimbo
+Maitencillo | Maitencillo | Puchuncaví, en la región de Valparaíso
+Ritoque | Ritoque | Quintero, en la región de Valparaíso
+Concón (La Boca) | Concón (La Boca) | Concón, en la región de Valparaíso
+Reñaca | Reñaca | Viña del Mar, en la región de Valparaíso
+El Quisco | El Quisco | el litoral central, en la región de Valparaíso
+Matanzas | Matanzas | Navidad, en la región de O'Higgins
+Puertecillo | Puertecillo | la costa de la región de O'Higgins
+Pichilemu | Pichilemu | la región de O'Higgins
+Punta de Lobos | Punta de Lobos | Pichilemu, en la región de O'Higgins
+Curanipe | Curanipe | Pelluhue, en la región del Maule
+Buchupureo | Buchupureo | Cobquecura, en la región de Ñuble
+Cobquecura | Cobquecura (Rinconada) | la región de Ñuble
+Cucao (Chiloé) | Cucao (Chiloé) | la costa oeste de la isla de Chiloé
+[Argentina | Argentina | Latinoamérica | Argentina y Uruguay,Patagonia]
+Pinamar | Pinamar | la costa atlántica bonaerense
+Villa Gesell | Villa Gesell | la costa atlántica bonaerense, al sur de Pinamar
+Mar del Plata | Mar del Plata | la costa atlántica bonaerense
+Chapadmalal | Chapadmalal | la costa entre Mar del Plata y Miramar
+Miramar | Miramar | la costa atlántica bonaerense, al sur de Mar del Plata
+Necochea | Necochea | la costa atlántica bonaerense, en la desembocadura del río Quequén
+Quequén | Quequén | la costa atlántica bonaerense, al lado de Necochea
+Monte Hermoso | Monte Hermoso | la costa sur bonaerense
+Playa Unión | Playa Unión (Rawson) | Rawson, en Chubut
+Rada Tilly | Rada Tilly | Chubut, al sur de Comodoro Rivadavia
+[Uruguay | Uruguay | Latinoamérica | Argentina y Uruguay]
+Pocitos (Montevideo) | Montevideo (Pocitos) | la ciudad de Montevideo, en el Río de la Plata
+Punta del Este | Punta del Este | Maldonado
+José Ignacio | José Ignacio | Maldonado, al este de Punta del Este
+La Paloma | La Paloma | Rocha
+La Pedrera | La Pedrera | Rocha, al este de La Paloma
+Cabo Polonio | Cabo Polonio | Rocha
+Punta del Diablo | Punta del Diablo | Rocha, cerca de la frontera con Brasil
+Santa Teresa | Santa Teresa (Uruguay) | Rocha, en el parque nacional Santa Teresa
