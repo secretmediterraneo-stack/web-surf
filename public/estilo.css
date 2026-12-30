@@ -35,7 +35,7 @@ nav{position:relative;display:flex;align-items:center;gap:6px;padding:0 var(--la
 .bola small{font-size:17px;font-weight:500;line-height:1}
 .linea{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;font-size:32px;font-weight:700;line-height:1.1;margin-top:6px}
 .linea span{display:inline-flex;align-items:center;gap:8px}
-.energia small{font-size:.65em}
+.energia{white-space:nowrap}.energia small{font-size:.65em}
 .rayas{display:inline-flex;align-items:end;gap:3px}.rayas i{width:6px;height:9px;border-radius:2px;background:currentColor;opacity:.35}.rayas i:nth-child(2){height:14px}.rayas i:nth-child(3){height:19px}.rayas i:nth-child(4){height:24px}.rayas .si{opacity:1}
 .fl{width:1em;height:1em;flex:none;fill:currentColor}
 .viento,.pie{background:#fff;border:1px solid var(--borde);border-radius:14px}
