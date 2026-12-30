@@ -53,51 +53,32 @@ function nombreDia(k, largo) {
   return s[0].toUpperCase() + s.slice(1) + ' ' + x.getUTCDate();
 }
 
-// ---- Fondo: una foto según la luz y el tamaño de la ola de la hora elegida ----
-const TONOS = { amanecer: '#6b5a70', atardecer: '#3d4a78', calma: '#0b4f86', ola: '#3a6478', tubo: '#1f5f93', noche: '#0c2a63' };
-// Orilla vista desde arriba: el mar hacia donde mira la playa, la ola entrando y la flecha del viento.
+// Dial de rumbos: marcas en el borde, de donde vienen el viento y la ola; arco azul, el lado del mar.
 function brujula(i, s) {
-  const mira = d.pico[3], o = en(d.mar.d, i), v = d.viento && en(d.viento.d, i), r = t('rumbos');
+  const mira = d.pico[3], o = en(d.mar.d, i), v = d.viento ? en(d.viento.d, i) : null, r = t('rumbos');
+  const giro = (g, x) => `<g transform="rotate(${g})">${x}</g>`;
+  let rayas = '';
+  for (let g = 0; g < 360; g += 10) if (g % 90) rayas += `<path transform="rotate(${g})" d="M0-55V${g % 30 ? -51 : -47}"/>`;
   const letra = (x, y, k) => `<text x="${x}" y="${y}">${r[k]}</text>`;
-  return `<svg class="brujula" viewBox="-62 -62 124 124" aria-hidden="true"><circle r="45" fill="#0f86a8"/>` +
-    (mira >= 0 ? `<path transform="rotate(${mira})" d="M-45 0A45 45 0 0 0 45 0Q22 7 0 1T-45 0z" fill="#e2b673"/><path transform="rotate(${mira})" d="M-45 0Q-22-6 0 1T45 0" fill="none" stroke="#fff" stroke-width="3"/>` : '') +
-    (o == null ? '' : `<g transform="rotate(${o})" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M-17-36Q0-29 17-36M-14-27Q0-20 14-27M-11-18Q0-11 11-18"/></g>`) +
-    `<circle r="45" fill="none" stroke="#fff" stroke-width="2.500"/>` +
-    (v == null ? '' : `<path transform="rotate(${v})" d="M0 25L-13-4-5-1-5-40 5-40 5-1 13-4z" fill="${colorV(s)}" stroke="#04212d" stroke-width="3" stroke-linejoin="round"/>`) +
-    `<g fill="#fff" font-size="15" font-weight="800" text-anchor="middle">${letra(0, -49, 0)}${letra(54, 5, 2)}${letra(0, 60, 4)}${letra(-54, 5, 6)}</g></svg>`;
+  return `<svg class="brujula" viewBox="-72 -72 144 144" aria-hidden="true"><circle r="61" fill="#edf2f5" stroke="#c3cfd6"/>
+    ${mira >= 0 ? giro(mira, '<path d="M-61 0A61 61 0 0 1 61 0" fill="none" stroke="var(--mar)" stroke-width="5"/>') : ''}
+    <g stroke="#526a76" stroke-width="1.500">${rayas}</g><g class="cardinal">${letra(0, -44, 0)}${letra(48, 5.5, 2)}${letra(0, 55, 4)}${letra(-48, 5.5, 6)}</g>
+    ${v == null ? '' : giro(v, `<path d="M0 0L-13-57A58 58 0 0 1 13-57z" fill="${colorV(s)}" opacity=".35"/>`)}<circle r="30" fill="#fff" stroke="#c3cfd6"/>
+    ${o == null ? '' : giro(o, '<path d="M-8-70H8L0-54z" fill="var(--tinta)" stroke="#fff" stroke-width="1.500" stroke-linejoin="round"/>')}
+    ${v == null ? '' : giro(v, `<path d="M-9-71H9L0-52z" fill="${colorV(s)}" stroke="var(--tinta)" stroke-width="1.500"/>`)}
+    <text class="lectura" y="8">${v == null ? '–' : Math.round(v) % 360 + '°'}</text></svg>`;
 }
-const anillo = n => `<div class="anillo" style="--c:${colorN(n)}"><svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="43" pathLength="10"/><circle class="arco" r="43" pathLength="10" stroke-dasharray="${n.toFixed(1)} 20" transform="rotate(-90)"/></svg><b>${n.toFixed(0)}</b><small>${t('nota')}</small></div>`;
+const claves = (i, s) => {
+  const o = en(d.mar.d, i), v = d.viento ? en(d.viento.d, i) : null, g = x => x == null ? '–' : `${Math.round(x) % 360}° ${rumbo(x)}`;
+  return `<p class="claves"><span><i style="--c:${colorV(s)}"></i>${t('viento')} <b>${g(v)}</b></span><span><i class="hueca"></i>${t('ola')} <b>${g(o)}</b></span>${d.pico[3] >= 0 ? `<span><i class="mar"></i>${t('mar')}</span>` : ''}</p>`;
+};
+// Diez segmentos, uno por punto.
+const anillo = n => `<div class="anillo" style="--c:${colorN(n)}"><svg viewBox="-50 -50 100 100" aria-hidden="true">${Array.from({ length: 10 }, (_, k) => `<circle${k < Math.round(n) ? ' class="arco"' : ''} r="44" pathLength="100" stroke-dasharray="7.800 92.200" transform="rotate(${k * 36 - 86})"/>`).join('')}</svg><b>${n.toFixed(0)}</b><small>${t('nota')}</small></div>`;
 const ICONOS = {
   marea: 'M2 9q2.500-3 5 0t5 0 5 0 5 0M2 15q2.500-3 5 0t5 0 5 0 5 0', agua: 'M12 3q6.500 8 6.500 12a6.500 6.500 0 0 1-13 0Q5.500 11 12 3z',
   aire: 'M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0zM12 9v8', ocaso: 'M3 18h18M7 18a5 5 0 0 1 10 0M12 4v5M9.500 7l2.500 2.500L14.500 7M4 12l1.500 1M20 12l-1.500 1'
 };
 const icono = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONOS[k]}"/></svg>`;
-let fondo = '';
-function cualFondo(i) {
-  if (!d) return 'atardecer';
-  const base = Math.floor(i / 24) * 24, luz = M.horasLuz(d, base), k = i - base, h = en(d.mar.h, i) || 0;
-  if (k < luz[0] || k > luz[1]) return 'noche';
-  if (k <= luz[0] + 1) return 'amanecer';
-  if (k >= luz[1] - 1) return 'atardecer';
-  return h < 0.6 ? 'calma' : h < 1.5 ? 'ola' : 'tubo';
-}
-function escena(i) {
-  if (!d && cargando) return; // enseguida se sabrá qué foto toca
-  const n = cualFondo(i), url = `fondos/${n}-${innerWidth > innerHeight ? 'h' : 'v'}.webp`;
-  if (url === fondo) return;
-  fondo = url;
-  document.querySelector('meta[name=theme-color]').content = TONOS[n];
-  const im = new Image();
-  im.alt = ''; im.src = url;
-  // Entra ya descargada, encima de la anterior. Sin conexión se queda la que hubiera.
-  im.decode().then(() => {
-    if (fondo !== url) return;
-    const viejas = [...$('fondo').children];
-    $('fondo').append(im);
-    im.offsetWidth; im.className = 'ver';
-    setTimeout(() => viejas.forEach(v => v.remove()), 900);
-  }).catch(() => { if (fondo === url) fondo = ''; });
-}
 
 function pintarAhora() {
   const i = sel, m = d.mar, v = d.viento, base = Math.floor(i / 24) * 24, esAhora = i === indiceAhora();
@@ -111,9 +92,8 @@ function pintarAhora() {
   $('ahora').innerHTML = `<p class="cuando">${nombreDia(dia, true)}, ${esAhora ? t('ahora') + ' ' + reloj(ahoraS()) : hora(i - base)}</p>
   <div class="grande"><div class="alto">${ola(en(m.h, i))}<small>${uOla()}</small></div>${anillo(n)}</div>
   <div class="linea"><span>${num(en(m.p, i), 0)} s</span><span>${flecha(en(m.d, i))}${t('del')} ${rumbo(en(m.d, i))}</span></div>
-  <div class="viento" style="--c:${colorV(s)}">${brujula(i, s)}<div>${s < 0 ? `<p>${t('sinViento')}</p>` : `<p class="fuerza">${vel(en(v.v, i))}<small> ${uVel()} ${rumbo(en(v.d, i))}</small></p><p class="cal">${t('vcal')[s]}</p><p>${[hasta < fin && hasta > i - base ? `${t('hasta')} ${hora(hasta)}` : '', en(v.r, i) != null ? `${t('rachas')} ${vel(en(v.r, i))}` : ''].filter(Boolean).join(' · ')}</p>`}</div></div>
+  <div class="viento" style="--c:${colorV(s)}">${brujula(i, s)}<div>${s < 0 ? `<p>${t('sinViento')}</p>` : `<p class="fuerza">${vel(en(v.v, i))}<small> ${uVel()} ${rumbo(en(v.d, i))}</small></p><p class="cal">${t('vcal')[s]}</p><p>${[hasta < fin && hasta > i - base ? `${t('hasta')} ${hora(hasta)}` : '', en(v.r, i) != null ? `${t('rachas')} ${vel(en(v.r, i))}` : ''].filter(Boolean).join(' · ')}</p>`}</div>${claves(i, s)}</div>
   <div class="pie">${casilla('marea', sube == null ? t('marea') : t(sube ? 'mareaSube' : 'mareaBaja'), prox ? t(prox.s > 0 ? 'alta' : 'baja') + ' ' + hora(prox.i) : '–')}${casilla('agua', t('agua'), grados(en(m.a, i)))}${casilla('aire', t('aire'), grados(v && en(v.a, i)))}${casilla('ocaso', t('ocaso'), ocaso ? reloj(ocaso) : '–')}</div>`;
-  escena(i);
 }
 
 function pintarDias() {
@@ -160,8 +140,8 @@ function curva(base, a, b) {
   const rango = Math.max(.4, hi - lo), medio = (hi + lo) / 2;
   const X = k => (k - a + .5) * paso, Y = h => 40 - (h - medio) / rango * 32;
   const l = pts.map(([k, h]) => `${X(k).toFixed(1)} ${Y(h).toFixed(1)}`).join('L');
-  const marcas = M.extremos(n, base + a, base + b).map(({ i, s }) => `<circle cx="${X(i - base)}" cy="${Y(n[i])}" r="5" fill="${i === sel ? '#00738c' : '#fff'}"/><text x="${X(i - base)}" y="${Y(n[i]) - 10}" text-anchor="middle" font-size="16" fill="${i === sel ? '#062330' : '#fff'}">${t(s > 0 ? 'alta' : 'baja')}</text>`).join('');
-  $('curva').innerHTML = `<path d="M${X(pts[0][0])} 66L${l}L${X(pts[pts.length - 1][0])} 66z" fill="#19c8d8" opacity=".25"/><path d="M${l}" fill="none" stroke="#19c8d8" stroke-width="3.500" stroke-linejoin="round"/>${marcas}`;
+  const marcas = M.extremos(n, base + a, base + b).map(({ i, s }) => `<circle cx="${X(i - base)}" cy="${Y(n[i])}" r="5" fill="${i === sel ? '#fff' : 'var(--tinta)'}"/><text x="${X(i - base)}" y="${Y(n[i]) - 10}" text-anchor="middle" font-size="16" fill="${i === sel ? '#fff' : 'var(--tinta)'}">${t(s > 0 ? 'alta' : 'baja')}</text>`).join('');
+  $('curva').innerHTML = `<path d="M${X(pts[0][0])} 66L${l}L${X(pts[pts.length - 1][0])} 66z" fill="#0077b6" opacity=".22"/><path d="M${l}" fill="none" stroke="#0091d5" stroke-width="3.500" stroke-linejoin="round"/>${marcas}`;
 }
 
 // El viento de la hora elegida según cada modelo. Es para comparar: la nota usa el viento de la tabla.
@@ -197,7 +177,7 @@ function pintarExtra() {
   $('modelos').hidden = hay.length < 2;
   if (hay.length < 2) return;
   const dif = Math.max(...hay) - Math.min(...hay), tope = Math.max(1, ...hay), s = dif <= .25 ? 0 : dif <= .6 ? 1 : 2;
-  $('modelos').innerHTML = `<h2>${t('modelos')}</h2><p style="color:var(--v${s});font-size:24px">${t('coinciden')[s]}</p>` +
+  $('modelos').innerHTML = `<h2>${t('modelos')}</h2><p><span class="cal" style="--c:var(--v${s})">${t('coinciden')[s]}</span></p>` +
     hs.map((h, k) => h == null ? '' : `<div class="modelo"><span>${t('paises')[k]}</span><i style="width:${Math.max(4, h / tope * 100)}%"></i><b>${ola(h)} ${uOla()}</b></div>`).join('') + `<p style="margin-top:8px">${t('ahoraMismo')}</p>`;
 }
 
@@ -227,7 +207,7 @@ function pintarFijo() {
 function pintar(mover) {
   pintarFijo();
   $('datos').hidden = !d;
-  if (!d) { $('ahora').innerHTML = cargando ? `<p class="cuando">${t('cargando')}</p>` : ''; escena(12); return; }
+  if (!d) { $('ahora').innerHTML = cargando ? `<p class="cuando">${t('cargando')}</p>` : ''; return; }
   pintarAhora(); pintarDias(); pintarHoras(mover); pintarExtra(); pintarDirecto(); pintarVientos();
 }
 
@@ -408,7 +388,7 @@ $('media').onclick = () => {
 $('unidades').onclick = () => { pies = !pies; poner('pies', pies); pintar(true); };
 
 let ancho = 0;
-const ro = new ResizeObserver(() => { const w = $('cielo').clientWidth; escena(d ? sel : 12); if (w === ancho) return; ancho = w; if (d) pintarHoras(true); });
+const ro = new ResizeObserver(() => { const w = $('cielo').clientWidth; if (w === ancho) return; ancho = w; if (d) pintarHoras(true); });
 ro.observe($('cielo'));
 
 // Al volver a la app, datos nuevos si han pasado 30 minutos.

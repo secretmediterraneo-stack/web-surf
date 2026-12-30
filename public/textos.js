@@ -8,7 +8,7 @@ const TEXTOS = {
   nadaCerca: ['Aquí no hay más playas.', 'No more beaches here.'], buscando: ['Buscando…', 'Searching…'],
   guardar: ['Guardar playa', 'Save beach'], quitar: ['Quitar de tus playas', 'Remove from your beaches'],
   hoy: ['Hoy', 'Today'], ahora: ['ahora', 'now'], nota: ['nota', 'score'],
-  ola: ['Ola', 'Wave'], periodo: ['Periodo', 'Period'], viene: ['Dirección', 'Direction'], viento: ['Viento', 'Wind'], marea: ['Marea', 'Tide'],
+  ola: ['Ola', 'Wave'], mar: ['Mar', 'Sea'], periodo: ['Periodo', 'Period'], viene: ['Dirección', 'Direction'], viento: ['Viento', 'Wind'], marea: ['Marea', 'Tide'],
   del: ['del', 'from'], rachas: ['rachas', 'gusts'],
   mareaSube: ['Marea subiendo', 'Tide rising'], mareaBaja: ['Marea bajando', 'Tide falling'],
   alta: ['alta', 'high'], baja: ['baja', 'low'], agua: ['Agua', 'Water'], aire: ['Aire', 'Air'], ocaso: ['Ocaso', 'Sunset'],
