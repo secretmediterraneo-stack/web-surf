@@ -31,6 +31,7 @@
 <main>
   <p id="aviso" role="status" hidden></p>
   <button id="cerca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10.5l7.5 3L13.500 21z"/></svg><span data-t="cerca"></span></button>
+  <a id="irPaises" href="/playas" data-t="hispano">Surf en España y Latinoamérica</a>
   <div id="datos" hidden>
     <section><h2 data-t="mejores"></h2><div id="dias"></div></section>
     <section><div class="cab"><h2 id="titHoras"></h2><p id="leyenda"></p></div>
@@ -38,13 +39,16 @@
     <section id="comparar"></section>
     <div id="extra"><section id="boya"></section><section id="modelos"></section><section id="vientos"></section></div>
   </div>
+  <section id="paises"><h2 data-t="hispano">Surf en España y Latinoamérica</h2>
+    <h3 data-t="latam">Latinoamérica</h3><div class="chips"><a href="/playas/mexico">México</a><a href="/playas/guatemala">Guatemala</a><a href="/playas/el-salvador">El Salvador</a><a href="/playas/nicaragua">Nicaragua</a><a href="/playas/costa-rica">Costa Rica</a><a href="/playas/panama">Panamá</a><a href="/playas/puerto-rico">Puerto Rico</a><a href="/playas/republica-dominicana">República Dominicana</a><a href="/playas/cuba">Cuba</a><a href="/playas/colombia">Colombia</a><a href="/playas/venezuela">Venezuela</a><a href="/playas/ecuador">Ecuador</a><a href="/playas/peru">Perú</a><a href="/playas/chile">Chile</a><a href="/playas/argentina">Argentina</a><a href="/playas/uruguay">Uruguay</a></div>
+    <h3 data-t="espana">España</h3><div class="chips"><a href="/playas/castellon">Castellón</a><a href="/playas/valencia">Valencia</a><a href="/playas/alicante">Alicante</a><a href="/playas/girona">Girona</a><a href="/playas/barcelona">Barcelona</a><a href="/playas/tarragona">Tarragona</a><a href="/playas/murcia">Murcia</a><a href="/playas/almeria">Almería</a><a href="/playas/granada">Granada</a><a href="/playas/malaga">Málaga</a><a href="/playas/cadiz">Cádiz</a><a href="/playas/huelva">Huelva</a><a href="/playas/galicia">Galicia</a><a href="/playas/asturias">Asturias</a><a href="/playas/cantabria">Cantabria</a><a href="/playas/pais-vasco">País Vasco</a><a href="/playas/baleares">Baleares</a><a href="/playas/canarias">Canarias</a></div>
+    <a class="todas" href="/playas" data-t="todasPlayas">Ver todas las playas</a></section>
   <div id="actualidad"><section id="campeonatos" hidden></section><section id="noticias"></section><section id="seleccion"></section><section id="instagram"></section></div>
 </main>
 <footer>
   <img id="emblema" src="iconos/emblema.webp" alt="Secret Surf" width="240" height="240" loading="lazy">
   <section id="instalar"><h2 data-t="instalar"></h2><button id="botonInstalar" hidden data-t="instalarBoton"></button><p data-t="iphone"></p><p data-t="android"></p></section>
-  <section><p id="provincias"><span data-t="porPlayas">Surf por playas</span>: <a href="/playas/castellon">Castellón</a> · <a href="/playas/valencia">Valencia</a> · <a href="/playas/alicante">Alicante</a></p>
-  <div id="ajustes"><p data-t="aviso"></p><p data-t="formula"></p>
+  <section><div id="ajustes"><p data-t="aviso"></p><p data-t="formula"></p>
   <p><span data-t="previsionOla"></span>: <button id="media"></button></p>
   <p><span data-t="unidades"></span>: <button id="unidades"></button></p></div>
   <p class="nota"><span data-t="fuentes">Datos</span>: <a href="https://open-meteo.com/">Open-Meteo</a> (DWD, Météo-France, ECMWF, NOAA) · <a href="https://www.icatmar.cat">ICATMAR</a>, ICM-CSIC (CC BY 4.0) · <a href="https://www.ndbc.noaa.gov">NOAA NDBC</a> · <a href="https://portus.puertos.es">Puertos del Estado</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL) · <a href="https://openwateratlas.com">OpenWaterAtlas</a> (CC BY 4.0)</p></section>

@@ -1,21 +1,27 @@
-# Junta paginas.txt con las playas de public/playas.json y cuatro años de olas de Open-Meteo, y escribe servidor/paginas.json.
-# Uso: python3 herramientas/paginas.py [copia de datos ya bajados.json]
-import json, sys, time, urllib.parse, urllib.request
+# Escribe servidor/paginas.json: junta paginas.txt (Comunitat Valenciana) y paginas-mas.txt (resto de zonas de habla española)
+# con las playas de public/playas.json y los días de olas de Open-Meteo.
+# Lo ya calculado se conserva: solo se piden datos de las playas nuevas. Si Open-Meteo corta por su límite diario,
+# las que falten salen sin ese apartado; al volver a ejecutar el guion se completan.
+# Uso: python3 herramientas/paginas.py [datos ya bajados, {"lat,lon": respuesta}]
+import json, re, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-DESDE, HASTA = '2022-01-01', '2025-12-31'
-zonas = json.loads((RAIZ / 'public/playas.json').read_text())['zonas']
-# Solo Castellón, Valencia y Alicante, para no confundir nombres repetidos.
-picos = {p[0]: p for z in zonas if z[1] in ('Castellón', 'Valencia', 'Alicante') for p in z[2]}
-copia = Path(sys.argv[1]) if len(sys.argv) > 1 else Path('/tmp/olas.json')
-olas = json.loads(copia.read_text()) if copia.exists() else {}
+DESTINO = RAIZ / 'servidor/paginas.json'
+AÑOS = (2024, 2025)
+zonas = {z[0]: z[2] for z in json.loads((RAIZ / 'public/playas.json').read_text())['zonas']}
+bajados = json.loads(Path(sys.argv[1]).read_text()) if len(sys.argv) > 1 else {}
+hechos = {}
+if DESTINO.exists():
+    for r in json.loads(DESTINO.read_text()):
+        for p in r['playas']:
+            if p.get('clima'):
+                hechos[tuple(p['pico'][1:4])] = p['clima']
 
 
-def bajar(p):
-    q = dict(latitude=p[1], longitude=p[2], daily='wave_height_max,wave_direction_dominant,wave_period_max', start_date=DESDE, end_date=HASTA, timezone='Europe/Madrid')
-    with urllib.request.urlopen('https://marine-api.open-meteo.com/v1/marine?' + urllib.parse.urlencode(q), timeout=60) as r:
-        return json.load(r)['daily']
+def slug(s):
+    s = unicodedata.normalize('NFD', s.lower())
+    return re.sub(r'[^a-z0-9]+', '-', re.sub(r"[\u0300-\u036f'’]", '', s)).strip('-')
 
 
 def angulo(a, b):
@@ -23,33 +29,88 @@ def angulo(a, b):
     return min(d, 360 - d)
 
 
-def clima(d, mira):
-    """Días con olas de 1 m o más que entran en la playa: media al año, por mes, y de dónde y con qué periodo llegan."""
-    años = int(HASTA[:4]) - int(DESDE[:4]) + 1
-    dias = [(t, g, p) for t, h, g, p in zip(d['time'], d['wave_height_max'], d['wave_direction_dominant'], d['wave_period_max'])
-            if h is not None and g is not None and h >= 1 and angulo(g, mira) <= 95]
+def resumir(d, mira):
+    """Días con olas que entran en la playa. El tamaño que se cuenta sube donde casi siempre hay un metro."""
+    años = sorted({int(t[:4]) for t in d['time']})
+    for umbral in (1, 1.5, 2, 2.5, 3):
+        dias = [(t, g, p) for t, h, g, p in zip(d['time'], d['wave_height_max'], d['wave_direction_dominant'], d['wave_period_max'])
+                if h is not None and g is not None and h >= umbral and angulo(g, mira) <= 95]
+        if len(dias) / len(años) <= 220:
+            break
+    if len(dias) < 10 * len(años):
+        return None
     meses, rumbos = [0] * 12, [0] * 8
     for t, g, _ in dias:
         meses[int(t[5:7]) - 1] += 1
         rumbos[int((g + 22.5) // 45) % 8] += 1
     ps = sorted(p for *_, p in dias if p is not None)
-    return {'dias': round(len(dias) / años), 'meses': [round(m / años, 1) for m in meses], 'rumbo': rumbos.index(max(rumbos)), 'periodo': round(ps[len(ps) // 2])}
+    return {'años': [años[0], años[-1]], 'umbral': umbral, 'dias': round(len(dias) / len(años)), 'meses': [round(m / len(años), 1) for m in meses],
+            'rumbo': rumbos.index(max(rumbos)), 'periodo': round(ps[len(ps) // 2])}
 
 
-provincias = []
-for l in (RAIZ / 'herramientas/paginas.txt').read_text().splitlines():
-    if l.startswith('['):
-        provincias.append({'nombre': l[1:-1], 'playas': []})
-    elif '|' in l and not l.startswith('#'):
-        ruta, nombre, clave, municipio, donde = (c.strip() for c in l.split('|'))
-        pico = picos[clave]
-        if ruta not in olas:
-            olas[ruta] = bajar(pico)
-            copia.write_text(json.dumps(olas))
-            time.sleep(3)
-        provincias[-1]['playas'].append({'ruta': ruta, 'nombre': nombre, 'municipio': municipio, 'donde': donde, 'pico': pico, **clima(olas[ruta], pico[3])})
+sin_limite = len(sys.argv) < 2
 
-rutas = [p['ruta'] for v in provincias for p in v['playas']]
-assert len(rutas) == len(set(rutas)), 'direcciones repetidas'
-(RAIZ / 'servidor/paginas.json').write_text(json.dumps(provincias, ensure_ascii=False, indent=1).replace('\n     ', ' ').replace('\n    ]', ']') + '\n')
-print(len(rutas), 'páginas')
+
+def clima(pico):
+    global sin_limite
+    if tuple(pico[1:4]) in hechos:
+        return hechos[tuple(pico[1:4])]
+    for k, d in bajados.items():
+        a, b = map(float, k.split(','))
+        if abs(a - pico[1]) < .025 and abs(b - pico[2]) < .03:
+            return resumir(d, pico[3])
+    if not sin_limite:
+        return None
+    q = dict(latitude=pico[1], longitude=pico[2], daily='wave_height_max,wave_direction_dominant,wave_period_max',
+             start_date=f'{AÑOS[0]}-01-01', end_date=f'{AÑOS[1]}-12-31', timezone='auto')
+    try:
+        with urllib.request.urlopen('https://marine-api.open-meteo.com/v1/marine?' + urllib.parse.urlencode(q), timeout=60) as r:
+            bajados[f'{pico[1]},{pico[2]}'] = json.load(r)['daily']
+    except urllib.error.HTTPError as e:
+        print('Open-Meteo no da más datos por ahora:', e.code)
+        sin_limite = False
+        return None
+    time.sleep(6)
+    return clima(pico)
+
+
+def lineas(f):
+    return [l.strip() for l in (RAIZ / 'herramientas' / f).read_text().splitlines() if l.strip() and l[0] != '#']
+
+
+regiones = []
+for l in lineas('paginas.txt'):
+    if l[0] == '[':
+        n = l[1:-1]
+        regiones.append({'ruta': slug(n), 'nombre': n, 'en': n, 'grupo': 'España', 'vientos': True, 'playas': []})
+        # El nombre valenciano de la zona en playas.json.
+        suyas = [zonas[z] for z in ('Castelló', 'València', 'Alacant')]
+        continue
+    ruta, nombre, clave, _, donde = (c.strip() for c in l.split('|'))
+    pico = next(p for z in suyas for p in z if p[0] == clave)
+    regiones[-1]['playas'].append({'ruta': ruta, 'nombre': nombre, 'titulo': nombre, 'donde': donde, 'pico': pico})
+for l in lineas('paginas-mas.txt'):
+    c = [x.strip() for x in l.strip('[]').split('|')]
+    if l[0] == '[':
+        regiones.append({'ruta': slug(c[0]), 'nombre': c[0], 'en': c[1], 'grupo': c[2], 'vientos': len(c) > 4, 'playas': []})
+        suyas = [zonas[z] for z in c[3].split(',')]
+        continue
+    r, (nombre, clave, lugar) = regiones[-1], c
+    pico = next(p for z in suyas for p in z if p[0] == clave)
+    r['playas'].append({'nombre': nombre, 'titulo': nombre if r['nombre'] in nombre else f"{nombre}, {r['nombre']}",
+                        'donde': f'Está en {lugar}' + ('.' if r['nombre'] in lugar else f" ({r['nombre']})."), 'pico': pico})
+
+usadas = {r['ruta'] for r in regiones} | {p['ruta'] for r in regiones for p in r['playas'] if 'ruta' in p}
+for r in regiones:
+    for p in r['playas']:
+        if 'ruta' not in p:
+            s = slug(p['nombre'])
+            p['ruta'] = f"{s}-{r['ruta']}" if s in usadas else s
+            assert p['ruta'] not in usadas, p
+            usadas.add(p['ruta'])
+        p['clima'] = clima(p['pico'])
+
+j = lambda x: json.dumps(x, ensure_ascii=False, separators=(',', ':'))
+DESTINO.write_text('[\n' + ',\n'.join(j({**r, 'playas': 0})[:-2] + '[\n' + ',\n'.join(j(p) for p in r['playas']) + '\n]}' for r in regiones) + '\n]\n')
+todas = [p for r in regiones for p in r['playas']]
+print(len(todas), 'páginas;', sum(not p['clima'] for p in todas), 'sin días de olas')
