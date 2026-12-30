@@ -53,6 +53,36 @@ function nombreDia(k, largo) {
   return s[0].toUpperCase() + s.slice(1) + ' ' + x.getUTCDate();
 }
 
+// ---- Foto de la cabecera: según la luz y el tamaño de la ola de la hora elegida ----
+let fondo = '';
+function cualFondo(i) {
+  if (!d) return 'atardecer';
+  const base = Math.floor(i / 24) * 24, luz = M.horasLuz(d, base), k = i - base, h = en(d.mar.h, i) || 0;
+  if (k < luz[0] || k > luz[1]) return 'noche';
+  if (k <= luz[0] + 1) return 'amanecer';
+  if (k >= luz[1] - 1) return 'atardecer';
+  return h < 0.6 ? 'calma' : h < 1.5 ? 'ola' : 'tubo';
+}
+function escena(i) {
+  // La foto acaba detrás de la primera tarjeta que toca el blanco.
+  const tarjeta = $('ahora').querySelector(innerWidth < 700 ? '.viento' : '.pie');
+  $('fondo').style.height = tarjeta ? tarjeta.offsetTop + 34 + 'px' : '';
+  if (!d && cargando) return; // enseguida se sabrá qué foto toca
+  const url = `fondos/${cualFondo(i)}.webp`;
+  if (url === fondo) return;
+  fondo = url;
+  const im = new Image();
+  im.alt = ''; im.src = url;
+  // Entra ya descargada, encima de la anterior. Sin conexión se queda la que hubiera.
+  im.decode().then(() => {
+    if (fondo !== url) return;
+    const viejas = [...$('fondo').children];
+    $('fondo').append(im);
+    im.offsetWidth; im.className = 'ver';
+    setTimeout(() => viejas.forEach(v => v.remove()), 900);
+  }).catch(() => { if (fondo === url) fondo = ''; });
+}
+
 // Dial de rumbos: marcas en el borde, de donde vienen el viento y la ola; arco azul, el lado del mar.
 function brujula(i, s) {
   const mira = d.pico[3], o = en(d.mar.d, i), v = d.viento ? en(d.viento.d, i) : null, r = t('rumbos');
@@ -94,6 +124,7 @@ function pintarAhora() {
   <div class="linea"><span>${num(en(m.p, i), 0)} s</span><span>${flecha(en(m.d, i))}${t('del')} ${rumbo(en(m.d, i))}</span></div>
   <div class="viento" style="--c:${colorV(s)}">${brujula(i, s)}<div>${s < 0 ? `<p>${t('sinViento')}</p>` : `<p class="fuerza">${vel(en(v.v, i))}<small> ${uVel()} ${rumbo(en(v.d, i))}</small></p><p class="cal">${t('vcal')[s]}</p><p>${[hasta < fin && hasta > i - base ? `${t('hasta')} ${hora(hasta)}` : '', en(v.r, i) != null ? `${t('rachas')} ${vel(en(v.r, i))}` : ''].filter(Boolean).join(' · ')}</p>`}</div>${claves(i, s)}</div>
   <div class="pie">${casilla('marea', sube == null ? t('marea') : t(sube ? 'mareaSube' : 'mareaBaja'), prox ? t(prox.s > 0 ? 'alta' : 'baja') + ' ' + hora(prox.i) : '–')}${casilla('agua', t('agua'), grados(en(m.a, i)))}${casilla('aire', t('aire'), grados(v && en(v.a, i)))}${casilla('ocaso', t('ocaso'), ocaso ? reloj(ocaso) : '–')}</div>`;
+  escena(i);
 }
 
 function pintarDias() {
@@ -207,7 +238,7 @@ function pintarFijo() {
 function pintar(mover) {
   pintarFijo();
   $('datos').hidden = !d;
-  if (!d) { $('ahora').innerHTML = cargando ? `<p class="cuando">${t('cargando')}</p>` : ''; return; }
+  if (!d) { $('ahora').innerHTML = cargando ? `<p class="cuando">${t('cargando')}</p>` : ''; escena(12); return; }
   pintarAhora(); pintarDias(); pintarHoras(mover); pintarExtra(); pintarDirecto(); pintarVientos();
 }
 
@@ -388,7 +419,7 @@ $('media').onclick = () => {
 $('unidades').onclick = () => { pies = !pies; poner('pies', pies); pintar(true); };
 
 let ancho = 0;
-const ro = new ResizeObserver(() => { const w = $('cielo').clientWidth; if (w === ancho) return; ancho = w; if (d) pintarHoras(true); });
+const ro = new ResizeObserver(() => { const w = $('cielo').clientWidth; escena(d ? sel : 12); if (w === ancho) return; ancho = w; if (d) pintarHoras(true); });
 ro.observe($('cielo'));
 
 // Al volver a la app, datos nuevos si han pasado 30 minutos.
@@ -399,7 +430,11 @@ let instalador = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); instalador = e; $('botonInstalar').hidden = false; });
 $('botonInstalar').onclick = () => { if (instalador) instalador.prompt(); instalador = null; $('botonInstalar').hidden = true; };
 if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('instalar').hidden = true;
-if (!muestra && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (!muestra && 'serviceWorker' in navigator) {
+  // En la primera visita la foto llega antes que sw.js: se vuelve a pedir para que quede guardada.
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (fondo) fetch(fondo).catch(() => {}); });
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
 
 fetch('enlaces.json').then(r => r.ok ? r.json() : null).then(x => { enlaces = x; if (d) pintarDirecto(); }).catch(() => {});
 cargar();
