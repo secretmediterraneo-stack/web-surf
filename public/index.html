@@ -37,6 +37,7 @@
   <div id="detalle" hidden></div>
   <button id="cerca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10.5l7.5 3L13.500 21z"/></svg><span data-t="cerca"></span></button>
   <a id="irPaises" href="/playas" data-t="hispano">Surf en España y Latinoamérica</a>
+  <button id="contarSpot"><span aria-hidden="true">🤫</span> <span data-t="spot"></span></button>
   <div id="datos" hidden>
     <section><h2 data-t="mejores"></h2><div id="dias"></div></section>
     <section id="comparar"></section>
@@ -60,10 +61,29 @@
   <div class="tope"><input id="busca" type="search" autocomplete="off"><button id="cerrar"></button></div>
   <div id="lista"></div>
 </dialog>
+<dialog id="spotDialogo" aria-labelledby="spotTitulo">
+  <div class="tope"><h2 id="spotTitulo"><span data-t="spot"></span> <span aria-hidden="true">🤫</span></h2><button id="spotCerrar" type="button"></button></div>
+  <div class="cuerpo">
+    <form id="spotForm" novalidate>
+      <p data-t="spotIntro"></p>
+      <label for="spotNombre" data-t="spotNombre"></label><input id="spotNombre" maxlength="60" autocomplete="off">
+      <h3 data-t="spotDonde"></h3><p class="nota" data-t="spotMapaAyuda"></p>
+      <div id="spotMarco"><div id="spotMapa"></div><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M12 31C12 31 23 18.500 23 12A11 11 0 1 0 1 12C1 18.500 12 31 12 31z"/><circle cx="12" cy="12" r="4"/></svg></div>
+      <button id="spotAqui" type="button" data-t="spotAqui"></button>
+      <h3 id="spotMiraT" data-t="spotMira"></h3><div id="spotMira" role="group" aria-labelledby="spotMiraT"></div>
+      <label for="spotNotas" data-t="spotNotas"></label><textarea id="spotNotas" rows="3" maxlength="600"></textarea>
+      <label class="permiso"><input id="spotPermiso" type="checkbox"><span data-t="spotPermiso"></span></label>
+      <button id="spotEnviar" data-t="spotEnviar"></button>
+    </form>
+    <p id="spotAviso" role="status"></p>
+    <div id="spotHecho" hidden><p class="gran" aria-hidden="true">🤫</p><h3 data-t="spotGracias"></h3><p data-t="spotGuardado"></p><button id="spotVer" type="button" data-t="spotVer"></button></div>
+  </div>
+</dialog>
 <!--MUESTRA-->
 <script src="motor.js"></script>
 <script src="textos.js"></script>
 <script src="actualidad.js"></script>
+<script src="spot.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

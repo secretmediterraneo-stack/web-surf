@@ -6,6 +6,9 @@
   "main": "servidor/index.js",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "public", "binding": "ASSETS" },
+  // Secret spots. Cada proyecto de Cloudflare tiene su propio almacén.
+  "durable_objects": { "bindings": [{ "name": "ALMACEN", "class_name": "Almacen" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Almacen"] }],
   // Cloudflare lo exige para poder probar las ramas antes de publicar.
-  "previews": {}
+  "previews": { "durable_objects": { "bindings": [{ "name": "ALMACEN", "class_name": "Almacen" }] } }
 }

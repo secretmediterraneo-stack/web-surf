@@ -61,6 +61,7 @@ main section{margin-top:14px;padding:16px 14px;border:1px solid var(--borde);bor
 #cerca{width:100%;margin-top:14px;min-height:56px;border-radius:12px;background:var(--tinta);color:#fff;font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px}
 #cerca svg{width:24px;fill:currentColor}
 #irPaises{display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:10px;border:2px solid var(--tinta);border-radius:12px;color:var(--tinta);font-size:19px;font-weight:700;text-decoration:none}
+#contarSpot{width:100%;min-height:56px;margin-top:10px;padding:8px 14px;border-radius:12px;background:#ffd166;color:var(--tinta);font-size:20px;font-weight:700;line-height:1.15}
 #dias{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}
 #dias button{background:var(--panel);border-radius:14px;padding:10px 2px 6px;display:grid;justify-items:center;gap:5px;line-height:1.05}
 #dias button[aria-pressed=true]{background:var(--tinta);color:#fff}
@@ -144,7 +145,21 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#071
 #lista summary{font-weight:700;list-style:none}#lista summary::-webkit-details-marker{display:none}#lista summary::after{content:"+";font-size:28px;color:var(--cielo)}#lista details[open]>summary::after{content:"–"}
 #lista details>div{padding-inline-start:16px}#lista small{color:var(--suave);font-size:17px;text-align:end}
 #lista .mas{color:var(--cielo)}#lista p{padding:16px 0;color:var(--suave)}
-@media(min-width:700px){#cerca{width:auto;padding:0 28px}#dias b{font-size:30px}.minis{height:52px}.grande{justify-content:start;gap:40px}#detalle:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.viento,.pie{margin-top:0;align-content:center}main section{padding:20px 22px}#horas{margin-inline-end:-22px}}
+/* Secret spots */
+#spotDialogo .tope{align-items:center;justify-content:space-between;text-shadow:0 1px 3px #071c27}
+.cuerpo{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px var(--lado) calc(40px + env(safe-area-inset-bottom))}
+#spotForm label:not(.permiso),#spotForm h3{display:block;margin:20px 0 6px;font-size:20px;font-weight:700}
+#spotNombre,#spotNotas{width:100%;min-height:50px;padding:10px 14px;font:inherit;font-size:19px;border:1px solid #71868f;border-radius:12px;background:#fff;color:var(--tinta)}#spotNotas{display:block;resize:vertical}
+#spotNombre::placeholder,#spotNotas::placeholder{color:#4d6a75;opacity:1}#spotForm .nota{color:var(--suave)}
+#spotMarco{position:relative;height:min(42dvh,340px);margin-top:8px;border:1px solid var(--borde);border-radius:14px;overflow:hidden;isolation:isolate}#spotMapa{height:100%;background:var(--panel);font:inherit}
+#spotMarco>svg{position:absolute;z-index:1000;left:50%;top:50%;width:36px;height:48px;transform:translate(-50%,-97%);pointer-events:none;fill:#d92d20;stroke:#fff;stroke-width:1.500}#spotMarco>svg circle{fill:#fff}
+#spotAqui,#spotVer{width:100%;min-height:50px;margin-top:10px;border:2px solid var(--tinta);border-radius:12px;font-size:19px;font-weight:700}
+#spotMira{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#spotMira button{background:var(--panel);border:1px solid var(--borde);border-radius:10px;font-weight:700}#spotMira button:last-child{grid-column:1/-1}#spotMira [aria-pressed=true]{background:var(--tinta);color:#fff}
+.permiso{display:flex;align-items:start;gap:12px;margin-top:18px;padding:12px 14px;border-radius:12px;background:var(--panel);cursor:pointer}.permiso input{flex:none;width:26px;height:26px;margin:0;accent-color:var(--tinta)}
+#spotEnviar{width:100%;min-height:56px;margin-top:16px;border-radius:12px;background:var(--tinta);color:#fff;font-size:21px;font-weight:700}#spotEnviar:disabled{opacity:.6}
+#spotAviso:not(:empty){margin-top:12px;font-weight:700}#spotAviso.mal{color:#b3261e}
+#spotHecho{text-align:center;padding-top:32px}#spotHecho .gran{font-size:96px;line-height:1.1}#spotHecho h3{font-size:28px;margin:12px 0 6px}#spotHecho button{margin-top:24px}
+@media(min-width:700px){#contarSpot{width:auto;padding:8px 28px}#cerca{width:auto;padding:0 28px}#dias b{font-size:30px}.minis{height:52px}.grande{justify-content:start;gap:40px}#detalle:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.viento,.pie{margin-top:0;align-content:center}main section{padding:20px 22px}#horas{margin-inline-end:-22px}}
 @media(prefers-reduced-motion:reduce){#fondo img{transition:none}}
 /* Texto de las páginas de playas y provincias (servidor/paginas.js) */
 .sobre h1{font-size:32px;line-height:1.05;margin:6px 0 10px;font-weight:700}.sobre h2{margin-top:22px}.sobre p{margin-top:6px;max-width:70ch}.sobre a{color:var(--cielo);text-decoration:underline}
