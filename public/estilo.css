@@ -25,7 +25,7 @@ nav{position:relative;display:flex;align-items:center;gap:6px;padding:0 var(--la
 #abrir svg{flex:none;width:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #guardar{flex:none;width:44px;margin-inline-end:auto}#guardar svg{width:26px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}#guardar[aria-pressed=true] svg{fill:currentColor}
 #idioma{flex:none;margin-left:auto;font-size:17px;min-width:48px;border-radius:24px;background:var(--tinta);color:#fff;font-weight:700;padding:0 12px}
-#ahora{padding:4px var(--lado) 0;min-height:70px}#ahora>*{position:relative}
+#ahora{padding:4px var(--lado) 38px;min-height:70px}#ahora>*{position:relative}
 #ahora .cuando{font-size:22px;font-weight:700}
 .grande{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .grande .alto{font-size:clamp(120px,40vw,210px);line-height:.96;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
@@ -41,7 +41,7 @@ nav{position:relative;display:flex;align-items:center;gap:6px;padding:0 var(--la
 .rayas{display:inline-flex;align-items:end;gap:3px}.rayas i{width:6px;height:9px;border-radius:2px;background:currentColor;opacity:.35}.rayas i:nth-child(2){height:14px}.rayas i:nth-child(3){height:19px}.rayas i:nth-child(4){height:24px}.rayas .si{opacity:1}
 .fl{width:1em;height:1em;flex:none;fill:currentColor}
 .viento,.pie{background:#fff;border:1px solid var(--borde);border-radius:14px}
-.viento{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:6px 14px;margin-top:18px;padding:12px;font-size:17px;line-height:1.15}
+.viento{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:6px 14px;margin-top:14px;padding:12px;font-size:17px;line-height:1.15}
 .brujula{width:150px;display:block}.brujula text{fill:var(--tinta);text-anchor:middle;font-weight:700}.cardinal{font-size:15px}.lectura{font-size:22px}
 .claves{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;border-top:1px solid var(--borde);padding-top:8px;margin-top:4px;font-size:16px;color:var(--suave)}
 .claves b{color:var(--tinta);font-weight:700}.claves i{display:inline-block;width:11px;height:11px;margin-inline-end:6px;background:var(--c);clip-path:polygon(0 0,100% 0,50% 100%)}.claves .hueca{--c:var(--tinta)}.claves .mar{--c:var(--mar);height:4px;width:14px;clip-path:none;vertical-align:4px}
@@ -53,6 +53,8 @@ nav{position:relative;display:flex;align-items:center;gap:6px;padding:0 var(--la
 .ico{width:25px;height:25px;fill:none;stroke:var(--cielo);stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}
 /* Los días y las horas */
 main{padding:12px var(--lado) 32px}
+/* La primera tarjeta, la de las horas, monta sobre el final de la foto */
+#hoy{position:relative;margin-top:-34px}#hoy section{margin-top:0;background:#fff}#aviso:not([hidden])+#hoy{margin-top:14px}
 main section{margin-top:14px;padding:16px 14px;border:1px solid var(--borde);border-radius:14px;overflow:hidden}
 #aviso{background:var(--panel);border-radius:12px;padding:10px 14px;margin-top:14px}
 #aviso button{text-decoration:underline;min-height:32px;margin-inline-start:8px}
@@ -142,7 +144,7 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#071
 #lista summary{font-weight:700;list-style:none}#lista summary::-webkit-details-marker{display:none}#lista summary::after{content:"+";font-size:28px;color:var(--cielo)}#lista details[open]>summary::after{content:"–"}
 #lista details>div{padding-inline-start:16px}#lista small{color:var(--suave);font-size:17px;text-align:end}
 #lista .mas{color:var(--cielo)}#lista p{padding:16px 0;color:var(--suave)}
-@media(min-width:700px){#cerca{width:auto;padding:0 28px}#dias b{font-size:30px}.minis{height:52px}#ahora{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,470px);column-gap:48px;align-items:center}.grande{justify-content:start;gap:40px}.viento{grid-column:2;grid-row:1/span 3;margin-top:0}.pie{grid-column:1/-1;margin-top:20px}main section{padding:20px 22px}#horas{margin-inline-end:-22px}}
+@media(min-width:700px){#cerca{width:auto;padding:0 28px}#dias b{font-size:30px}.minis{height:52px}.grande{justify-content:start;gap:40px}#detalle:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.viento,.pie{margin-top:0;align-content:center}main section{padding:20px 22px}#horas{margin-inline-end:-22px}}
 @media(prefers-reduced-motion:reduce){#fondo img{transition:none}}
 /* Texto de las páginas de playas y provincias (servidor/paginas.js) */
 .sobre h1{font-size:32px;line-height:1.05;margin:6px 0 10px;font-weight:700}.sobre h2{margin-top:22px}.sobre p{margin-top:6px;max-width:70ch}.sobre a{color:var(--cielo);text-decoration:underline}

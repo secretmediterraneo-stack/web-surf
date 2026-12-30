@@ -76,9 +76,6 @@ function cualFondo(i) {
   return h < 0.6 ? 'calma' : h < 1.5 ? 'ola' : 'tubo';
 }
 function escena(i) {
-  // La foto acaba detrás de la primera tarjeta que toca el blanco.
-  const tarjeta = $('ahora').querySelector(innerWidth < 700 ? '.viento' : '.pie');
-  $('fondo').style.height = tarjeta ? tarjeta.offsetTop + 34 + 'px' : '';
   if (!d && cargando) return; // enseguida se sabrá qué foto toca
   const url = `fondos/${cualFondo(i)}.webp`;
   if (url === fondo) return;
@@ -141,8 +138,8 @@ function pintarAhora() {
   const casilla = (k, rotulo, valor) => `<div>${icono(k)}<span>${rotulo}</span><b>${valor}</b></div>`;
   $('ahora').innerHTML = `<p class="cuando">${nombreDia(dia, true)}, ${esAhora ? t('ahora') + ' ' + reloj(ahoraS()) : hora(i - base)}</p>
   <div class="grande"><div class="alto">${ola(en(m.h, i))}<small>${uOla()}</small></div><div class="nota5">${anillo(n)}${estrellas(d, i)}</div></div>
-  <div class="linea"><span>${num(en(m.p, i), 0)} s</span><span>${flecha(en(m.d, i))}${t('del')} ${rumbo(en(m.d, i))}</span>${f == null ? '' : `<span class="energia">${rayasF(f)}${numF(f)} kJ<small>${t('fuerzas')[M.nivelFuerza(f)]}</small></span>`}</div>
-  <div class="viento" style="--c:${colorV(s)}">${brujula(i, s)}<div>${s < 0 ? `<p>${t('sinViento')}</p>` : `<p class="fuerza">${vel(en(v.v, i))}<small> ${uVel()} ${rumbo(en(v.d, i))}</small></p><p class="cal">${t('vcal')[s]}</p><p>${[hasta < fin && hasta > i - base ? `${t('hasta')} ${hora(hasta)}` : '', en(v.r, i) != null ? `${t('rachas')} ${vel(en(v.r, i))}` : ''].filter(Boolean).join(' · ')}</p>`}</div>${claves(i, s)}</div>
+  <div class="linea"><span>${num(en(m.p, i), 0)} s</span><span>${flecha(en(m.d, i))}${t('del')} ${rumbo(en(m.d, i))}</span>${f == null ? '' : `<span class="energia">${rayasF(f)}${numF(f)} kJ<small>${t('fuerzas')[M.nivelFuerza(f)]}</small></span>`}</div>`;
+  $('detalle').innerHTML = `<div class="viento" style="--c:${colorV(s)}">${brujula(i, s)}<div>${s < 0 ? `<p>${t('sinViento')}</p>` : `<p class="fuerza">${vel(en(v.v, i))}<small> ${uVel()} ${rumbo(en(v.d, i))}</small></p><p class="cal">${t('vcal')[s]}</p><p>${[hasta < fin && hasta > i - base ? `${t('hasta')} ${hora(hasta)}` : '', en(v.r, i) != null ? `${t('rachas')} ${vel(en(v.r, i))}` : ''].filter(Boolean).join(' · ')}</p>`}</div>${claves(i, s)}</div>
   <div class="pie">${casilla('marea', sube == null ? t('marea') : t(sube ? 'mareaSube' : 'mareaBaja'), prox ? t(prox.s > 0 ? 'alta' : 'baja') + ' ' + hora(prox.i) : '–')}${casilla('agua', t('agua'), grados(en(m.a, i)))}${casilla('aire', t('aire'), grados(v && en(v.a, i)))}${casilla('ocaso', t('ocaso'), ocaso ? reloj(ocaso) : '–')}${ropa(en(m.a, i))}</div>`;
   escena(i);
 }
@@ -327,7 +324,7 @@ function pintarFijo() {
 
 function pintar(mover) {
   pintarFijo();
-  $('datos').hidden = !d;
+  for (const x of ['hoy', 'detalle', 'datos']) $(x).hidden = !d;
   if (!d) { $('ahora').innerHTML = cargando ? `<p class="cuando">${t('cargando')}</p>` : ''; escena(12); return; }
   pintarAhora(); pintarDias(); pintarHoras(mover); pintarComparar(); pintarExtra(); pintarDirecto(); pintarVientos();
   cargarComparacion();
@@ -497,7 +494,7 @@ $('cerca').onclick = () => {
   }, () => avisar(t('gpsNo')), { timeout: 15000, maximumAge: 300000 });
 };
 
-$('dias').onclick = e => { const b = e.target.closest('button'); if (b) { dia = +b.dataset.k; sel = +b.dataset.i; pintar(true); } };
+$('dias').onclick = e => { const b = e.target.closest('button'); if (b) { dia = +b.dataset.k; sel = +b.dataset.i; pintar(true); scrollTo(0, 0); } }; // las horas del día están arriba
 $('horas').onclick = e => {
   const b = e.target.closest('.h');
   if (!b) return;
