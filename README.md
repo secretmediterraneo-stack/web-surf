@@ -12,4 +12,4 @@ Web de previsión de surf, instalable en la pantalla de inicio. Sin compilación
 - Cloudflare publica cada cambio que llega a la rama de producción.
 - Al cambiar algo en `public/`, sube el número `V` de `public/sw.js`; si no, los móviles que ya la usan seguirán viendo la versión anterior.
 
-Datos: Open-Meteo (gratis para uso no comercial), ICATMAR e ICM-CSIC (CC BY 4.0), NOAA NDBC y © colaboradores de OpenStreetMap (ODbL).
+Datos: Open-Meteo (gratis para uso no comercial), ICATMAR e ICM-CSIC (CC BY 4.0), NOAA NDBC y © colaboradores de OpenStreetMap (ODbL), OpenWaterAtlas (CC BY 4.0) y Wikidata (CC0).
