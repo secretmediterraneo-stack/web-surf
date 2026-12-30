@@ -35,6 +35,10 @@ const local = s => new Date((s + d.mar.o) * 1000);
 const reloj = s => { const x = local(s), h = x.getUTCHours(), m = String(x.getUTCMinutes()).padStart(2, '0'); return doce() ? `${h % 12 || 12}:${m} ${h < 12 ? 'am' : 'pm'}` : `${h}:${m}`; };
 // Hacia dónde va la ola o el viento: el dato dice de dónde viene.
 const flecha = g => g == null ? '' : `<svg class="fl" viewBox="-10 -10 20 20" aria-hidden="true"><path transform="rotate(${(+g + 180) % 360})" d="M0-9L6.500 7 0 3.500-6.500 7z"/></svg>`;
+const fuerzaEn = i => M.fuerza(en(d.mar.h, i), en(d.mar.p, i));
+const numF = f => num(f, f != null && f < 9.95 ? 1 : 0);
+// Cuatro rayas, tantas llenas como fuerza tenga la ola.
+const rayasF = f => `<span class="rayas" aria-hidden="true">${[0, 1, 2, 3].map(k => `<i${k <= M.nivelFuerza(f) ? ' class="si"' : ''}></i>`).join('')}</span>`;
 const colorV = s => `var(--v${s < 0 ? 9 : s})`;
 const colorN = n => `var(--v${n >= 4.5 ? 0 : n >= 2.5 ? 1 : 2})`;
 
@@ -120,7 +124,7 @@ const icono = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><pat
 
 function pintarAhora() {
   const i = sel, m = d.mar, v = d.viento, base = Math.floor(i / 24) * 24, esAhora = i === indiceAhora();
-  const n = M.nota(d, i), s = M.vientoEn(d, i), fin = M.horasLuz(d, base)[1];
+  const n = M.nota(d, i), f = fuerzaEn(i), s = M.vientoEn(d, i), fin = M.horasLuz(d, base)[1];
   let hasta = i - base;
   while (hasta < fin && M.vientoEn(d, base + hasta + 1) === s) hasta++;
   const niv = en(m.n, i), sig = en(m.n, i + 1), ocaso = v ? en(v.p, base / 24) : null;
@@ -129,7 +133,7 @@ function pintarAhora() {
   const casilla = (k, rotulo, valor) => `<div>${icono(k)}<span>${rotulo}</span><b>${valor}</b></div>`;
   $('ahora').innerHTML = `<p class="cuando">${nombreDia(dia, true)}, ${esAhora ? t('ahora') + ' ' + reloj(ahoraS()) : hora(i - base)}</p>
   <div class="grande"><div class="alto">${ola(en(m.h, i))}<small>${uOla()}</small></div>${anillo(n)}</div>
-  <div class="linea"><span>${num(en(m.p, i), 0)} s</span><span>${flecha(en(m.d, i))}${t('del')} ${rumbo(en(m.d, i))}</span></div>
+  <div class="linea"><span>${num(en(m.p, i), 0)} s</span><span>${flecha(en(m.d, i))}${t('del')} ${rumbo(en(m.d, i))}</span>${f == null ? '' : `<span class="energia">${rayasF(f)}${t('fuerzas')[M.nivelFuerza(f)]}<small>${numF(f)} kW/m</small></span>`}</div>
   <div class="viento" style="--c:${colorV(s)}">${brujula(i, s)}<div>${s < 0 ? `<p>${t('sinViento')}</p>` : `<p class="fuerza">${vel(en(v.v, i))}<small> ${uVel()} ${rumbo(en(v.d, i))}</small></p><p class="cal">${t('vcal')[s]}</p><p>${[hasta < fin && hasta > i - base ? `${t('hasta')} ${hora(hasta)}` : '', en(v.r, i) != null ? `${t('rachas')} ${vel(en(v.r, i))}` : ''].filter(Boolean).join(' · ')}</p>`}</div>${claves(i, s)}</div>
   <div class="pie">${casilla('marea', sube == null ? t('marea') : t(sube ? 'mareaSube' : 'mareaBaja'), prox ? t(prox.s > 0 ? 'alta' : 'baja') + ' ' + hora(prox.i) : '–')}${casilla('agua', t('agua'), grados(en(m.a, i)))}${casilla('aire', t('aire'), grados(v && en(v.a, i)))}${casilla('ocaso', t('ocaso'), ocaso ? reloj(ocaso) : '–')}${ropa(en(m.a, i))}</div>`;
   escena(i);
@@ -152,16 +156,16 @@ function pintarHoras(mover) {
   const base = medianoche() + dia * 24, [a, b] = M.tramo(d, base), luz = M.horasLuz(d, base), ahora = indiceAhora(), m = d.mar, v = d.viento;
   $('titHoras').textContent = `${t('horas')}, ${idioma ? nombreDia(dia, true) : nombreDia(dia, true).toLowerCase()}`;
   $('leyenda').innerHTML = t('leyenda') + ' ' + t('cal').map((x, k) => `<span><i style="background:var(--v${k})"></i>${x}</span>`).join('');
-  $('rotulos').innerHTML = [`${t('ola')} (${uOla()})`, '', t('periodo'), t('viene'), `${t('viento')} (${uVel()})`, `${t('marea')} (${uOla()})`].map(x => `<span>${x}</span>`).join('');
+  $('rotulos').innerHTML = [`${t('ola')} (${uOla()})`, '', t('periodo'), `${t('fuerza')} (kW/m)`, t('viene'), `${t('viento')} (${uVel()})`, `${t('marea')} (${uOla()})`].map(x => `<span>${x}</span>`).join('');
   // Escala mínima de 0,6 m, para que con poca ola también se vean las barras.
   let tope = 0.6;
   for (let k = a; k <= b; k++) tope = Math.max(tope, en(m.h, base + k) || 0);
   const bajo = Math.min(...(m.n || []).filter(x => x != null));
   let html = '';
   for (let k = a; k <= b; k++) {
-    const i = base + k, h = en(m.h, i), s = M.vientoEn(d, i), osc = k < luz[0] || k > luz[1];
+    const i = base + k, h = en(m.h, i), f = fuerzaEn(i), s = M.vientoEn(d, i), osc = k < luz[0] || k > luz[1];
     html += `<button class="h${osc ? ' osc' : ''}${i < ahora ? ' pasada' : ''}" data-i="${i}" aria-pressed="${i === sel}" style="--c:${colorV(s)}">
-    <span class="barra">${ola(h)}<i style="--a:${Math.max(8, (h || 0) / tope * 122).toFixed(0)}px"></i></span><span class="hora">${hora(k)}</span><span class="per">${num(en(m.p, i), 0)} s</span>
+    <span class="barra">${ola(h)}<i style="--a:${Math.max(8, (h || 0) / tope * 122).toFixed(0)}px"></i></span><span class="hora">${hora(k)}</span><span class="per">${num(en(m.p, i), 0)} s</span><span class="ene">${numF(f)}${rayasF(f)}</span>
     <span class="dir">${flecha(en(m.d, i))}${rumbo(en(m.d, i))}</span><span class="aire">${v ? flecha(en(v.d, i)) + vel(en(v.v, i)) : '–'}</span><span class="niv">${en(m.n, i) == null ? '–' : num((en(m.n, i) - bajo) * (pies ? 3.281 : 1), 1)}</span></button>`;
   }
   $('horas').innerHTML = `<div id="carril">${html}<svg id="curva" aria-hidden="true"></svg></div>`;

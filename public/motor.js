@@ -71,6 +71,12 @@ const Motor = (() => {
     return Math.max(0, Math.min(10, n));
   }
 
+  // Fuerza de la ola: energía que trae por metro de costa, en kW/m. h en metros, p en segundos.
+  const fuerza = (h, p) => h == null || p == null ? null : 0.49 * h * h * p;
+
+  // 0 floja, 1 media, 2 fuerte, 3 muy fuerte, -1 sin dato.
+  const nivelFuerza = f => f == null ? -1 : f < 2 ? 0 : f < 8 ? 1 : f < 25 ? 2 : 3;
+
   // Hora local, con minutos, de amanecer ('s') u ocaso ('p') del día que empieza en base.
   function horaSol(d, clave, base) {
     const t = d.viento ? en(d.viento[clave], base / 24) : null;
@@ -224,6 +230,6 @@ const Motor = (() => {
     return mejor;
   }
 
-  return { DIAS, en, km, angulo, tipoViento, semaforo, vientoEn, nota, horaSol, horasLuz, tramo, mejorHora, indice, extremos, boyaCerca, cargar, combinar, masPlayas, masCercana };
+  return { DIAS, en, km, angulo, tipoViento, semaforo, vientoEn, nota, fuerza, nivelFuerza, horaSol, horasLuz, tramo, mejorHora, indice, extremos, boyaCerca, cargar, combinar, masPlayas, masCercana };
 })();
 if (typeof module !== 'undefined') module.exports = Motor;
