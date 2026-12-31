@@ -25,6 +25,7 @@
   <nav>
     <button id="abrir"><span id="playa">Secret Surf</span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg></button>
     <button id="guardar" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.3L12 17.1l-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z"/></svg></button>
+    <button id="verMapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22S4.500 14.500 4.500 9.500a7.500 7.500 0 0 1 15 0C19.500 14.500 12 22 12 22z"/><circle cx="12" cy="9.500" r="2.500"/></svg><span data-t="mapa">Mapa</span></button>
   </nav>
   <div id="ahora" aria-live="polite"></div>
 </header>
@@ -35,6 +36,9 @@
       <div id="tabla"><div id="rotulos" aria-hidden="true"></div><div id="horas"></div></div></section>
   </div>
   <div id="detalle" hidden></div>
+  <section id="ficha"><h2 data-t="ficha">El spot</h2>
+    <div id="fichaMarco"><div id="fichaMapa"></div><button id="fichaMapaVer" data-mapa></button></div><div id="fichaDatos"></div></section>
+  <button id="mapaSpots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6.500v14L9 18l6 2.500 6-2.500V4l-6 2.500zM9 4v14M15 6.500v14"/></svg><span data-t="mapaSpots">Mapa de spots</span></button>
   <button id="cerca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10.5l7.5 3L13.500 21z"/></svg><span data-t="cerca"></span></button>
   <a id="irPaises" href="/playas" data-t="hispano">Surf en España y Latinoamérica</a>
   <button id="contarSpot"><span aria-hidden="true">🤫</span> <span data-t="spot"></span></button>
@@ -79,11 +83,22 @@
     <div id="spotHecho" hidden><p class="gran" aria-hidden="true">🤫</p><h3 data-t="spotGracias"></h3><p data-t="spotGuardado"></p><button id="spotVer" type="button" data-t="spotVer"></button></div>
   </div>
 </dialog>
+<dialog id="mapaDialogo" aria-labelledby="mapaTitulo">
+  <div class="tope"><h2 id="mapaTitulo" data-t="mapaSpots">Mapa de spots</h2><button id="mapaCerrar" type="button"></button></div>
+  <div id="mapaMarco"><div id="mapaGrande"></div>
+    <button id="mapaViento" type="button"></button>
+    <button id="mapaYo" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10.500l7.500 3L13.500 21z"/></svg></button>
+    <p id="mapaLeyenda"></p></div>
+  <div id="mapaFicha" hidden></div>
+  <div id="mapaPie"><button id="mapaMejor" type="button" role="status"></button>
+    <label><b id="mapaCuando"></b><input id="mapaHora" type="range" min="0" value="0"></label></div>
+</dialog>
 <!--MUESTRA-->
 <script src="motor.js"></script>
 <script src="textos.js"></script>
 <script src="actualidad.js"></script>
 <script src="spot.js"></script>
+<script src="mapa.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

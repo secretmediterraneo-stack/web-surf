@@ -286,6 +286,6 @@ const Motor = (() => {
     return mejor;
   }
 
-  return { DIAS, en, km, angulo, tipoViento, semaforo, vientoEn, nota, estrellas, fuerza, nivelFuerza, horaSol, horasLuz, tramo, mejorHora, indice, extremos, boyaCerca, cargar, combinar, masPlayas, masCercana, vecinas, comparar };
+  return { DIAS, aleman, en, km, angulo, tipoViento, semaforo, vientoEn, nota, estrellas, fuerza, nivelFuerza, horaSol, horasLuz, tramo, mejorHora, indice, extremos, boyaCerca, cargar, combinar, masPlayas, masCercana, vecinas, comparar };
 })();
 if (typeof module !== 'undefined') module.exports = Motor;
