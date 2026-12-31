@@ -2,6 +2,7 @@
 // aquí solo llegan los secret spots, y las boyas y las noticias, porque sus servidores no dejan que las lea otra web desde el navegador.
 import { paginas } from './paginas.js';
 import { spots } from './spots.js';
+import { opiniones } from './opiniones.js';
 export { Almacen } from './almacen.js';
 
 const ICATMAR = ['BUOY_CDCR_WAVE', 'BUOY_TORD_WAVE', 'BUOY_TARR_WAVE', 'BUOY_TORT_WAVE'];
@@ -64,7 +65,7 @@ export default {
       if (u.pathname === '/api/noaa') return await noaa();
       if (u.pathname === '/api/noticias') return await noticias(MEDIOS);
       if (u.pathname === '/api/seleccion') return await noticias(SELECCION);
-      const s = await spots(peticion, entorno);
+      const s = await opiniones(peticion, entorno) || await spots(peticion, entorno);
       if (s) return s;
     } catch { return new Response('Sin datos', { status: 502 }); }
     return await paginas(peticion, entorno) || entorno.ASSETS.fetch(peticion);
