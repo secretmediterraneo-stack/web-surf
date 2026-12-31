@@ -312,7 +312,7 @@ function pintarFijo() {
   document.querySelectorAll('[data-t]').forEach(x => { x.textContent = t(x.dataset.t); });
   Actualidad.pintar(idioma);
   $('playa').textContent = pico[0];
-  if (!muestra) Mapa.pintar();
+  if (!muestra) { Mapa.pintar(); Swells.pintar(); }
   $('verMapa').setAttribute('aria-label', `${t('fVerMapa')}: ${pico[0]}`);
   $('abrir').setAttribute('aria-label', `${t('elegir')}: ${pico[0]}`);
   $('idioma').textContent = idioma ? 'ES' : 'EN';
@@ -548,11 +548,14 @@ Spot.iniciar({
   guardar: (p, antes) => { fav = [...fav.filter(f => clave(f) !== clave(p) && !(antes && clave(f) === clave(antes))), p]; if (!muestra) poner('fav', fav); pintarFijo(); }
 });
 
-if (muestra) for (const x of ['ficha', 'verMapa', 'mapaSpots']) $(x).hidden = true;
-else Mapa.iniciar({
-  t, clave, esc, num, ola, uOla, vel, uVel, rumbo, hora, flecha, estrellas, colorV, leer, poner,
-  pico: () => pico, fav: () => fav, media: () => media, idioma: () => idioma, zonas: traerZonas, ver: (p, instante) => elegir(p, null, instante)
-});
+if (muestra) for (const x of ['ficha', 'verMapa', 'mapas']) $(x).hidden = true;
+else {
+  Swells.iniciar({ t, esc, num, ola, uOla, rumbo, hora, flecha, pico: () => pico, idioma: () => idioma });
+  Mapa.iniciar({
+    t, clave, esc, num, ola, uOla, vel, uVel, rumbo, hora, flecha, estrellas, colorV, leer, poner,
+    pico: () => pico, fav: () => fav, media: () => media, idioma: () => idioma, zonas: traerZonas, ver: (p, instante) => elegir(p, null, instante)
+  });
+}
 
 origen = { lat: pico[1], lon: pico[2] };
 comp = muestra ? null : leer('comp', null);

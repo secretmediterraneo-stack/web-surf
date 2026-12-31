@@ -38,7 +38,9 @@
   <div id="detalle" hidden></div>
   <section id="ficha"><h2 data-t="ficha">El spot</h2>
     <div id="fichaMarco"><div id="fichaMapa"></div><button id="fichaMapaVer" data-mapa></button></div><div id="fichaDatos"></div></section>
-  <button id="mapaSpots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6.500v14L9 18l6 2.500 6-2.500V4l-6 2.500zM9 4v14M15 6.500v14"/></svg><span data-t="mapaSpots">Mapa de spots</span></button>
+  <section id="mapas"><h2 data-t="mapas">Mapas</h2><div>
+    <button id="mapaSpots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6.500v14L9 18l6 2.500 6-2.500V4l-6 2.500zM9 4v14M15 6.500v14"/></svg><span data-t="mapaSpots">Mapa de spots</span></button>
+    <button id="mapaSwells"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8q3.300-4 6.600 0t6.600 0 6.600 0M2 13.500q3.300-4 6.600 0t6.600 0 6.600 0M2 19q3.300-4 6.600 0t6.600 0 6.600 0"/></svg><span data-t="mapaSwells">Swells lejanos</span></button></div></section>
   <button id="cerca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10.5l7.5 3L13.500 21z"/></svg><span data-t="cerca"></span></button>
   <a id="irPaises" href="/playas" data-t="hispano">Surf en España y Latinoamérica</a>
   <button id="contarSpot"><span aria-hidden="true">🤫</span> <span data-t="spot"></span></button>
@@ -59,7 +61,7 @@
   <section><div id="ajustes"><p data-t="aviso"></p><p data-t="formula"></p>
   <p><span data-t="previsionOla"></span>: <button id="media"></button></p>
   <p><span data-t="unidades"></span>: <button id="unidades"></button></p></div>
-  <p class="nota"><span data-t="fuentes">Datos</span>: <a href="https://open-meteo.com/">Open-Meteo</a> (DWD, Météo-France, ECMWF, NOAA) · <a href="https://www.icatmar.cat">ICATMAR</a>, ICM-CSIC (CC BY 4.0) · <a href="https://www.ndbc.noaa.gov">NOAA NDBC</a> · <a href="https://portus.puertos.es">Puertos del Estado</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL) · <a href="https://openwateratlas.com">OpenWaterAtlas</a> (CC BY 4.0)</p></section>
+  <p class="nota"><span data-t="fuentes">Datos</span>: <a href="https://open-meteo.com/">Open-Meteo</a> (DWD, Météo-France, ECMWF, NOAA) · <a href="https://www.icatmar.cat">ICATMAR</a>, ICM-CSIC (CC BY 4.0) · <a href="https://www.ndbc.noaa.gov">NOAA NDBC</a> · <a href="https://portus.puertos.es">Puertos del Estado</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL) · <a href="https://www.naturalearthdata.com">Natural Earth</a> · <a href="https://openwateratlas.com">OpenWaterAtlas</a> (CC BY 4.0)</p></section>
 </footer>
 <dialog id="buscador">
   <div class="tope"><input id="busca" type="search" autocomplete="off"><button id="cerrar"></button></div>
@@ -93,12 +95,23 @@
   <div id="mapaPie"><button id="mapaMejor" type="button" role="status"></button>
     <label><b id="mapaCuando"></b><input id="mapaHora" type="range" min="0" value="0"></label></div>
 </dialog>
+<dialog id="swellDialogo" aria-labelledby="swellTitulo">
+  <div class="tope"><h2 id="swellTitulo" data-t="mapaSwells">Swells lejanos</h2><button id="swellCerrar" type="button"></button></div>
+  <div id="swellMarco"><div id="swellMapa"></div>
+    <div id="swellModo" role="group"><button type="button" data-m="0"></button><button type="button" data-m="1"></button></div>
+    <button id="swellPlaya" type="button" aria-pressed="false"></button>
+    <p id="swellAviso" role="status"></p>
+    <div id="swellLeyenda"></div></div>
+  <div id="swellPie"><p id="swellDato"></p>
+    <div><button id="swellPlay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button><label><b id="swellCuando"></b><input id="swellHora" type="range" min="0" max="0" value="0"></label></div></div>
+</dialog>
 <!--MUESTRA-->
 <script src="motor.js"></script>
 <script src="textos.js"></script>
 <script src="actualidad.js"></script>
 <script src="spot.js"></script>
 <script src="mapa.js"></script>
+<script src="swells.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
