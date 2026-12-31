@@ -4,10 +4,12 @@ const Spot = (() => {
   const TESELAS = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
   let app, mapa = null, inicio = null, mira = -1, enviando = false, listo = false, sinEnviar = null;
   const t = k => app.t(k);
+  const teselas = () => L.tileLayer(TESELAS, { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' });
 
-  // Leaflet solo se baja al abrir el formulario.
-  function cargarMapa() {
-    if (window.L) return Promise.resolve();
+  // Leaflet solo se baja al abrir el formulario o el mapa (mapa.js).
+  let bajando = null;
+  const cargarMapa = () => bajando || (bajando = bajarMapa().catch(e => { bajando = null; throw e; }));
+  function bajarMapa() {
     const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'mapa/leaflet.css'; document.head.append(css);
     return new Promise((si, no) => { const s = document.createElement('script'); s.src = 'mapa/leaflet.js'; s.onload = si; s.onerror = () => { s.remove(); no(); }; document.head.append(s); });
   }
@@ -32,7 +34,7 @@ const Spot = (() => {
       const p = app.pico();
       if (!mapa) {
         mapa = L.map('spotMapa', { zoomControl: true });
-        L.tileLayer(TESELAS, { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(mapa);
+        teselas().addTo(mapa);
         inicio = null;
       }
       mapa.invalidateSize();
@@ -88,5 +90,5 @@ const Spot = (() => {
       $('spotMira').querySelector('[aria-pressed=true]').focus();
     };
   }
-  return { iniciar };
+  return { iniciar, cargarMapa, teselas };
 })();

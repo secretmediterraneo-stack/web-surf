@@ -85,22 +85,22 @@ const Cuenta = (() => {
     const pie = `<p class="error" role="alert">${error ? t(error) : ''}</p>${nota ? `<p class="nota" role="status">${t(nota)}</p>` : ''}`;
     const privado = `<p class="nota"><a href="/privacidad">${t('privacidad')}</a></p>`;
     if (yo && codigo) {
-      $('ficha').innerHTML = `<h3>${t('tuCodigo')}</h3><p>${t('codigoPara')}</p><p class="codigo">${codigo}</p><button class="boton" data-que="guardarCodigo">${t(navigator.share ? 'codigoGuardar' : 'codigoCopiar')}</button><button class="boton claro" data-que="codigoListo">${t('codigoListo')}</button>${pie}`;
+      $('cuentaFicha').innerHTML = `<h3>${t('tuCodigo')}</h3><p>${t('codigoPara')}</p><p class="codigo">${codigo}</p><button class="boton" data-que="guardarCodigo">${t(navigator.share ? 'codigoGuardar' : 'codigoCopiar')}</button><button class="boton claro" data-que="codigoListo">${t('codigoListo')}</button>${pie}`;
       return;
     }
     if (!yo && recuperando) {
-      $('ficha').innerHTML = `<h3>${t('recuperar')}</h3><p>${t('recuperarComo')}</p><form><label>${t('elCodigo')}<input name="codigo" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(escrito)}"></label><button class="boton"${no}>${t('recuperarYa')}</button></form>
+      $('cuentaFicha').innerHTML = `<h3>${t('recuperar')}</h3><p>${t('recuperarComo')}</p><form><label>${t('elCodigo')}<input name="codigo" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(escrito)}"></label><button class="boton"${no}>${t('recuperarYa')}</button></form>
         <button class="boton claro" data-que="noRecuperar"${no}>${t('cancelar')}</button>${pie}${privado}`;
       return;
     }
     if (!yo) {
-      $('ficha').innerHTML = `<h3>${t('hazte')}</h3><p>${t('sinClave')}</p>` + (window.PublicKeyCredential
+      $('cuentaFicha').innerHTML = `<h3>${t('hazte')}</h3><p>${t('sinClave')}</p>` + (window.PublicKeyCredential
         ? `<form><label>${t('tuNombre')}<input name="nombre" maxlength="30" autocomplete="nickname" value="${esc(escrito)}"></label><button class="boton"${no}>${t('crear')}</button></form>
         <button class="boton claro" data-que="entrar"${no}>${t('yaTengo')}</button><button class="enlace" data-que="recuperar"${no}>${t('recuperar')}</button>${pie}` : `<p class="error">${t('sinLlaves')}</p>`) + privado;
       return;
     }
     const suyos = new Set(spots.map(s => w.clave([0, s.lat, s.lon]))), l = w.fav().map((p, k) => [p, k]).filter(([p]) => !suyos.has(w.clave(p)));
-    $('ficha').innerHTML = `<h3>${t('hola')}, ${esc(yo.nombre)}</h3><p>${t(l.length || spots.length ? 'otroAparato' : 'tocaEstrella')}</p>
+    $('cuentaFicha').innerHTML = `<h3>${t('hola')}, ${esc(yo.nombre)}</h3><p>${t(l.length || spots.length ? 'otroAparato' : 'tocaEstrella')}</p>
       <ul>${l.map(([p, k]) => `<li><span>${esc(p[0])}${p[4] ? ' 🤫' : ''}</span><button data-quitar="${k}" aria-label="${t('quitarEsta')}: ${esc(p[0])}">${t('quitarEsta')}</button></li>`).join('')}</ul>${spots.length ? `<h4>${t('tusSpots')} 🤫</h4><p>${t('spotsPrivados')}</p><ul>${spots.map((s, k) => `<li><span>${esc(s.nombre)}${s.publicado ? `<small>${t('spotPublicado')}</small>` : ''}${s.notas ? `<small>${esc(s.notas)}</small>` : ''}</span><button data-spot="${k}" aria-label="${t('quitarSpot')}: ${esc(s.nombre)}"${no}>${t('quitarSpot')}</button></li>`).join('')}</ul>` : ''}${pie}
       <button class="boton claro" data-que="otroCodigo"${no}>${t('otroCodigo')}</button><button class="boton" data-que="salir"${no}>${t('salir')}</button>` + (borrando
         ? `<p class="error">${t('borrarSeguro')}</p><button class="boton peligro" data-que="borrarSi"${no}>${t('borrarSi')}</button><button class="boton claro" data-que="cancelar">${t('cancelar')}</button>`
@@ -179,9 +179,9 @@ const Cuenta = (() => {
     $('tuyas').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.p) w.elegir(w.fav()[b.dataset.p]); else abrir(); };
     $('usuario').onclick = abrir;
     $('cerrarCuenta').onclick = () => $('cuenta').close();
-    $('ficha').oninput = e => { escrito = e.target.value; };
-    $('ficha').onsubmit = e => { e.preventDefault(); const x = escrito.trim(); if (x) hacer(() => llave(recuperando ? { codigo: x } : { nombre: x })); else { error = recuperando ? 'codigoMalo' : 'faltaNombre'; ficha(); } };
-    $('ficha').onclick = e => {
+    $('cuentaFicha').oninput = e => { escrito = e.target.value; };
+    $('cuentaFicha').onsubmit = e => { e.preventDefault(); const x = escrito.trim(); if (x) hacer(() => llave(recuperando ? { codigo: x } : { nombre: x })); else { error = recuperando ? 'codigoMalo' : 'faltaNombre'; ficha(); } };
+    $('cuentaFicha').onclick = e => {
       const b = e.target.closest('button');
       if (!b) return;
       if (b.dataset.que) ACCIONES[b.dataset.que]();
