@@ -29,12 +29,12 @@ def angulo(a, b):
     return min(d, 360 - d)
 
 
-def resumir(d, mira):
-    """Días con olas que entran en la playa. El tamaño que se cuenta sube donde casi siempre hay un metro."""
+def resumir(d, mira, tope):
+    """Días con olas que vienen a menos de `tope` grados del frente de la playa. El tamaño que se cuenta sube donde casi siempre hay un metro."""
     años = sorted({int(t[:4]) for t in d['time']})
-    for umbral in (1, 1.5, 2, 2.5, 3):
+    for umbral in (1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 3):
         dias = [(t, g, p) for t, h, g, p in zip(d['time'], d['wave_height_max'], d['wave_direction_dominant'], d['wave_period_max'])
-                if h is not None and g is not None and h >= umbral and angulo(g, mira) <= 95]
+                if h is not None and g is not None and h >= umbral and angulo(g, mira) <= tope]
         if len(dias) / len(años) <= 220:
             break
     if len(dias) < 10 * len(años):
@@ -51,14 +51,14 @@ def resumir(d, mira):
 sin_limite = len(sys.argv) < 2
 
 
-def clima(pico):
+def clima(pico, tope):
     global sin_limite
     if tuple(pico[1:4]) in hechos:
         return hechos[tuple(pico[1:4])]
     for k, d in bajados.items():
         a, b = map(float, k.split(','))
         if abs(a - pico[1]) < .025 and abs(b - pico[2]) < .03:
-            return resumir(d, pico[3])
+            return resumir(d, pico[3], tope)
     if not sin_limite:
         return None
     q = dict(latitude=pico[1], longitude=pico[2], daily='wave_height_max,wave_direction_dominant,wave_period_max',
@@ -71,7 +71,7 @@ def clima(pico):
         sin_limite = False
         return None
     time.sleep(6)
-    return clima(pico)
+    return clima(pico, tope)
 
 
 def lineas(f):
@@ -108,7 +108,8 @@ for r in regiones:
             p['ruta'] = f"{s}-{r['ruta']}" if s in usadas else s
             assert p['ruta'] not in usadas, p
             usadas.add(p['ruta'])
-        p['clima'] = clima(p['pico'])
+        # En el Mediterráneo se descartan las olas que salen de tierra. En el océano la marejada dobla puntas y entra igual: se cuentan todas.
+        p['clima'] = clima(p['pico'], 95 if r['vientos'] else 180)
 
 j = lambda x: json.dumps(x, ensure_ascii=False, separators=(',', ':'))
 DESTINO.write_text('[\n' + ',\n'.join(j({**r, 'playas': 0})[:-2] + '[\n' + ',\n'.join(j(p) for p in r['playas']) + '\n]}' for r in regiones) + '\n]\n')

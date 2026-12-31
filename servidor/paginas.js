@@ -16,11 +16,11 @@ const TODAS = REGIONES.flatMap(r => r.playas.map(p => ({ ...p, region: r })));
 const lejos = (a, b) => Math.hypot(a[1] - b[1], (a[2] - b[2]) * Math.cos(a[1] * Math.PI / 180)) * 111;
 const vecinas = p => TODAS.filter(q => q.ruta !== p.ruta).map(q => [lejos(p.pico, q.pico), q]).filter(x => x[0] < 400).sort((a, b) => a[0] - b[0]).slice(0, 6).map(x => x[1]);
 
-function textoClima({ años, umbral, dias, meses, rumbo: r, periodo }) {
+function textoClima({ años, umbral, dias, meses, rumbo: r, periodo }, mediterraneo) {
   const orden = MESES.map((m, k) => [meses[k], m]).sort((a, b) => b[0] - a[0]), tope = orden[0][0];
   const alto = umbral === 1 ? 'un metro' : `${n(umbral)} metros`;
   return `<h2>Cuándo hay olas</h2>
-<p>En el mar frente a esta costa hay unos ${dias} días al año con olas de ${alto} o más que vienen hacia la playa. Los meses con más días son ${orden[0][1]}, ${orden[1][1]} y ${orden[2][1]}; el más tranquilo es ${orden[11][1]}. Lo habitual es que lleguen del ${RUMBOS[r][0]}, con un periodo de unos ${periodo} segundos.</p>
+<p>En el mar frente a esta costa hay unos ${dias} días al año con olas de ${alto} o más${mediterraneo ? ' que vienen hacia la playa' : ''}. Los meses con más días son ${orden[0][1]}, ${orden[1][1]} y ${orden[2][1]}; el más tranquilo es ${orden[11][1]}. Lo habitual es que lleguen del ${RUMBOS[r][0]}, con un periodo de unos ${periodo} segundos.</p>
 <ol class="meses" aria-label="Días al mes con olas de ${alto} o más">${meses.map((x, k) => `<li><b>${Math.round(x)}</b><i style="height:${Math.max(3, x / tope * 80).toFixed(0)}px"></i><abbr title="${MESES[k]}">${MESES[k][0].toUpperCase()}</abbr></li>`).join('')}</ol>
 <p class="nota">Días de media al mes con olas de ${alto} o más, de ${años[0]} a ${años[1]}, según el modelo de olas de Open-Meteo a unos kilómetros de la costa. En la orilla la ola puede ser distinta.</p>`;
 }
@@ -33,7 +33,7 @@ function textoPlaya(p) {
 <p>${esc(p.donde)} Mira al ${rumbo(mira)[0]}. Arriba tienes la previsión de surf hora a hora para cinco días: altura de la ola, periodo, dirección, viento y marea.</p>
 <h2>Qué viento le va bien</h2>
 <p>El offshore, que sopla desde tierra y aquí es el del ${viento(mira + 180, r)}: peina la ola y la deja limpia. El del ${viento(mira, r)} entra de cara desde el mar y la desordena a partir de unos 13 km/h.</p>
-${p.clima ? textoClima(p.clima) : ''}
+${p.clima ? textoClima(p.clima, r.vientos) : ''}
 ${cerca.length ? `<h2>Otras playas cerca</h2>\n<ul class="enlaces">${cerca.map(q => `<li>${enlace(q.ruta, q.titulo)}</li>`).join('')}</ul>` : ''}
 </section>`;
 }
