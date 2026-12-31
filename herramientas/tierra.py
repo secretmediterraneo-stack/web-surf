@@ -23,7 +23,10 @@ for g in t['objects']['land']['geometries']:
             if len(set(p)) < 4: continue
             r = [*p[0]]
             for a, b in zip(p, p[1:]):
-                if a != b: r += [b[0] - a[0], b[1] - a[1]]
+                # Al cruzar la línea de cambio de fecha se sigue de largo; el borde de abajo de la Antártida sí da la vuelta entera.
+                dx = b[0] - a[0]
+                if abs(dx) > 9000 and max(a[1], b[1]) > -4400: dx -= 18000 if dx > 0 else -18000
+                if a != b: r += [dx, b[1] - a[1]]
             salida.append(r)
 Path(__file__).resolve().parent.parent.joinpath('public/tierra.json').write_text(json.dumps(salida, separators=(',', ':')))
 print(len(salida), sum(map(len, salida)) // 2)

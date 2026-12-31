@@ -92,7 +92,7 @@ const Swells = (() => {
       const i = a * m.cols + (m.vuelta ? (b + m.cols) % m.cols : b), l = Math.hypot(a - y, b - x);
       if (m.h[i] !== VACIO && l < lejos && l < 1.500) { lejos = l; mejor = i; }
     }
-    return mejor == null ? null : { h: m.h[mejor] / 10, p: m.p[mejor] / 10, d: m.d[mejor] * 1.500 };
+    return mejor == null ? null : { h: m.h[mejor] / 10, p: m.p[mejor] / 10, d: m.d[mejor] % 120 * 3, viento: m.d[mejor] >= 120 };
   }
 
   // ---- Dibujo ----
@@ -110,7 +110,8 @@ const Swells = (() => {
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.fillStyle = '#dfe5e8'; c.fillRect(0, 0, an, al);
     if (cuadro) { colorear(c, an, al, esc, ox, oy); flechas(c, an, al, esc, ox, oy); }
-    for (let k = Math.floor(ox / (256 * esc)); k * 256 * esc < ox + an; k++) {
+    // Una vuelta de más por cada lado: Siberia pasa de los 180°.
+    for (let k = Math.floor(ox / (256 * esc)) - 1; k * 256 * esc < ox + an; k++) {
       c.setTransform(dpr * esc, 0, 0, dpr * esc, dpr * (k * 256 * esc - ox), -dpr * oy);
       c.fillStyle = '#fff'; c.fill(tierra, 'evenodd');
       c.strokeStyle = '#071c27'; c.lineWidth = 1.100 / esc; c.lineJoin = 'round'; c.stroke(tierra);
@@ -174,7 +175,7 @@ const Swells = (() => {
     if (!info) return;
     $('swellCuando').textContent = cuando(); $('swellHora').setAttribute('aria-valuetext', cuando());
     const p = app.pico(), s = cuadro && (punto ? enPunto(punto.lat, punto.lng) : enPunto(p[1], p[2]));
-    $('swellDato').innerHTML = !cuadro ? '' : `${punto ? t('sAqui') : `${t('sFrente')} ${app.esc(p[0])}`}<b>${!s ? t('mSinDatos') : s.h < .05 ? t('sNada') : `<span>${app.ola(s.h)} ${app.uOla()}</span><span>${app.num(s.p, 0)} s</span><span>${app.flecha(s.d)}${t('del')} ${app.rumbo(s.d)}</span>`}</b>`;
+    $('swellDato').innerHTML = !cuadro ? '' : `${punto ? t('sAqui') : `${t('sFrente')} ${app.esc(p[0])}`}<b>${!s ? t('mSinDatos') : s.h < .05 ? t('sNada') : `<span>${app.ola(s.h)} ${app.uOla()}</span><span>${app.num(s.p, 0)} s</span><span>${app.flecha(s.d)}${t('del')} ${app.rumbo(s.d)}</span>${s.viento ? `<small>${t('sViento')}</small>` : ''}`}</b>`;
   }
   const avisar = k => { $('swellAviso').textContent = k ? t(k) : ''; };
 
@@ -249,7 +250,7 @@ const Swells = (() => {
     $('swellCerrar').onclick = () => $('swellDialogo').close();
     $('swellDialogo').addEventListener('close', () => { abriendo++; pedido++; parar(); avisar(''); });
     $('swellModo').onclick = e => { const b = e.target.closest('button'); if (b) { modo = +b.dataset.m; textos(); dibujar(); } };
-    $('swellPlaya').onclick = () => { if (mapa) { encuadrar(!cerca()); textos(); } };
+    $('swellPlaya').onclick = () => { if (mapa) { punto = null; marca.remove(); encuadrar(!cerca()); textos(); } };
     $('swellHora').oninput = e => { parar(); poner(+e.target.value); };
     $('swellPlay').onclick = () => { if (tocando) { parar(); return; } tocando = true; textos(); paso(); };
   }

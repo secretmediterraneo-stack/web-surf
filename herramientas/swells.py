@@ -1,10 +1,10 @@
 # Prepara los datos del mapa de swells a partir del modelo de olas GFS-Wave de la NOAA (dominio público).
 # Lo ejecuta GitHub cuatro veces al día (.github/workflows/swells.yml). Uso: python3 herramientas/swells.py carpeta [AAAAMMDDHH]
-# En cada punto queda el swell con más energía (altura² × periodo²) de los tres que separa el modelo; el mar de viento no se cuenta.
+# En cada punto queda el swell con más energía (altura² × periodo²) de los tres que separa el modelo. Donde no hay ninguno queda el mar de viento, marcado.
 #
 # Archivo: "SW01", tamaño del índice (uint32), índice en JSON y los momentos uno detrás de otro, cada uno comprimido con gzip.
 # Cada momento son las mallas de MALLAS, y cada malla tres planos de un byte por punto: altura (dm), periodo (décimas de segundo) y
-# dirección de la que viene (en pasos de 1,5°). 255 en altura es tierra, hielo o sin datos.
+# dirección de la que viene (en pasos de 3°, más 120 si es mar de viento). 255 en altura es tierra, hielo o sin datos.
 import datetime as dt, gzip, json, re, struct, sys, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -66,15 +66,26 @@ def momento(url):
     for i, l in enumerate(lineas):
         n = re.match(r'(\d) in sequence', l[4])
         if n and l[3] in ('SWELL', 'SWPER', 'SWDIR'):
-            donde[l[3], int(n[1])] = (l[1], int(lineas[i + 1][1]) - 1 if i + 1 < len(lineas) else '')
+            k = l[3], int(n[1])
+        elif l[3] in ('WVHGT', 'WVPER', 'WVDIR'):
+            k = l[3], 0
+        else:
+            continue
+        donde[k] = (l[1], int(lineas[i + 1][1]) - 1 if i + 1 < len(lineas) else '')
     c = {k: campo(bajar(url, r)) for k, r in donde.items()}
-    if len(c) != 9:
+    if len(c) != 12:
         raise SystemExit(f'Faltan datos en {url}')
     h, p, d = (np.stack([c[k, n] for n in (1, 2, 3)]) for k in ('SWELL', 'SWPER', 'SWDIR'))
-    e = np.where(np.isfinite(h) & np.isfinite(p) & np.isfinite(d), h * h * p * p, -1)
+    bien = np.isfinite(h) & np.isfinite(p) & np.isfinite(d)
+    e = np.where(bien, h * h * p * p, -1)
     cual = e.argmax(0)[None]
     h, p, d = (np.take_along_axis(x, cual, 0)[0] for x in (h, p, d))
-    return h, p, d, e.max(0) >= 0
+    # Sin swell separado (en mitad de un temporal, por ejemplo): el mar de viento, que es donde nacen los swells.
+    vh, vp, vd = (c[k, 0] for k in ('WVHGT', 'WVPER', 'WVDIR'))
+    swell = e.max(0) >= 0
+    viento = ~swell & np.isfinite(vh) & np.isfinite(vp) & np.isfinite(vd)
+    h, p, d = (np.where(viento, a, b) for a, b in ((vh, h), (vp, p), (vd, d)))
+    return h, p, d, swell | viento, viento
 
 
 def ensanchar(planos, vuelta):
@@ -91,7 +102,7 @@ def ensanchar(planos, vuelta):
     return r
 
 
-def empaquetar(h, p, d, mar):
+def empaquetar(h, p, d, mar, viento):
     trozos = []
     for norte, oeste, paso, filas, columnas in MALLAS:
         y = ((90 - norte + np.arange(filas) * paso) * 4).round().astype(int)
@@ -99,7 +110,7 @@ def empaquetar(h, p, d, mar):
         s = np.ix_(y, x)
         m = mar[s]
         con = lambda v, tope: np.where(m, np.clip(np.nan_to_num(v[s]).round(), 0, tope), VACIO).astype(np.uint8)
-        planos = [con(h * 10, 254), con(p * 10, 254), con((d % 360) / 1.5, 240) % 240]
+        planos = [con(h * 10, 254), con(p * 10, 254), con((d % 360) / 3, 120) % 120 + viento[s] * np.uint8(120)]
         planos[2][~m] = 0
         trozos += [x.tobytes() for x in ensanchar(planos, columnas * paso == 360)]
     return gzip.compress(b''.join(trozos), 9, mtime=0)
