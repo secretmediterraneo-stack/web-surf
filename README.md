@@ -9,6 +9,7 @@ Web de previsión de surf, instalable en la pantalla de inicio. Sin compilación
 - `servidor/index.js`: función de Cloudflare Workers que lee las boyas de ICATMAR (`/api/boya`) y de la NOAA (`/api/noaa`), y los titulares de DUKE Surf, Surf 30 e ISA (`/api/noticias` y `/api/seleccion`).
 - Secret spots: `public/spot.js` es el formulario, con el mapa de Leaflet (`public/mapa/`, BSD-2) y teselas de OpenStreetMap. `servidor/spots.js` los recibe en `/api/spots`, sirve los publicados y enseña la página privada `/revisar`. Se guardan en `servidor/almacen.js`, un Durable Object con SQLite. Cada proyecto de Cloudflare tiene el suyo.
 - Mapa de spots y ficha de cada uno: `public/mapa.js`, con el mismo Leaflet. Enseña como mucho 45 spots a la vez, porque Open-Meteo cuenta cada uno contra el límite diario de quien mira; al acercarse salen los demás. La consistencia son los días con olas de 1 m o más del último año.
+- Mapa de swells: `public/swells.js`, con el contorno de `public/tierra.json` (lo escribe `herramientas/tierra.py`). GitHub prepara los datos cuatro veces al día (`.github/workflows/swells.yml` y `herramientas/swells.py`) y los guarda en la entrega «mapas» del repositorio, que no hay que borrar; `servidor/swells.js` los sirve en `/api/swells`. GitHub para las tareas programadas si el repositorio pasa 60 días sin cambios: se reactivan en la pestaña Actions.
 - `public/fichas.json`: si la playa es de arena, cantos o roca (de OpenStreetMap; lo escribe `herramientas/orillas.py`).
 - Gente y localismo: lo opinan los surfistas en la ficha. `servidor/opiniones.js` los recibe en `/api/opiniones` y se guardan en `servidor/almacen.js`, una opinión por móvil y spot. En un secret spot propio no se pregunta, para no enviar dónde está.
 - `public/campeonatos.json`: fechas de los campeonatos, puestas a mano. Hay que actualizarlas cuando la WSL o la ISA anuncien temporada o cambios.
@@ -21,4 +22,4 @@ Web de previsión de surf, instalable en la pantalla de inicio. Sin compilación
 - Cloudflare publica cada cambio que llega a la rama de producción.
 - Al cambiar algo en `public/`, sube el número `V` de `public/sw.js`; si no, los móviles que ya la usan seguirán viendo la versión anterior.
 
-Datos: Open-Meteo (gratis para uso no comercial), ICATMAR e ICM-CSIC (CC BY 4.0), NOAA NDBC y © colaboradores de OpenStreetMap (ODbL), OpenWaterAtlas (CC BY 4.0) y Wikidata (CC0).
+Datos: Open-Meteo (gratis para uso no comercial), ICATMAR e ICM-CSIC (CC BY 4.0), NOAA NDBC y GFS-Wave, Natural Earth (dominio público) y © colaboradores de OpenStreetMap (ODbL), OpenWaterAtlas (CC BY 4.0) y Wikidata (CC0).

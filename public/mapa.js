@@ -354,5 +354,5 @@ const Mapa = (() => {
     };
     new IntersectionObserver((l, o) => { if (l.some(x => x.isIntersecting)) { o.disconnect(); miniVista = true; llenar(); } }, { rootMargin: '100px' }).observe($('ficha'));
   }
-  return { iniciar, pintar, abrir };
+  return { iniciar, pintar, abrir, chincheta };
 })();

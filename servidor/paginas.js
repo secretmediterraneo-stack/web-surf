@@ -100,7 +100,7 @@ export async function paginas(peticion, entorno) {
       .on('#playa', { element(e) { e.setInnerContent(p.pico[0]); } })
       .on('#datos', { element(e) { e.after(textoPlaya(p), { html: true }); } });
   } else {
-    for (const x of ['#fondo', 'header nav', '#usuario', '#tuyas', '#ahora', '#idioma', '#aviso', '#hoy', '#detalle', '#ficha', '#mapaSpots', '#cerca', '#irPaises', '#contarSpot', '#actualidad', '#instalar', '#ajustes', 'dialog', 'script[src]']) r = r.on(x, quitar);
+    for (const x of ['#fondo', 'header nav', '#usuario', '#tuyas', '#ahora', '#idioma', '#aviso', '#hoy', '#detalle', '#ficha', '#mapas', '#cerca', '#irPaises', '#contarSpot', '#actualidad', '#instalar', '#ajustes', 'dialog', 'script[src]']) r = r.on(x, quitar);
     if (lista) r = r.on('#paises .todas', quitar).on('#paises', { element(e) { e.after(textoTodas(), { html: true }); } });
     r = r.on('#datos', { element(e) { e.after(v ? textoRegion(v) : textoLista(), { html: true }); e.remove(); } });
   }
