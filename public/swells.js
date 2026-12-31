@@ -33,8 +33,8 @@ const Swells = (() => {
   // Cada momento pesa unos 90 kB y solo se baja al verlo. Quedan guardados mientras la web está abierta.
   function traer(k) {
     if (!cuadros.has(k)) {
-      const mio = cuadros, pasada = info.pasada;
-      const p = fetch(`api/swells?pasada=${pasada}&n=${k}`, { signal: AbortSignal.timeout(30000) }).then(async r => {
+      const mio = cuadros, pedir = () => fetch(`api/swells?pasada=${info.pasada}&n=${k}`, { signal: AbortSignal.timeout(30000) });
+      const p = pedir().then(r => r.ok ? r : pedir()).then(async r => {
         if (!r.ok) throw r.status;
         const b = new Uint8Array(await r.arrayBuffer());
         let o = 0;

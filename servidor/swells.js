@@ -3,20 +3,30 @@
 const ENTREGA = 'https://github.com/secretmediterraneo-stack/web-surf/releases/download/mapas/swells2-';
 const H6 = 6 * 36e5;
 
-const trozo = (pasada, desde, hasta, dura) => fetch(`${ENTREGA}${pasada}.bin`, {
+// Un fallo suelto de GitHub se vuelve a intentar; un 404 es que esa pasada no está.
+const trozo = (pasada, desde, hasta, dura, otra = true) => fetch(`${ENTREGA}${pasada}.bin`, {
   headers: { range: `bytes=${desde}-${hasta - 1}` }, signal: AbortSignal.timeout(15000),
   cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': dura, 404: 300, '500-599': 0 } }
 }).then(async r => {
-  if (!r.ok) { await r.body?.cancel(); return null; }
+  if (!r.ok) {
+    await r.body?.cancel();
+    return otra && r.status !== 404 ? trozo(pasada, desde, hasta, dura, false) : null;
+  }
   const b = await r.arrayBuffer();
   return r.status === 206 ? b : b.slice(desde, hasta);
 });
+// Una pasada no cambia nunca: su índice se queda en memoria.
+const indices = new Map();
 async function leerIndice(pasada) {
+  if (indices.has(pasada)) return indices.get(pasada);
   const b = await trozo(pasada, 0, 4096, 86400);
   if (!b) return null;
   const v = new DataView(b), n = v.getUint32(4, true);
   if (v.getUint32(0) !== 0x53573031 || n > 4088) return null; // «SW01»
-  return { ...JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, n))), base: 8 + n };
+  const i = { ...JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, n))), base: 8 + n };
+  if (indices.size > 8) indices.clear();
+  indices.set(pasada, i);
+  return i;
 }
 
 export async function swells(peticion) {
