@@ -32,11 +32,54 @@ const Mapa = (() => {
   // ---- Ficha ----
   const fila = (k, valor, sub) => `<div><dt>${t(k)}</dt><dd><b>${valor}</b>${sub ? `<small>${sub}</small>` : ''}</dd></div>`;
   function explicacion(p) {
-    const c = app.clave(p), o = fichas?.orilla[c], l = fichas?.localismo[c];
+    const c = app.clave(p), o = fichas?.orilla[c];
     return `<dl class="spot">${fila('fSuelo', o == null ? '–' : t('fSuelos')[o], o == null ? t('fSinDato') : '')}
       ${fila('fCons', '…').replace('<dd>', '<dd data-cons>')}
-      ${fila('fLocal', l == null ? '–' : t('fNiveles')[l], l == null ? t('fSinDato') : '')}
-      ${p[3] < 0 ? '' : fila('fBueno', `${t('del')} ${app.rumbo((p[3] + 180) % 360)}`, `${t('fMira')} ${app.rumbo(p[3])}`)}</dl>`;
+      ${p[3] < 0 ? '' : fila('fBueno', `${t('del')} ${app.rumbo((p[3] + 180) % 360)}`, `${t('fMira')} ${app.rumbo(p[3])}`)}
+      ${secreto(p) ? '' : fila('oGente', '…').replace('<dd>', '<dd data-op="0">') + fila('fLocal', '…').replace('<dd>', '<dd data-op="1">')}</dl>${secreto(p) ? '' : `<details class="opina"><summary>${t('oOpina')}</summary>
+      ${['oCuanta', 'oRollo'].map((k, g) => `<p>${t(k)}</p><div role="group" aria-label="${t(k)}">${t(['oGentes', 'oLocales'][g]).map((x, v) => `<button type="button" data-g="${g}" data-v="${v}" aria-pressed="false">${x}</button>`).join('')}</div>`).join('')}
+      <p class="nota" data-dicho role="status">${t('oNota')}</p></details>`}`;
+  }
+  // ---- Opiniones de los surfistas ----
+  // Un secret spot propio no se pregunta ni se envía: diría dónde está.
+  const secreto = p => !!p[4];
+  const recuentos = new Map();
+  function ensenar(caja, c, r) {
+    if (caja.dataset.c !== c) return;
+    const mia = app.leer('opina', {})[c] || [null, null];
+    for (const x of caja.querySelectorAll('[data-op]')) {
+      const g = +x.dataset.op, l = r?.[g] || [], total = l.reduce((a, b) => a + b, 0), max = Math.max(...l);
+      // Con empate, lo más prudente: más gente, más localismo.
+      x.innerHTML = total ? `<b>${t(['oGentes', 'oLocales'][g])[l.lastIndexOf(max)]}</b><small>${t(total === 1 ? 'oSegunUno' : 'oSegun').replace('%a', max).replace('%b', total)}</small>` : `<b>–</b><small>${t(r ? 'oNadie' : 'oFallo')}</small>`;
+    }
+    caja.querySelectorAll('.opina button').forEach(b => b.setAttribute('aria-pressed', mia[b.dataset.g] === +b.dataset.v));
+  }
+  async function ponerOpiniones(caja, p) {
+    if (secreto(p)) return;
+    const c = app.clave(p); caja.dataset.c = c;
+    if (!recuentos.has(c)) {
+      try { const r = await fetch('api/opiniones?spot=' + c, { signal: AbortSignal.timeout(10000) }); if (!r.ok) throw r.status; const x = await r.json(); if (!recuentos.has(c)) recuentos.set(c, x); } catch { /* se enseña como fallo */ }
+    }
+    ensenar(caja, c, recuentos.get(c));
+  }
+  let opinando = false;
+  async function opinar(caja, p, b) {
+    if (opinando || secreto(p)) return;
+    const c = app.clave(p), mias = app.leer('opina', {}), mia = [...(mias[c] || [null, null])], g = +b.dataset.g, v = +b.dataset.v;
+    const decir = k => { const x = caja.querySelector('[data-dicho]'); if (x && caja.dataset.c === c) x.textContent = t(k); };
+    mia[g] = mia[g] === v ? null : v;
+    let quien = app.leer('quien', null);
+    if (!quien) app.poner('quien', quien = crypto.randomUUID());
+    opinando = true; decir('oEnviando');
+    try {
+      const r = await fetch('api/opiniones', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ spot: c, quien, gente: mia[0], local: mia[1] }), signal: AbortSignal.timeout(15000) });
+      if (!r.ok) throw r.status;
+      recuentos.set(c, await r.json());
+      app.poner('opina', { ...app.leer('opina', {}), [c]: mia });
+      for (const x of [$('ficha'), $('mapaFicha')]) ensenar(x, c, recuentos.get(c));
+      decir(mia[g] == null ? 'oQuitada' : 'oGracias');
+    } catch (e) { decir(e === 429 ? 'oMuchos' : 'oNoVa'); }
+    opinando = false;
   }
   async function ponerConsistencia(caja, p) {
     const c = app.clave(p); caja.dataset.c = c;
@@ -68,7 +111,7 @@ const Mapa = (() => {
   }
   async function llenar() {
     const p = app.pico();
-    ponerConsistencia($('ficha'), p);
+    ponerConsistencia($('ficha'), p); ponerOpiniones($('ficha'), p);
     if (!fichas) traerFichas().then(pintar).catch(() => {});
     try {
       await Spot.cargarMapa();
@@ -242,7 +285,7 @@ const Mapa = (() => {
     // El mapa se encoge al salir la ficha: que el spot no quede debajo.
     mapa.invalidateSize({ pan: false });
     if (mover || !mapa.getBounds().pad(-.25).contains([p[1], p[2]])) mapa.setView([p[1], p[2]], mover || mapa.getZoom(), { animate: false });
-    dibujar(); luego(); ponerConsistencia(f, p);
+    dibujar(); luego(); ponerConsistencia(f, p); ponerOpiniones(f, p);
     f.querySelector('h3').focus({ preventScroll: true });
   }
   function soltar() { elegido = null; $('mapaFicha').hidden = true; mapa.invalidateSize({ pan: false }); dibujar(); }
@@ -297,9 +340,14 @@ const Mapa = (() => {
     $('mapaYo').onclick = yo;
     $('mapaViento').onclick = () => { viento = !viento; app.poner('mapaViento', viento); barra(); dibujar(); };
     $('mapaHora').oninput = e => { dentro = +e.target.value; dibujar(); };
-    $('ficha').onclick = e => { if (e.target.closest('[data-mapa]')) abrir(app.pico()); };
+    $('ficha').onclick = e => {
+      const b = e.target.closest('.opina button');
+      if (b) opinar($('ficha'), app.pico(), b); else if (e.target.closest('[data-mapa]')) abrir(app.pico());
+    };
     $('mapaFicha').onclick = e => {
-      if (e.target.closest('[data-fuera]')) soltar();
+      const b = e.target.closest('.opina button');
+      if (b) opinar($('mapaFicha'), elegido, b);
+      else if (e.target.closest('[data-fuera]')) soltar();
       else if (e.target.closest('[data-ver]')) { const p = elegido, s = dentro ? instante() : null; $('mapaDialogo').close(); app.ver(p, s); }
     };
     new IntersectionObserver((l, o) => { if (l.some(x => x.isIntersecting)) { o.disconnect(); miniVista = true; llenar(); } }, { rootMargin: '100px' }).observe($('ficha'));

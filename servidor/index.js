@@ -3,6 +3,7 @@
 import { paginas } from './paginas.js';
 import { cuentas, usuarioDe } from './cuentas.js';
 import { spots } from './spots.js';
+import { opiniones } from './opiniones.js';
 export { Cuentas } from './cuentas.js';
 export { Almacen } from './almacen.js';
 
@@ -67,7 +68,7 @@ export default {
       if (u.pathname === '/api/noaa') return await noaa();
       if (u.pathname === '/api/noticias') return await noticias(MEDIOS);
       if (u.pathname === '/api/seleccion') return await noticias(SELECCION);
-      const s = await spots(peticion, entorno, () => usuarioDe(peticion, ctx));
+      const s = await opiniones(peticion, entorno) || await spots(peticion, entorno, () => usuarioDe(peticion, ctx));
       if (s) return s;
     } catch { return new Response('Sin datos', { status: 502 }); }
     return await paginas(peticion, entorno) || entorno.ASSETS.fetch(peticion);
