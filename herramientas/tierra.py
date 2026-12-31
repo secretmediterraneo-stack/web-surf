@@ -27,6 +27,10 @@ for g in t['objects']['land']['geometries']:
                 dx = b[0] - a[0]
                 if abs(dx) > 9000 and max(a[1], b[1]) > -4400: dx -= 18000 if dx > 0 else -18000
                 if a != b: r += [dx, b[1] - a[1]]
+            # Que quede en su sitio y no una vuelta más allá: como mucho pasa de los 180° por el este.
+            x = [r[0]]
+            for dx in r[2::2]: x.append(x[-1] + dx)
+            if min(x) < -9000: r[0] += 18000
             salida.append(r)
 Path(__file__).resolve().parent.parent.joinpath('public/tierra.json').write_text(json.dumps(salida, separators=(',', ':')))
 print(len(salida), sum(map(len, salida)) // 2)

@@ -1,6 +1,6 @@
 // Mapa de swells. Los datos los prepara GitHub (.github/workflows/swells.yml) y los deja en la entrega «mapas» del repositorio;
 // aquí se busca la pasada más reciente y se sirve cada momento por separado. El formato está explicado en herramientas/swells.py.
-const ENTREGA = 'https://github.com/secretmediterraneo-stack/web-surf/releases/download/mapas/swells-';
+const ENTREGA = 'https://github.com/secretmediterraneo-stack/web-surf/releases/download/mapas/swells2-';
 const H6 = 6 * 36e5;
 
 const trozo = (pasada, desde, hasta, dura) => fetch(`${ENTREGA}${pasada}.bin`, {

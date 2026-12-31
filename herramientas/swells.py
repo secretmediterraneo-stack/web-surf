@@ -2,6 +2,7 @@
 # Lo ejecuta GitHub cuatro veces al día (.github/workflows/swells.yml). Uso: python3 herramientas/swells.py carpeta [AAAAMMDDHH]
 # En cada punto queda el swell con más energía (altura² × periodo²) de los tres que separa el modelo. Donde no hay ninguno queda el mar de viento, marcado.
 #
+# Si cambia el formato, cambia también el nombre del archivo (swells2-) aquí, en swells.yml y en servidor/swells.js.
 # Archivo: "SW01", tamaño del índice (uint32), índice en JSON y los momentos uno detrás de otro, cada uno comprimido con gzip.
 # Cada momento son las mallas de MALLAS, y cada malla tres planos de un byte por punto: altura (dm), periodo (décimas de segundo) y
 # dirección de la que viene (en pasos de 3°, más 120 si es mar de viento). 255 en altura es tierra, hielo o sin datos.
@@ -119,7 +120,7 @@ def empaquetar(h, p, d, mar, viento):
 def main():
     carpeta = Path(sys.argv[1])
     t = dt.datetime.strptime(sys.argv[2], '%Y%m%d%H').replace(tzinfo=dt.timezone.utc) if len(sys.argv) > 2 else ultima()
-    destino = carpeta / f'swells-{t:%Y%m%d%H}.bin'
+    destino = carpeta / f'swells2-{t:%Y%m%d%H}.bin'
     with ThreadPoolExecutor(4) as grupo:
         cuadros = list(grupo.map(lambda f: empaquetar(*momento(BASE.format(d=t.strftime('%Y%m%d'), h=t.strftime('%H'), f=f))), HORAS))
     indice = json.dumps({'inicio': int(t.timestamp()), 'horas': list(HORAS), 'mallas': MALLAS, 'largos': [len(c) for c in cuadros]}, separators=(',', ':')).encode()

@@ -30,4 +30,4 @@ jobs:
           gh release view mapas --json assets --jq '.assets[].name' > hay
           grep -qx "$nuevo" hay || gh release upload mapas "datos/$nuevo"
           # Quedan las cuatro últimas pasadas.
-          (cat hay; echo "$nuevo") | grep '^swells-' | sort -u | head -n -4 | while read -r viejo; do gh release delete-asset mapas "$viejo" --yes; done
+          (cat hay; echo "$nuevo") | grep '^swells2-' | sort -u | head -n -4 | while read -r viejo; do gh release delete-asset mapas "$viejo" --yes; done
