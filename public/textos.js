@@ -16,7 +16,7 @@ const TEXTOS = {
   oEnviando: ['Enviando…', 'Sending…'], oGracias: ['¡Gracias! Opinión guardada.', 'Thanks! Opinion saved.'], oQuitada: ['Opinión quitada.', 'Opinion removed.'],
   oMuchos: ['Demasiadas opiniones seguidas. Prueba en un rato.', 'Too many opinions in a row. Try again in a while.'], oNoVa: ['No se pudo enviar. Vuelve a intentarlo.', 'Could not send it. Try again.'],
   fMira: ['offshore; la playa mira al', 'offshore; the beach faces'], fBueno: ['Viento bueno', 'Best wind'],
-  mViento: ['Añadir viento', 'Add wind'], mQuitarViento: ['Quitar viento', 'Hide wind'], mFlecha: ['Hacia dónde va la ola y su altura', 'Where the waves are heading and their height'],
+  mViento: ['Añadir viento', 'Add wind'], mQuitarViento: ['Quitar viento', 'Hide wind'], mFlecha: ['Dirección y altura de la ola', 'Wave direction and height'],
   mAhora: ['Ahora', 'Now'], mHora: ['Hora de la previsión', 'Forecast time'], mPrevision: ['Ver previsión', 'See forecast'],
   mMejor: ['Lo mejor aquí', 'Best here'], mPlano: ['A esta hora no hay olas para surfear en esta zona.', 'No surfable waves in this area at this time.'],
   mNada: ['Aquí no hay spots. Mueve el mapa o aléjate.', 'No spots here. Move the map or zoom out.'], mCargando: ['Cargando olas y viento…', 'Loading waves and wind…'],

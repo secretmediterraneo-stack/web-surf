@@ -210,8 +210,10 @@ const Mapa = (() => {
 
   // ---- Dibujo ----
   function icono(p, m, sel) {
-    const nombre = `${p[0]}${m ? `, ${app.ola(m.h)} ${app.uOla()}` : ''}${m && viento && m.s >= 0 ? `, ${t('vcal')[m.s]}` : ''}`;
-    const html = !m ? '<i class="punto"></i>' : `<span class="ficho${viento ? ' con' : ''}"${viento ? ` style="--c:${app.colorV(m.s)}"` : ''}><span>${app.flecha(m.dir)}${app.ola(m.h)}</span>${viento ? `<small>${m.v == null ? '–' : app.flecha(m.g) + app.vel(m.v)}</small>` : ''}</span>`;
+    // Sin pulsar «Añadir viento», en verde los que tienen viento bueno; los demás, en blanco.
+    const bien = !viento && m?.s === 0;
+    const nombre = `${p[0]}${m ? `, ${app.ola(m.h)} ${app.uOla()}` : ''}${m && (viento || bien) && m.s >= 0 ? `, ${t('vcal')[m.s]}` : ''}`;
+    const html = !m ? '<i class="punto"></i>' : `<span class="ficho${viento ? ' con' : bien ? ' con bien' : ''}"${viento ? ` style="--c:${app.colorV(m.s)}"` : ''}><span>${app.flecha(m.dir)}${app.ola(m.h)}</span>${viento ? `<small>${m.v == null ? '–' : app.flecha(m.g) + app.vel(m.v)}</small>` : ''}</span>`;
     return [html + sel, nombre];
   }
   function dibujar() {
@@ -249,7 +251,7 @@ const Mapa = (() => {
   function barra() {
     $('mapaViento').innerHTML = t(viento ? 'mQuitarViento' : 'mViento');
     $('mapaViento').setAttribute('aria-pressed', viento);
-    $('mapaLeyenda').innerHTML = viento ? t('cal').map((x, k) => `<span><i style="background:var(--v${k})"></i>${x}</span>`).join('') : `<span>${app.flecha(0)}${t('mFlecha')} (${app.uOla()})</span>`;
+    $('mapaLeyenda').innerHTML = viento ? t('cal').map((x, k) => `<span><i style="background:var(--v${k})"></i>${x}</span>`).join('') : `<span>${app.flecha(0)}${t('mFlecha')} (${app.uOla()})</span><span><i style="background:var(--v0)"></i>${t('vcal')[0]}</span>`;
     $('mapaCerrar').textContent = t('cerrar'); $('mapaYo').setAttribute('aria-label', t('cerca'));
     $('mapaHora').setAttribute('aria-label', t('mHora'));
   }
