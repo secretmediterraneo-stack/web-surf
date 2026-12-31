@@ -170,7 +170,7 @@ const Swells = (() => {
     $('swellPlay').setAttribute('aria-label', t(tocando ? 'sParar' : 'sPlay'));
     $('swellPlay').querySelector('path').setAttribute('d', tocando ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 3.500v17L21 12z');
     const e = ESCALAS[modo], u = modo ? 's' : app.uOla();
-    $('swellLeyenda').innerHTML = `${t(modo ? 'sPeriodoNota' : 'sAlturaNota')}<i style="background:linear-gradient(90deg,${e.tonos})"></i><div>${e.marcas.map((x, k) => `<span>${modo ? x : app.ola(x)}${k === e.marcas.length - 1 ? '+ ' + u : ''}</span>`).join('')}</div>`;
+    $('swellLeyenda').innerHTML = `${t(modo ? 'sPeriodoNota' : 'sAlturaNota')}<i style="background:linear-gradient(90deg,${e.tonos})"></i><div>${e.marcas.map((x, k) => `<span>${modo || app.uOla() === 'm' ? x : Math.round(x * 3.281)}${k === e.marcas.length - 1 ? '+ ' + u : ''}</span>`).join('')}</div>`;
     if (!info) return;
     $('swellCuando').textContent = cuando(); $('swellHora').setAttribute('aria-valuetext', cuando());
     const p = app.pico(), s = cuadro && (punto ? enPunto(punto.lat, punto.lng) : enPunto(p[1], p[2]));
