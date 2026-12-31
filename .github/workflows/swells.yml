@@ -1,0 +1,33 @@
+# Datos del mapa de swells: cuatro veces al día, cuando la NOAA termina cada pasada de su modelo. Hay un segundo intento por si se retrasa.
+name: Mapa de swells
+on:
+  schedule:
+    - cron: '23 0,5,6,11,12,17,18,23 * * *'
+  workflow_dispatch:
+  push:
+    paths: [herramientas/swells.py, .github/workflows/swells.yml]
+permissions:
+  contents: write
+concurrency: swells
+jobs:
+  datos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install eccodes==2.51.0 numpy
+      - run: python3 herramientas/swells.py datos
+      - name: Guardar en la entrega «mapas»
+        run: |
+          gh release view mapas >/dev/null 2>&1 || gh release create mapas --latest=false --title 'Datos del mapa de swells' --notes 'Los escribe GitHub solo, cuatro veces al día. La web los lee de aquí: no borrar.'
+          nuevo=$(basename datos/*.bin)
+          gh release view mapas --json assets --jq '.assets[].name' > hay
+          grep -qx "$nuevo" hay || gh release upload mapas "datos/$nuevo"
+          # Quedan las cuatro últimas pasadas.
+          (cat hay; echo "$nuevo") | grep '^swells2-' | sort -u | head -n -4 | while read -r viejo; do gh release delete-asset mapas "$viejo" --yes; done
