@@ -1,6 +1,5 @@
 # Escribe public/fichas.json: de qué es cada playa de public/playas.json (arena, cantos, roca), según la etiqueta «surface» de OpenStreetMap (ODbL).
 # Es lo que hay en la playa, no el fondo donde rompe la ola. Las playas sin etiqueta no salen.
-# «localismo» se escribe a mano y el guion lo conserva: {"lat,lon": nivel}, con 0 bajo, 1 medio y 2 alto; solo con información fiable.
 # Uso: python3 herramientas/orillas.py [respuesta ya bajada, .tsv]
 import collections, json, math, re, sys, unicodedata, urllib.parse, urllib.request
 from pathlib import Path
@@ -53,6 +52,5 @@ for z in json.loads((RAIZ / 'public/playas.json').read_text())['zonas']:
         if cerca:
             orilla[f'{la:.3f},{lo:.3f}'] = min(cerca)[2]
 
-antes = json.loads(DESTINO.read_text()) if DESTINO.exists() else {}
-DESTINO.write_text(json.dumps({'localismo': antes.get('localismo', {}), 'orilla': orilla}, ensure_ascii=False, separators=(',', ':')) + '\n')
+DESTINO.write_text(json.dumps({'orilla': orilla}, ensure_ascii=False, separators=(',', ':')) + '\n')
 print(len(orilla), collections.Counter(orilla.values()))

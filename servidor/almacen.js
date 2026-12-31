@@ -1,4 +1,4 @@
-// Almacén de los secret spots: un Durable Object con SQLite, gratis y sin nada que crear en el panel de Cloudflare.
+// Almacén de los secret spots y de las opiniones de cada spot: un Durable Object con SQLite, gratis y sin nada que crear en el panel de Cloudflare.
 import { DurableObject } from 'cloudflare:workers';
 
 const CAMPOS = 'id, creado, nombre, lat, lon, mira, notas, permiso, publicado';
@@ -10,9 +10,11 @@ export class Almacen extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS spots (
       id TEXT PRIMARY KEY, creado INTEGER NOT NULL, nombre TEXT NOT NULL, lat REAL NOT NULL, lon REAL NOT NULL, mira INTEGER NOT NULL,
       notas TEXT NOT NULL, permiso INTEGER NOT NULL, publicado INTEGER NOT NULL DEFAULT 0, usuario TEXT);
-      CREATE INDEX IF NOT EXISTS spots_usuario ON spots (usuario);`);
+      CREATE INDEX IF NOT EXISTS spots_usuario ON spots (usuario);
+      CREATE TABLE IF NOT EXISTS opiniones (spot TEXT NOT NULL, quien TEXT NOT NULL, gente INTEGER, local INTEGER, fecha INTEGER NOT NULL, PRIMARY KEY (spot, quien)) WITHOUT ROWID;
+      CREATE INDEX IF NOT EXISTS opiniones_fecha ON opiniones (fecha);`);
     // Envíos recientes por conexión, solo en memoria: la IP no se guarda.
-    this.recientes = new Map();
+    this.recientes = new Map(); this.votos = new Map();
   }
 
   // Devuelve el id, o null si hay demasiados envíos.
@@ -35,6 +37,25 @@ export class Almacen extends DurableObject {
   publicar(id, si) { this.sql.exec('UPDATE spots SET publicado = ? WHERE id = ? AND permiso = 1', si ? 1 : 0, id); }
   quitar(id) { this.sql.exec('DELETE FROM spots WHERE id = ?', id); }
   publicados() { return this.sql.exec('SELECT nombre, lat, lon, mira FROM spots WHERE publicado = 1 ORDER BY nombre LIMIT 2000').toArray().map(s => [s.nombre, s.lat, s.lon, s.mira]); }
+
+  // Cuántos han dicho cada cosa: [[poca, normal, petado], [buen rollo, localismo]].
+  opiniones(spot) {
+    const r = [[0, 0, 0], [0, 0]];
+    for (const x of this.sql.exec('SELECT gente, local FROM opiniones WHERE spot = ?', spot)) { if (x.gente != null) r[0][x.gente]++; if (x.local != null) r[1][x.local]++; }
+    return r;
+  }
+  // Devuelve el recuento nuevo, o null si hay demasiados envíos. Sin gente ni localismo, la opinión se borra.
+  opinar(spot, quien, gente, local, ip) {
+    const ya = Date.now();
+    for (const [k, v] of this.votos) if (ya - v.at(-1) > 600000) this.votos.delete(k);
+    const suyos = (this.votos.get(ip) || []).filter(x => ya - x < 600000);
+    if (suyos.length >= 40) return null;
+    if (this.sql.exec('SELECT COUNT(*) AS n FROM opiniones WHERE fecha > ?', ya - 86400000).one().n >= 3000) return null;
+    this.votos.set(ip, [...suyos, ya]);
+    if (gente == null && local == null) this.sql.exec('DELETE FROM opiniones WHERE spot = ? AND quien = ?', spot, quien);
+    else this.sql.exec('INSERT OR REPLACE INTO opiniones (spot, quien, gente, local, fecha) VALUES (?, ?, ?, ?, ?)', spot, quien, gente, local, ya);
+    return this.opiniones(spot);
+  }
 
   // Para las cuentas de usuario.
   deUsuario(usuario) { return this.sql.exec(`SELECT ${CAMPOS} FROM spots WHERE usuario = ? ORDER BY creado DESC`, usuario).toArray(); }
