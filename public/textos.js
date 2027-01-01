@@ -1,7 +1,8 @@
 // Textos en los dos idiomas: [español, inglés].
 const TEXTOS = {
   titulo: ['Secret Surf: previsión de olas y viento', 'Secret Surf: wave and wind forecast'],
-  hispano: ['Surf en España y Latinoamérica', 'Surf in Spain and Latin America'], latam: ['Latinoamérica', 'Latin America'], espana: ['España', 'Spain'],
+  hispano: ['Surf en España y América', 'Surf in Spain and the Americas'],
+  amNorte: ['América del Norte', 'North America'], amCentral: ['América Central', 'Central America'], caribe: ['Caribe', 'Caribbean'], amSur: ['América del Sur', 'South America'], espana: ['España', 'Spain'],
   todasPlayas: ['Ver todas las playas', 'See all beaches (in Spanish)'],
   cerca: ['Cerca de mí', 'Near me'],
   mapa: ['Mapa', 'Map'], mapaSpots: ['Mapa de spots', 'Spot map'], ficha: ['El spot', 'The spot'],
