@@ -96,7 +96,7 @@ const Cuenta = (() => {
     if (!yo) {
       $('cuentaFicha').innerHTML = `<h3>${t('hazte')}</h3><p>${t('sinClave')}</p>` + (window.PublicKeyCredential
         ? `<form><label>${t('tuNombre')}<input name="nombre" maxlength="30" autocomplete="nickname" value="${esc(escrito)}"></label><button class="boton"${no}>${t('crear')}</button></form>
-        <button class="boton claro" data-que="entrar"${no}>${t('yaTengo')}</button><button class="enlace" data-que="recuperar"${no}>${t('recuperar')}</button>${pie}` : `<p class="error">${t('sinLlaves')}</p>`) + privado;
+        <button class="boton claro" data-que="entrar"${no}>${t('yaTengo')}</button><button class="enlace" data-que="recuperar"${no}>${t('recuperar')}</button>${pie}` : `<p class="error">${t('sinLlaves')}</p>`) + `<h4>${t('hazteSpot')} 🤫</h4><p>${t('hazteSpotComo')}</p>` + privado;
       return;
     }
     const suyos = new Set(spots.map(s => w.clave([0, s.lat, s.lon]))), l = w.fav().map((p, k) => [p, k]).filter(([p]) => !suyos.has(w.clave(p)));
@@ -196,5 +196,5 @@ const Cuenta = (() => {
     addEventListener('online', sincronizar);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) sincronizar(); });
   }
-  return { iniciar, pintar, cambio };
+  return { iniciar, pintar, cambio, abrir, dentro: () => !!yo };
 })();

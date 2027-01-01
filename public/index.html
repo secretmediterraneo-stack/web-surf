@@ -45,7 +45,7 @@
     <button id="mapaSwells"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8q3.300-4 6.600 0t6.600 0 6.600 0M2 13.500q3.300-4 6.600 0t6.600 0 6.600 0M2 19q3.300-4 6.600 0t6.600 0 6.600 0"/></svg><span data-t="mapaSwells">Swells lejanos</span></button></div></section>
   <button id="cerca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10.5l7.5 3L13.500 21z"/></svg><span data-t="cerca"></span></button>
   <a id="irPaises" href="/playas" data-t="hispano">Surf en España y América</a>
-  <button id="contarSpot"><span aria-hidden="true">🤫</span> <span data-t="spot"></span></button>
+  <button id="contarSpot"><span aria-hidden="true">🤫</span> <span data-t="spot"></span><small data-t="spotPromo"></small></button>
   <div id="datos" hidden>
     <section><h2 data-t="mejores"></h2><div id="dias"></div></section>
     <section id="comparar"></section>
@@ -86,13 +86,13 @@
       <h3 data-t="spotDonde"></h3><p class="nota" data-t="spotMapaAyuda"></p>
       <div id="spotMarco"><div id="spotMapa"></div><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M12 31C12 31 23 18.500 23 12A11 11 0 1 0 1 12C1 18.500 12 31 12 31z"/><circle cx="12" cy="12" r="4"/></svg></div>
       <button id="spotAqui" type="button" data-t="spotAqui"></button>
-      <h3 id="spotMiraT" data-t="spotMira"></h3><div id="spotMira" role="group" aria-labelledby="spotMiraT"></div>
+      <h3 id="spotMiraT" data-t="spotMira"></h3><p class="nota" data-t="spotMiraPara"></p><div id="spotMira" role="group" aria-labelledby="spotMiraT"></div>
       <label for="spotNotas" data-t="spotNotas"></label><textarea id="spotNotas" rows="3" maxlength="600"></textarea>
       <label class="permiso"><input id="spotPermiso" type="checkbox"><span data-t="spotPermiso"></span></label>
       <button id="spotEnviar" data-t="spotEnviar"></button>
     </form>
     <p id="spotAviso" role="status"></p>
-    <div id="spotHecho" hidden><p class="gran" aria-hidden="true">🤫</p><h3 data-t="spotGracias"></h3><p data-t="spotGuardado"></p><button id="spotVer" type="button" data-t="spotVer"></button></div>
+    <div id="spotHecho" hidden><p class="gran" aria-hidden="true">🤫</p><h3 data-t="spotGracias"></h3><p data-t="spotGuardado"></p><button id="spotVer" type="button" data-t="spotVer"></button><div id="spotHazte"><p data-t="spotHazte"></p><button type="button" data-t="crear"></button></div></div>
   </div>
 </dialog>
 <dialog id="mapaDialogo" aria-labelledby="mapaTitulo">
