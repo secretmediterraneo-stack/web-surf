@@ -3,11 +3,18 @@
 const Cuenta = (() => {
   // Las direcciones de workers.dev no tienen usuarios: los mandan a la definitiva, con las playas que ya tuvieran guardadas.
   const VIEJA = /^(web|secret)-surf\.secretmediterraneo\.workers\.dev$/.test(location.hostname), NUEVA = 'https://secret-surf.pages.dev/';
-  let w = null, yo = null, spots = [], error = '', nota = '', borrando = false, recuperando = false, codigo = '', ocupado = false, escrito = '', enviando = false;
+  let w = null, yo = null, spots = [], error = '', nota = '', borrando = false, codigo = '', ocupado = false, enviando = false;
+  // Sin usuario, la ficha enseña una de estas pantallas: 'alta', 'entrar', 'recuperar' (pide el código) o 'nueva' (contraseña nueva).
+  let pantalla = 'alta', escrito = {};
   const $ = id => document.getElementById(id);
 
-  const deB64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
   const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const limpio = x => x.normalize('NFKC').replace(/[\p{C}\s]+/gu, ' ').trim();
+  // La contraseña no sale del aparato: se manda el resultado de 600.000 vueltas de PBKDF2. Cambiar algo de aquí deja fuera a quien ya tenga cuenta.
+  async function derivar(usuario, clave) {
+    const c = new TextEncoder(), k = await crypto.subtle.importKey('raw', c.encode(clave.normalize('NFKC')), 'PBKDF2', false, ['deriveBits']);
+    return b64(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: c.encode('secret-surf:' + limpio(usuario).toLowerCase()), iterations: 600000 }, k, 256));
+  }
 
   async function api(metodo, ruta, datos) {
     const r = await fetch('/api/cuenta' + ruta, { method: metodo, body: datos && JSON.stringify(datos), signal: AbortSignal.timeout(15000) });
@@ -19,7 +26,7 @@ const Cuenta = (() => {
   // Los cambios pendientes sobreviven sin conexión: { clave: playa } para añadir, { clave: 0 } para quitar.
   const pendientes = () => w.leer('pend', {});
   function mostrar(cuenta) {
-    yo = { nombre: cuenta.nombre }; w.poner('yo', yo);
+    yo = { nombre: cuenta.nombre, conClave: cuenta.conClave }; w.poner('yo', yo);
     // Si se ha tocado algo mientras contestaba el servidor, manda lo tocado.
     const p = pendientes(), l = cuenta.playas.filter(x => !(w.clave(x) in p));
     w.ponerFav([...l, ...Object.values(p).filter(Boolean)]);
@@ -50,30 +57,30 @@ const Cuenta = (() => {
     sincronizar();
   }
 
-  // datos: { nombre } para hacerse usuario, { codigo } para recuperar la cuenta, {} para entrar.
-  async function llave(datos) {
-    const o = await api('POST', '/reto', datos);
-    o.challenge = deB64(o.challenge);
-    const alta = 'nombre' in datos || 'codigo' in datos;
-    for (const k of ['excludeCredentials', 'allowCredentials']) if (o[k]) o[k] = o[k].map(c => ({ ...c, id: deB64(c.id) }));
-    if (alta) o.user.id = deB64(o.user.id);
-    const c = await (alta ? navigator.credentials.create({ publicKey: o }) : navigator.credentials.get({ publicKey: o }));
-    const r = c.response, si = x => x ? b64(x) : undefined;
-    const credencial = {
-      id: c.id, rawId: b64(c.rawId), type: c.type, clientExtensionResults: {},
-      response: alta ? { clientDataJSON: b64(r.clientDataJSON), attestationObject: b64(r.attestationObject) }
-        : { clientDataJSON: b64(r.clientDataJSON), authenticatorData: b64(r.authenticatorData), signature: b64(r.signature), userHandle: si(r.userHandle) }
-    };
-    const x = await api('POST', alta ? '/alta' : '/entrar', { credencial, playas: w.fav().slice(0, 100) });
-    codigo = x.codigo || ''; recuperando = false; escrito = '';
+  // Lo que hace el botón principal de cada pantalla.
+  const ENVIAR = {
+    alta: () => conClave('/nueva'),
+    entrar: () => conClave('/clave'),
+    recuperar: async () => { const x = await api('POST', '/recuperar', { codigo: escrito.codigo }); escrito = { codigo: escrito.codigo, usuario: x.nombre }; pantalla = 'nueva'; },
+    nueva: () => conClave('/recuperar'),
+    poner: () => conClave('/ponerClave')
+  };
+  async function conClave(ruta) {
+    const usuario = limpio(escrito.usuario || ''), { clave = '', codigo: con } = escrito;
+    if (!usuario) throw new Error('nombre');
+    if (!clave || (ruta !== '/clave' && clave.length < 8)) throw new Error(ruta === '/clave' ? 'claveMala' : 'corta');
+    const x = await api('POST', ruta, { usuario, clave: await derivar(usuario, clave), playas: w.fav().slice(0, 100), ...(ruta === '/recuperar' ? { codigo: con } : {}) });
+    codigo = x.codigo || ''; pantalla = 'alta'; escrito = {};
     mostrar(x);
+    if (!codigo) await traerSpots();
   }
 
+  const ERRORES = { desconocido: 'noExiste', codigo: 'codigoMalo', nombre: 'faltaNombre', claveMala: 'claveMala', corta: 'claveCorta', ocupado: 'ocupado' };
   async function hacer(f) {
     if (ocupado) return;
     ocupado = true; error = nota = ''; ficha();
     try { await f(); } catch (e) {
-      error = e.estado === 429 ? 'esperaPoco' : e.message === 'desconocido' ? 'noExiste' : e.message === 'codigo' ? 'codigoMalo' : e.message === 'nombre' ? 'faltaNombre' : ['NotAllowedError', 'AbortError'].includes(e.name) ? 'noEntra' : 'falloCuenta';
+      error = e.estado === 429 ? 'esperaPoco' : ERRORES[e.message] || 'falloCuenta';
       if (e.estado === 401) fuera();
     }
     ocupado = false; ficha();
@@ -88,35 +95,39 @@ const Cuenta = (() => {
       $('cuentaFicha').innerHTML = `<h3>${t('tuCodigo')}</h3><p>${t('codigoPara')}</p><p class="codigo">${codigo}</p><button class="boton" data-que="guardarCodigo">${t(navigator.share ? 'codigoGuardar' : 'codigoCopiar')}</button><button class="boton claro" data-que="codigoListo">${t('codigoListo')}</button>${pie}`;
       return;
     }
-    if (!yo && recuperando) {
-      $('cuentaFicha').innerHTML = `<h3>${t('recuperar')}</h3><p>${t('recuperarComo')}</p><form><label>${t('elCodigo')}<input name="codigo" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(escrito)}"></label><button class="boton"${no}>${t('recuperarYa')}</button></form>
-        <button class="boton claro" data-que="noRecuperar"${no}>${t('cancelar')}</button>${pie}${privado}`;
-      return;
-    }
+    const campoUsuario = `<label>${t('tuUsuario')}<input name="usuario" maxlength="30" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></label>`;
+    const campoClave = nueva => `<label>${t(nueva ? 'claveNueva' : 'clave')}<input name="clave" type="password" maxlength="200" autocomplete="${nueva ? 'new' : 'current'}-password"></label>${nueva ? `<p class="nota">${t('claveComo')}</p>` : ''}`;
+    const enviar = k => `<button class="boton"${no}>${t(ocupado ? 'unMomento' : k)}</button>`;
     if (!yo) {
-      $('cuentaFicha').innerHTML = `<h3>${t('hazte')}</h3><p>${t('sinClave')}</p>` + (window.PublicKeyCredential
-        ? `<form><label>${t('tuNombre')}<input name="nombre" maxlength="30" autocomplete="nickname" value="${esc(escrito)}"></label><button class="boton"${no}>${t('crear')}</button></form>
-        <button class="boton claro" data-que="entrar"${no}>${t('yaTengo')}</button><button class="enlace" data-que="recuperar"${no}>${t('recuperar')}</button>${pie}` : `<p class="error">${t('sinLlaves')}</p>`) + `<h4>${t('hazteSpot')} 🤫</h4><p>${t('hazteSpotComo')}</p>` + privado;
+      const enlaceA = (p, k, clase = 'enlace') => `<button class="${clase}" type="button" data-ir="${p}"${no}>${t(k)}</button>`;
+      $('cuentaFicha').innerHTML = {
+        alta: () => `<h3>${t('hazte')}</h3><p>${t('sinCorreo')}</p><form>${campoUsuario}${campoClave(true)}${pie}${enviar('crear')}</form>${enlaceA('entrar', 'yaTengo', 'boton claro')}<h4>${t('hazteSpot')} 🤫</h4><p>${t('hazteSpotComo')}</p>`,
+        entrar: () => `<h3>${t('entrar')}</h3><form>${campoUsuario}${campoClave(false)}${pie}${enviar('entrar')}</form>${enlaceA('recuperar', 'olvidada')}${enlaceA('alta', 'sinCuenta')}`,
+        recuperar: () => `<h3>${t('recuperar')}</h3><p>${t('recuperarComo')}</p><form><label>${t('elCodigo')}<input name="codigo" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>${pie}${enviar('seguir')}</form>${enlaceA('entrar', 'cancelar')}`,
+        nueva: () => `<h3>${t('ponNueva')}</h3><p>${t('ponNuevaComo')}</p><form>${campoUsuario}${campoClave(true)}${pie}${enviar('guardarClave')}</form>${enlaceA('entrar', 'cancelar')}`
+      }[pantalla]() + privado;
+      rellenar();
       return;
     }
     const suyos = new Set(spots.map(s => w.clave([0, s.lat, s.lon]))), l = w.fav().map((p, k) => [p, k]).filter(([p]) => !suyos.has(w.clave(p)));
     $('cuentaFicha').innerHTML = `<h3>${t('hola')}, ${esc(yo.nombre)}</h3><p>${t(l.length || spots.length ? 'otroAparato' : 'tocaEstrella')}</p>
-      <ul>${l.map(([p, k]) => `<li><span>${esc(p[0])}${p[4] ? ' 🤫' : ''}</span><button data-quitar="${k}" aria-label="${t('quitarEsta')}: ${esc(p[0])}">${t('quitarEsta')}</button></li>`).join('')}</ul>${spots.length ? `<h4>${t('tusSpots')} 🤫</h4><p>${t('spotsPrivados')}</p><ul>${spots.map((s, k) => `<li><span>${esc(s.nombre)}${s.publicado ? `<small>${t('spotPublicado')}</small>` : ''}${s.notas ? `<small>${esc(s.notas)}</small>` : ''}</span><button data-spot="${k}" aria-label="${t('quitarSpot')}: ${esc(s.nombre)}"${no}>${t('quitarSpot')}</button></li>`).join('')}</ul>` : ''}${pie}
+      <ul>${l.map(([p, k]) => `<li><span>${esc(p[0])}${p[4] ? ' 🤫' : ''}</span><button data-quitar="${k}" aria-label="${t('quitarEsta')}: ${esc(p[0])}">${t('quitarEsta')}</button></li>`).join('')}</ul>${spots.length ? `<h4>${t('tusSpots')} 🤫</h4><p>${t('spotsPrivados')}</p><ul>${spots.map((s, k) => `<li><span>${esc(s.nombre)}${s.publicado ? `<small>${t('spotPublicado')}</small>` : ''}${s.notas ? `<small>${esc(s.notas)}</small>` : ''}</span><button data-spot="${k}" aria-label="${t('quitarSpot')}: ${esc(s.nombre)}"${no}>${t('quitarSpot')}</button></li>`).join('')}</ul>` : ''}${yo.conClave === false ? `<h4>${t('ponClave')}</h4><p>${t('ponClaveComo')}</p><form>${campoUsuario}${campoClave(true)}${enviar('guardarClave')}</form>` : ''}${pie}
       <button class="boton claro" data-que="otroCodigo"${no}>${t('otroCodigo')}</button><button class="boton" data-que="salir"${no}>${t('salir')}</button>` + (borrando
         ? `<p class="error">${t('borrarSeguro')}</p><button class="boton peligro" data-que="borrarSi"${no}>${t('borrarSi')}</button><button class="boton claro" data-que="cancelar">${t('cancelar')}</button>`
         : `<button class="boton claro" data-que="borrar"${no}>${t('borrar')}</button>`) + privado;
+    if (yo.conClave === false) { escrito.usuario ??= yo.nombre; rellenar(); }
   }
+  // Lo escrito se vuelve a poner al repintar, sin pasar la contraseña por el HTML.
+  function rellenar() { $('cuentaFicha').querySelectorAll('form input').forEach(x => { x.value = escrito[x.name] || ''; x.disabled = ocupado; }); }
+  function ir(p) { pantalla = p; escrito = { usuario: escrito.usuario }; error = nota = ''; ficha(); $('cuentaFicha').scrollTop = 0; }
 
   const ACCIONES = {
-    entrar: () => hacer(async () => { await llave({}); await traerSpots(); }),
     // Antes de salir se guarda lo pendiente. Las playas se quitan de este aparato y siguen en la cuenta.
     salir: () => hacer(async () => {
       await sincronizar();
       if (yo && Object.keys(pendientes()).length) throw new Error('pendiente');
       await api('POST', '/salir', {}); fuera(); w.ponerFav([]);
     }),
-    recuperar: () => { recuperando = true; escrito = error = nota = ''; ficha(); },
-    noRecuperar: () => { recuperando = false; escrito = error = ''; ficha(); },
     otroCodigo: () => hacer(async () => { codigo = (await api('POST', '/codigo', {})).codigo; }),
     guardarCodigo: async () => {
       const x = `${w.t('codigoTexto')}: ${codigo}`;
@@ -145,7 +156,7 @@ const Cuenta = (() => {
 
   function abrir() {
     if (VIEJA) { location.href = enlace(); return; }
-    error = nota = escrito = ''; borrando = recuperando = false; ficha(); $('cuenta').showModal(); traerSpots();
+    error = nota = ''; escrito = {}; pantalla = 'alta'; borrando = false; ficha(); $('cuenta').showModal(); traerSpots();
   }
   const enlace = () => NUEVA + (w.fav().length ? '#playas=' + encodeURIComponent(JSON.stringify(w.fav())) : '');
 
@@ -179,12 +190,13 @@ const Cuenta = (() => {
     $('tuyas').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.p) w.elegir(w.fav()[b.dataset.p]); else abrir(); };
     $('usuario').onclick = abrir;
     $('cerrarCuenta').onclick = () => $('cuenta').close();
-    $('cuentaFicha').oninput = e => { escrito = e.target.value; };
-    $('cuentaFicha').onsubmit = e => { e.preventDefault(); const x = escrito.trim(); if (x) hacer(() => llave(recuperando ? { codigo: x } : { nombre: x })); else { error = recuperando ? 'codigoMalo' : 'faltaNombre'; ficha(); } };
+    $('cuentaFicha').oninput = e => { escrito[e.target.name] = e.target.value; };
+    $('cuentaFicha').onsubmit = e => { e.preventDefault(); Object.assign(escrito, Object.fromEntries(new FormData(e.target))); hacer(ENVIAR[yo ? 'poner' : pantalla]); };
     $('cuentaFicha').onclick = e => {
       const b = e.target.closest('button');
       if (!b) return;
-      if (b.dataset.que) ACCIONES[b.dataset.que]();
+      if (b.dataset.ir) ir(b.dataset.ir);
+      else if (b.dataset.que) ACCIONES[b.dataset.que]();
       else if (b.dataset.spot) borrarSpot(spots[b.dataset.spot]);
       else if (b.dataset.quitar) { const p = w.fav()[b.dataset.quitar]; w.ponerFav(w.fav().filter(x => x !== p)); cambio(p, false); }
     };
