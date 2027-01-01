@@ -1,10 +1,12 @@
-// Usuarios de la web: nombre, llave de acceso (passkey: Face ID, huella o PIN) y playas favoritas. Sin correo ni contraseña.
+// Usuarios de la web: nombre, contraseña y playas favoritas. Sin correo: la cuenta se recupera con un código.
+// La contraseña no llega aquí: el navegador manda el resultado de PBKDF2 (600.000 vueltas, public/cuenta.js) y se guarda su huella con sal.
+// Las cuentas creadas con llave de acceso (passkey) siguen valiendo; pueden ponerse contraseña con la sesión abierta o con su código.
 // Todo vive en un Durable Object con SQLite, que Cloudflare crea solo al publicar. Incluido en el plan gratis.
 import { DurableObject } from 'cloudflare:workers';
 import { almacen as almacenSpots } from './spots.js';
 import { generateRegistrationOptions, verifyRegistrationResponse, generateAuthenticationOptions, verifyAuthenticationResponse } from '@simplewebauthn/server';
 
-const DIA = 86400000, SESION = 365 * DIA, RETO = 10 * 60000, MAX_PLAYAS = 100, MAX_INTENTOS = 60;
+const DIA = 86400000, SESION = 365 * DIA, RETO = 10 * 60000, MAX_PLAYAS = 100, MAX_INTENTOS = 60, MAX_POR_USUARIO = 20;
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const deB64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 const alAzar = n => b64(crypto.getRandomValues(new Uint8Array(n)));
@@ -15,6 +17,15 @@ const codigoNuevo = () => [...crypto.getRandomValues(new Uint8Array(16))].map(x 
 const huellaCodigo = c => huella('codigo:' + String(c).toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1'));
 const clave = p => p[1].toFixed(3) + ',' + p[2].toFixed(3);
 class Fallo extends Error { constructor(estado, que) { super(que); this.estado = estado; } }
+function nombreLimpio(x) {
+  const n = String(x ?? '').normalize('NFKC').replace(/[\p{C}\s]+/gu, ' ').trim();
+  if (!n || [...n].length > 30) throw new Fallo(400, 'nombre');
+  return n;
+}
+// Lo que llega por contraseña: 32 bytes en base64url.
+const claveValida = x => { if (typeof x !== 'string' || !/^[\w-]{43}$/.test(x)) throw new Fallo(400, 'clave'); return x; };
+// Compara sin que el tiempo diga en qué letra se ha parado.
+function iguales(a, b) { let d = a.length ^ b.length; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; }
 
 // Una playa es [nombre, latitud, longitud, hacia dónde mira]; -1 si no se sabe. Los secret spots llevan además un 1.
 function playa(p) {
@@ -40,6 +51,7 @@ export class Cuentas extends DurableObject {
     this.sql = ctx.storage.sql;
     this.sql.exec(`CREATE TABLE IF NOT EXISTS usuarios (id TEXT PRIMARY KEY, nombre TEXT NOT NULL, playas TEXT NOT NULL, creado INTEGER NOT NULL, codigo TEXT NOT NULL);
       CREATE UNIQUE INDEX IF NOT EXISTS usuarios_codigo ON usuarios (codigo);
+      CREATE TABLE IF NOT EXISTS claves (usuario TEXT PRIMARY KEY, login TEXT NOT NULL UNIQUE, sal TEXT NOT NULL, huella TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS llaves (id TEXT PRIMARY KEY, usuario TEXT NOT NULL, publica TEXT NOT NULL, contador INTEGER NOT NULL);
       CREATE INDEX IF NOT EXISTS llaves_usuario ON llaves (usuario);
       CREATE TABLE IF NOT EXISTS sesiones (id TEXT PRIMARY KEY, usuario TEXT NOT NULL, caduca INTEGER NOT NULL);
@@ -50,7 +62,7 @@ export class Cuentas extends DurableObject {
   }
 
   una(q, ...v) { return this.sql.exec(q, ...v).toArray()[0]; }
-  usuario(id) { const u = this.una('SELECT nombre, playas FROM usuarios WHERE id = ?', id); return u && { nombre: u.nombre, playas: JSON.parse(u.playas) }; }
+  usuario(id) { const u = this.una('SELECT nombre, playas FROM usuarios WHERE id = ?', id); return u && { nombre: u.nombre, playas: JSON.parse(u.playas), conClave: !!this.una('SELECT 1 FROM claves WHERE usuario = ?', id) }; }
 
   async fetch(peticion) {
     try { return await this.atender(peticion, new URL(peticion.url)); }
@@ -75,6 +87,9 @@ export class Cuentas extends DurableObject {
     if (que === 'POST /reto') return await this.reto(peticion, u, cuerpo);
     if (que === 'POST /alta') return await this.alta(u, cuerpo);
     if (que === 'POST /entrar') return await this.entrar(u, cuerpo);
+    if (que === 'POST /nueva') return await this.nueva(peticion, cuerpo);
+    if (que === 'POST /clave') return await this.conClave(peticion, cuerpo);
+    if (que === 'POST /recuperar') return await this.recuperar(peticion, cuerpo);
 
     const s = await this.sesion(peticion.headers.get('cookie'));
     if (que === 'POST /salir') {
@@ -89,9 +104,15 @@ export class Cuentas extends DurableObject {
       return responder({ codigo }, 200, s.cookies);
     }
     if (que === 'POST /playas') return this.cambiar(s, cuerpo);
+    if (que === 'POST /ponerClave') {
+      if (this.una('SELECT 1 FROM claves WHERE usuario = ?', s.usuario)) throw new Fallo(409, 'yaTiene');
+      const n = nombreLimpio(cuerpo.usuario), c = await this.huellaClave(claveValida(cuerpo.clave));
+      this.ctx.storage.transactionSync(() => this.guardarClave(s.usuario, n, c));
+      return responder(this.usuario(s.usuario), 200, s.cookies);
+    }
     if (que === 'DELETE ') {
       this.ctx.storage.transactionSync(() => {
-        for (const t of ['llaves', 'sesiones']) this.sql.exec(`DELETE FROM ${t} WHERE usuario = ?`, s.usuario);
+        for (const t of ['llaves', 'claves', 'sesiones']) this.sql.exec(`DELETE FROM ${t} WHERE usuario = ?`, s.usuario);
         this.sql.exec('DELETE FROM usuarios WHERE id = ?', s.usuario);
       });
       return responder({}, 200, galletas('', 0));
@@ -99,13 +120,71 @@ export class Cuentas extends DurableObject {
     throw new Fallo(404, 'ruta');
   }
 
+  limitar(peticion, quien = 'ip ' + (peticion.headers.get('cf-connecting-ip') || ''), max = MAX_INTENTOS) {
+    const ahora = Date.now();
+    for (const [k, v] of this.intentos) if (v.hasta < ahora) this.intentos.delete(k);
+    const n = this.intentos.get(quien) || { veces: 0, hasta: ahora + RETO };
+    if (++n.veces > max) throw new Fallo(429, 'intentos');
+    this.intentos.set(quien, n);
+  }
+
+  async huellaClave(clave, sal = alAzar(16)) { return { sal, huella: await huella(sal + ':' + clave) }; }
+  // Dentro de una transacción. Dos usuarios no pueden llamarse igual, tampoco cambiando mayúsculas.
+  guardarClave(id, nombre, c) {
+    const login = nombre.toLowerCase();
+    if (this.una('SELECT 1 FROM claves WHERE login = ? AND usuario <> ?', login, id)) throw new Fallo(409, 'ocupado');
+    this.sql.exec('INSERT OR REPLACE INTO claves VALUES (?, ?, ?, ?)', id, login, c.sal, c.huella);
+    this.sql.exec('UPDATE usuarios SET nombre = ? WHERE id = ?', nombre, id);
+  }
+
+  async nueva(peticion, { usuario, clave, playas }) {
+    const l = lista(playas), n = nombreLimpio(usuario);
+    claveValida(clave);
+    this.limitar(peticion);
+    const id = alAzar(16), s = await this.sesionNueva(), codigo = codigoNuevo(), h = await huellaCodigo(codigo), c = await this.huellaClave(clave);
+    this.ctx.storage.transactionSync(() => {
+      this.sql.exec('INSERT INTO usuarios VALUES (?, ?, ?, ?, ?)', id, n, JSON.stringify(l), Date.now(), h);
+      this.guardarClave(id, n, c);
+      this.sql.exec('INSERT INTO sesiones VALUES (?, ?, ?)', s.id, id, s.caduca);
+    });
+    return responder({ ...this.usuario(id), codigo }, 200, s.cookies);
+  }
+
+  async conClave(peticion, { usuario, clave, playas }) {
+    const l = lista(playas), login = nombreLimpio(usuario).toLowerCase();
+    claveValida(clave);
+    this.limitar(peticion);
+    this.limitar(peticion, 'usuario ' + login, MAX_POR_USUARIO);
+    const k = this.una('SELECT * FROM claves WHERE login = ?', login), c = await this.huellaClave(clave, k?.sal), s = await this.sesionNueva();
+    if (!k || !iguales(k.huella, c.huella)) throw new Fallo(403, 'claveMala');
+    this.intentos.delete('usuario ' + login);
+    this.sql.exec('DELETE FROM sesiones WHERE caduca < ?', Date.now());
+    this.sql.exec('INSERT INTO sesiones VALUES (?, ?, ?)', s.id, k.usuario, s.caduca);
+    this.aplicar(k.usuario, l, []);
+    return responder(this.usuario(k.usuario), 200, s.cookies);
+  }
+
+  // Solo con el código dice de quién es. Con contraseña nueva, la cambia: el código se gasta y lo anterior deja de valer, por si lo tiene otra persona.
+  async recuperar(peticion, { codigo, usuario, clave, playas }) {
+    this.limitar(peticion);
+    const viejo = await huellaCodigo(codigo), x = this.una('SELECT id, nombre FROM usuarios WHERE codigo = ?', viejo);
+    if (!x) throw new Fallo(404, 'codigo');
+    if (clave === undefined) return responder({ nombre: x.nombre });
+    const l = lista(playas), n = nombreLimpio(usuario), c = await this.huellaClave(claveValida(clave)), s = await this.sesionNueva(), otro = codigoNuevo(), h = await huellaCodigo(otro);
+    this.ctx.storage.transactionSync(() => {
+      if (!this.una('UPDATE usuarios SET codigo = ? WHERE id = ? AND codigo = ? RETURNING id', h, x.id, viejo)) throw new Fallo(404, 'codigo');
+      for (const t of ['llaves', 'sesiones']) this.sql.exec(`DELETE FROM ${t} WHERE usuario = ?`, x.id);
+      this.guardarClave(x.id, n, c);
+      this.sql.exec('INSERT INTO sesiones VALUES (?, ?, ?)', s.id, x.id, s.caduca);
+      this.aplicar(x.id, l, []);
+    });
+    return responder({ ...this.usuario(x.id), codigo: otro }, 200, s.cookies);
+  }
+
   // Con nombre, para hacerse usuario; con código, para recuperar la cuenta con una llave nueva; sin nada, para entrar.
   async reto(peticion, u, { nombre, codigo }) {
-    const ahora = Date.now(), ip = peticion.headers.get('cf-connecting-ip') || '';
-    for (const [k, v] of this.intentos) if (v.hasta < ahora) this.intentos.delete(k);
-    const n = this.intentos.get(ip) || { veces: 0, hasta: ahora + RETO };
-    if (++n.veces > MAX_INTENTOS) throw new Fallo(429, 'intentos');
-    this.intentos.set(ip, n);
+    this.limitar(peticion);
+    const ahora = Date.now();
 
     let opciones, id = null, limpio = null, h = null;
     if (codigo !== undefined) {
@@ -225,7 +304,7 @@ function almacen(peticion, ctx) {
 }
 
 export async function cuentas(peticion, entorno, ctx) {
-  // Las llaves de acceso solo valen para la dirección definitiva, secret-surf.pages.dev. Las de workers.dev mandan allí (public/cuenta.js).
+  // Solo hay usuarios en la dirección definitiva, secret-surf.pages.dev. Las de workers.dev mandan allí (public/cuenta.js).
   const u = new URL(peticion.url), que = `${peticion.method} ${u.pathname.slice('/api/cuenta'.length)}`;
   if (/^(web|secret)-surf\.secretmediterraneo\.workers\.dev$/.test(u.hostname)) return new Response('Aquí no', { status: 404 });
   if (!['GET /spots', 'POST /spots', 'DELETE '].includes(que)) return almacen(peticion, ctx).fetch(peticion);
