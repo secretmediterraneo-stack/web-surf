@@ -72,6 +72,7 @@ const Spot = (() => {
       listo = true; sinEnviar = null; inicio = { enviado: true };
       $('spotForm').hidden = true; $('spotHecho').hidden = false; decir('');
       $('spotVer').onclick = () => { $('spotDialogo').close(); app.ver(p); };
+      $('spotHazte').hidden = Cuenta.dentro();
       $('spotVer').focus();
     } catch (x) { decir(t(x === 429 ? 'spotMuchos' : 'spotFallo'), true); }
     enviando = false; $('spotEnviar').disabled = false;
@@ -82,6 +83,7 @@ const Spot = (() => {
     $('contarSpot').onclick = abrir;
     $('spotCerrar').onclick = () => $('spotDialogo').close();
     $('spotAqui').onclick = aqui;
+    $('spotHazte').querySelector('button').onclick = () => { $('spotDialogo').close(); Cuenta.abrir(); };
     $('spotForm').onsubmit = enviar;
     $('spotMira').onclick = e => {
       const b = e.target.closest('button');
