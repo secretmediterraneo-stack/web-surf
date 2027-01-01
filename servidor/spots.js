@@ -28,7 +28,7 @@ async function esRoque(peticion) {
 }
 
 // Devuelve la respuesta, o null si la dirección no es de aquí.
-export async function spots(peticion, entorno) {
+export async function spots(peticion, entorno, quien) {
   const u = new URL(peticion.url), que = u.pathname, metodo = peticion.method;
   if (que === '/revisar') return new Response(PAGINA, { headers: {
     'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow', 'referrer-policy': 'no-referrer',
@@ -42,8 +42,8 @@ export async function spots(peticion, entorno) {
     if (+(peticion.headers.get('content-length') || 9999) > 8000) return json({ error: 'largo' }, 413);
     const s = leerSpot(await peticion.json().catch(() => null));
     if (!s) return json({ error: 'datos' }, 400);
-    // El segundo dato es el usuario; irá aquí cuando haya cuentas, leído de su sesión y nunca del formulario.
-    const id = await db.enviar(s, null, peticion.headers.get('cf-connecting-ip') || '');
+    // El usuario sale de su sesión, nunca del formulario. Sin cuenta, null.
+    const id = await db.enviar(s, (await quien())?.id ?? null, peticion.headers.get('cf-connecting-ip') || '');
     return id ? json({ id }, 201) : json({ error: 'muchos' }, 429);
   }
   if (que === '/api/revisar') {

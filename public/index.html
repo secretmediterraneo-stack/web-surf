@@ -22,7 +22,7 @@
 <header id="cielo">
   <div id="fondo" aria-hidden="true"></div>
   <div id="marca"><img src="iconos/islote.svg" alt="" width="46" height="46">
-    <strong>Secret Surf</strong><button id="idioma"></button></div>
+    <strong>Secret Surf</strong><button id="usuario"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.500"/><path d="M3.500 21q1-7 8.500-7t8.500 7"/></svg></button><button id="idioma"></button></div>
   <nav>
     <button id="abrir"><span id="playa">Secret Surf</span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg></button>
     <button id="guardar" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.3L12 17.1l-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z"/></svg></button>
@@ -39,6 +39,7 @@
   <div id="detalle" hidden></div>
   <section id="ficha"><h2 data-t="ficha">El spot</h2>
     <div id="fichaMarco"><div id="fichaMapa"></div><button id="fichaMapaVer" data-mapa></button></div><div id="fichaDatos"></div></section>
+  <section id="tuyas" hidden></section>
   <section id="mapas"><h2 data-t="mapas">Mapas</h2><div>
     <button id="mapaSpots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6.500v14L9 18l6 2.500 6-2.500V4l-6 2.500zM9 4v14M15 6.500v14"/></svg><span data-t="mapaSpots">Mapa de spots</span></button>
     <button id="mapaSwells"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8q3.300-4 6.600 0t6.600 0 6.600 0M2 13.500q3.300-4 6.600 0t6.600 0 6.600 0M2 19q3.300-4 6.600 0t6.600 0 6.600 0"/></svg><span data-t="mapaSwells">Swells lejanos</span></button></div></section>
@@ -65,11 +66,16 @@
   <section><div id="ajustes"><p data-t="aviso"></p><p data-t="formula"></p>
   <p><span data-t="previsionOla"></span>: <button id="media"></button></p>
   <p><span data-t="unidades"></span>: <button id="unidades"></button></p></div>
-  <p class="nota"><span data-t="fuentes">Datos</span>: <a href="https://open-meteo.com/">Open-Meteo</a> (DWD, Météo-France, ECMWF, NOAA) · <a href="https://www.icatmar.cat">ICATMAR</a>, ICM-CSIC (CC BY 4.0) · <a href="https://www.ndbc.noaa.gov">NOAA NDBC</a> · <a href="https://portus.puertos.es">Puertos del Estado</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL) · <a href="https://www.naturalearthdata.com">Natural Earth</a> · <a href="https://openwateratlas.com">OpenWaterAtlas</a> (CC BY 4.0)</p></section>
+  <p class="nota"><span data-t="fuentes">Datos</span>: <a href="https://open-meteo.com/">Open-Meteo</a> (DWD, Météo-France, ECMWF, NOAA) · <a href="https://www.icatmar.cat">ICATMAR</a>, ICM-CSIC (CC BY 4.0) · <a href="https://www.ndbc.noaa.gov">NOAA NDBC</a> · <a href="https://portus.puertos.es">Puertos del Estado</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL) · <a href="https://www.naturalearthdata.com">Natural Earth</a> · <a href="https://openwateratlas.com">OpenWaterAtlas</a> (CC BY 4.0)</p>
+  <p class="nota"><a href="/privacidad" data-t="privacidad">Privacidad</a></p></section>
 </footer>
 <dialog id="buscador">
   <div class="tope"><input id="busca" type="search" autocomplete="off"><button id="cerrar"></button></div>
   <div id="lista"></div>
+</dialog>
+<dialog id="cuenta" aria-labelledby="cuentaTit">
+  <div class="tope"><h2 id="cuentaTit"></h2><button id="cerrarCuenta"></button></div>
+  <div id="cuentaFicha"></div>
 </dialog>
 <dialog id="spotDialogo" aria-labelledby="spotTitulo">
   <div class="tope"><h2 id="spotTitulo"><span data-t="spot"></span> <span aria-hidden="true">🤫</span></h2><button id="spotCerrar" type="button"></button></div>
@@ -113,6 +119,7 @@
 <script src="motor.js"></script>
 <script src="textos.js"></script>
 <script src="actualidad.js"></script>
+<script src="cuenta.js"></script>
 <script src="spot.js"></script>
 <script src="mapa.js"></script>
 <script src="swells.js"></script>
