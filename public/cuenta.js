@@ -1,8 +1,8 @@
 // Usuario y playas favoritas: la sección «Tus playas» y la ficha de la cuenta. El servidor está en servidor/cuentas.js.
 // Sin usuario, las playas se guardan solo en el aparato. Con usuario, además, en su cuenta.
 const Cuenta = (() => {
-  // La dirección antigua no tiene usuarios: los manda a la nueva, con las playas que ya tuvieran guardadas.
-  const VIEJA = location.hostname.startsWith('web-surf.'), NUEVA = 'https://secret-surf.secretmediterraneo.workers.dev/';
+  // Las direcciones de workers.dev no tienen usuarios: los mandan a la definitiva, con las playas que ya tuvieran guardadas.
+  const VIEJA = /^(web|secret)-surf\.secretmediterraneo\.workers\.dev$/.test(location.hostname), NUEVA = 'https://secret-surf.pages.dev/';
   let w = null, yo = null, spots = [], error = '', nota = '', borrando = false, recuperando = false, codigo = '', ocupado = false, escrito = '', enviando = false;
   const $ = id => document.getElementById(id);
 
@@ -161,7 +161,7 @@ const Cuenta = (() => {
     if ($('cuenta').open && !ocupado) ficha();
   }
 
-  // Playas que llegan de la dirección antigua en el propio enlace.
+  // Playas que llegan de una dirección antigua en el propio enlace.
   function recibir() {
     if (!location.hash.startsWith('#playas=')) return;
     try {

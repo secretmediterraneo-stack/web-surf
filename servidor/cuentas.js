@@ -225,9 +225,9 @@ function almacen(peticion, ctx) {
 }
 
 export async function cuentas(peticion, entorno, ctx) {
-  // La dirección antigua no tiene usuarios: manda a la nueva (public/cuenta.js).
+  // Las llaves de acceso solo valen para la dirección definitiva, secret-surf.pages.dev. Las de workers.dev mandan allí (public/cuenta.js).
   const u = new URL(peticion.url), que = `${peticion.method} ${u.pathname.slice('/api/cuenta'.length)}`;
-  if (u.hostname.startsWith('web-surf.')) return new Response('Aquí no', { status: 404 });
+  if (/^(web|secret)-surf\.secretmediterraneo\.workers\.dev$/.test(u.hostname)) return new Response('Aquí no', { status: 404 });
   if (!['GET /spots', 'POST /spots', 'DELETE '].includes(que)) return almacen(peticion, ctx).fetch(peticion);
 
   // Los secret spots que ha mandado cada usuario están en otro almacén (almacen.js).
