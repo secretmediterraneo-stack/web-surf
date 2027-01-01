@@ -7,10 +7,18 @@ const json = (x, status = 200, cache = 'no-store') => new Response(JSON.stringif
 const limpio = (x, n) => typeof x === 'string' ? x.replace(/[\u0000-\u0009\u000b-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').trim().slice(0, n) : '';
 const numero = (x, a, b) => typeof x === 'number' && x >= a && x <= b;
 
-export function almacen(entorno, host) {
-  // En la UE; en local no existe esa opción.
-  const local = host === 'localhost' || host === '127.0.0.1';
-  return (local ? entorno.ALMACEN : entorno.ALMACEN.jurisdiction('eu')).getByName('spots');
+// La dirección antigua usa el almacén de la buena, para que las dos tengan los mismos spots y opiniones.
+const ANTIGUA = 'web-surf.secretmediterraneo.workers.dev';
+// En la UE; en local no existe esa opción.
+const abrir = (almacenes, host) => (host === 'localhost' || host === '127.0.0.1' ? almacenes : almacenes.jurisdiction('eu')).getByName('spots');
+export const almacen = (entorno, host) => abrir(host === ANTIGUA ? entorno.COMUN : entorno.ALMACEN, host);
+// Lo que se guardó en la antigua antes de unirlas se copia una sola vez. Hay que esperarla antes de usar almacen().
+let copiado = false;
+export async function unir(entorno, host) {
+  if (host !== ANTIGUA || copiado) return;
+  const suyo = abrir(entorno.ALMACEN, host), datos = await suyo.porCopiar();
+  if (datos) { await abrir(entorno.COMUN, host).recibir(datos); await suyo.yaCopiado(); }
+  copiado = true;
 }
 
 export function leerSpot(x) {
@@ -34,6 +42,7 @@ export async function spots(peticion, entorno, quien) {
     'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow', 'referrer-policy': 'no-referrer',
     'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'" } });
   if (que !== '/api/spots' && que !== '/api/revisar') return null;
+  await unir(entorno, u.hostname);
   const db = almacen(entorno, u.hostname);
 
   if (que === '/api/spots' && metodo === 'GET') return json(await db.publicados(), 200, 'public, max-age=600');
