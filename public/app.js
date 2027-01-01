@@ -157,40 +157,105 @@ function pintarDias() {
   $('dias').innerHTML = html;
 }
 
+// ---- La tabla: todas las horas de todos los días, una columna por hora ----
+const PASO = 58, ALTO = 128; // ancho de cada hora y alto de la curva de la marea; los mismos que en estilo.css
+const rumbo16 = g => {
+  if (g == null) return '–';
+  const k = Math.round(g / 22.5) % 16, r = t('rumbos');
+  if (k % 2 === 0) return r[k / 2];
+  // NNE, ENE…: primero el punto cardinal más cercano y luego el intermedio.
+  const a = (k - 1) / 2, b = (a + 1) % 8;
+  return a % 2 ? r[b] + r[a] : r[a] + r[b];
+};
+// Las horas que se enseñan de un día. El último puede venir cortado.
+function horasDia(k) {
+  const base = medianoche() + k * 24, [a, b] = M.tramo(d, base);
+  let fin = b;
+  while (fin > a && en(d.mar.h, base + fin) == null) fin--;
+  return [base, a, fin];
+}
+const irA = (el, suave) => { const c = $('horas'); c.scrollTo({ left: c.scrollLeft + el.getBoundingClientRect().left - c.getBoundingClientRect().left, behavior: suave && !matchMedia('(prefers-reduced-motion:reduce)').matches ? 'smooth' : 'instant' }); };
+
 function pintarHoras(mover) {
-  const base = medianoche() + dia * 24, [a, b] = M.tramo(d, base), luz = M.horasLuz(d, base), ahora = indiceAhora(), m = d.mar, v = d.viento;
-  $('titHoras').textContent = `${t('horas')}, ${idioma ? nombreDia(dia, true) : nombreDia(dia, true).toLowerCase()}`;
+  const ahora = indiceAhora(), m = d.mar, v = d.viento, antes = $('horas').scrollLeft;
+  $('titHoras').textContent = t('horas');
   $('leyenda').innerHTML = t('leyenda') + ' ' + t('cal').map((x, k) => `<span><i style="background:var(--v${k})"></i>${x}</span>`).join('');
-  $('rotulos').innerHTML = [`${t('ola')} (${uOla()})`, '', t('calidad'), t('periodo'), `${t('fuerza')} (kJ)`, t('viene'), `${t('viento')} (${uVel()})`, `${t('marea')} (${uOla()})`].map(x => `<span>${x}</span>`).join('');
-  // Escala mínima de 0,6 m, para que con poca ola también se vean las barras.
+  $('rotulos').innerHTML = ['', '', t('notaDe'), `${t('ola')} (${uOla()})`, t('viene'), t('periodo'), `${t('fuerza')} (kJ)`, `${t('viento')} (${uVel()})`, t('viene'), t('rachasFila'), t('tipoFila'), `${t('marea')} (${uOla()})`].map(x => `<span>${x}</span>`).join('');
+  const dias = Array.from({ length: M.DIAS }, (_, k) => k).filter(hayDia).map(k => [k, ...horasDia(k)]);
+  // La misma escala todos los días, para poder compararlos. Mínimo 0,6 m, para que con poca ola también se vean las barras.
   let tope = 0.6;
-  for (let k = a; k <= b; k++) tope = Math.max(tope, en(m.h, base + k) || 0);
-  const bajo = Math.min(...(m.n || []).filter(x => x != null));
-  let html = '';
-  for (let k = a; k <= b; k++) {
-    const i = base + k, h = en(m.h, i), f = fuerzaEn(i), s = M.vientoEn(d, i), osc = k < luz[0] || k > luz[1];
-    html += `<button class="h${osc ? ' osc' : ''}${i < ahora ? ' pasada' : ''}" data-i="${i}" aria-pressed="${i === sel}" style="--c:${colorV(s)}">
-    <span class="barra">${ola(h)}<i style="--a:${Math.max(8, (h || 0) / tope * 122).toFixed(0)}px"></i></span><span class="hora">${hora(k)}</span>${estrellas(d, i)}<span class="per">${num(en(m.p, i), 0)} s</span><span class="ene">${numF(f)}${rayasF(f)}</span>
-    <span class="dir">${flecha(en(m.d, i))}${rumbo(en(m.d, i))}</span><span class="aire">${v ? flecha(en(v.d, i)) + vel(en(v.v, i)) : '–'}</span><span class="niv">${en(m.n, i) == null ? '–' : num((en(m.n, i) - bajo) * (pies ? 3.281 : 1), 1)}</span></button>`;
-  }
-  $('horas').innerHTML = `<div id="carril">${html}<svg id="curva" aria-hidden="true"></svg></div>`;
-  curva(base, a, b);
+  for (const [, base, a, b] of dias) for (let x = a; x <= b; x++) tope = Math.max(tope, en(m.h, base + x) || 0);
+  const ns = (m.n || []).filter(x => x != null), bajo = Math.min(...ns), rango = Math.max(.4, Math.max(...ns) - bajo);
+  const nivel = x => num((x - bajo) * (pies ? 3.281 : 1), 1);
+  $('carril').innerHTML = dias.map(([k, base, a, b]) => {
+    const luz = M.horasLuz(d, base);
+    let html = '';
+    for (let x = a; x <= b; x++) {
+      const i = base + x, h = en(m.h, i), f = fuerzaEn(i), s = M.vientoEn(d, i), tipo = v ? M.tipoViento(d.pico, en(v.d, i)) : -1;
+      html += `<button class="h${x < luz[0] || x > luz[1] ? ' osc' : ''}${i < ahora ? ' pasada' : ''}" data-i="${i}" data-k="${k}" aria-pressed="${i === sel}" style="--c:${colorV(s)}">
+      <span class="hora">${hora(x)}</span><span class="pts"><b>${M.nota(d, i).toFixed(0)}</b>${estrellas(d, i)}</span>
+      <span class="barra">${ola(h)}<i style="--a:${Math.max(8, (h || 0) / tope * 84).toFixed(0)}px"></i></span><span class="dir">${flecha(en(m.d, i))}${rumbo16(en(m.d, i))}</span>
+      <span class="per">${num(en(m.p, i), 0)} s</span><span class="ene f${M.nivelFuerza(f)}">${numF(f)}</span>
+      <span class="aire">${v ? flecha(en(v.d, i)) + vel(en(v.v, i)) : '–'}</span><span class="rum">${rumbo16(v && en(v.d, i))}</span><span class="rac">${vel(v && en(v.r, i))}</span><span class="tipo">${tipo < 0 ? '–' : t('tiposC')[tipo]}</span>
+      <span class="niv">${en(m.n, i) == null ? '–' : nivel(m.n[i])}</span></button>`;
+    }
+    return `<div class="d" data-k="${k}"><h3><span>${nombreDia(k, true)}</span></h3><div class="hs">${html}${curva(base, a, b, bajo, rango, nivel)}</div></div>`;
+  }).join('');
+  pintarTira(dias, tope);
   const el = $('horas').querySelector('[aria-pressed=true]');
-  if (mover && el) $('horas').scrollLeft = el.offsetLeft - 62;
+  if (mover && el) irA(el); else $('horas').scrollLeft = antes;
+  diaVisto = -1; marcarDia();
 }
 
-function curva(base, a, b) {
-  const n = d.mar.n, W = $('carril').clientWidth, paso = W / (b - a + 1), pts = [];
+// Curva de la marea de un día, con la hora y la altura de cada pleamar y bajamar.
+function curva(base, a, b, bajo, rango, nivel) {
+  const n = d.mar.n, W = (b - a + 1) * PASO, pts = [];
   for (let k = a; k <= b; k++) if (en(n, base + k) != null) pts.push([k, n[base + k]]);
-  if (pts.length < 2) return;
-  const ys = pts.map(p => p[1]), lo = Math.min(...ys), hi = Math.max(...ys);
-  // Mínimo 40 cm de escala, para no exagerar la marea del Mediterráneo.
-  const rango = Math.max(.4, hi - lo), medio = (hi + lo) / 2;
-  const X = k => (k - a + .5) * paso, Y = h => 40 - (h - medio) / rango * 32;
-  const l = pts.map(([k, h]) => `${X(k).toFixed(1)} ${Y(h).toFixed(1)}`).join('L');
-  const marcas = M.extremos(n, base + a, base + b).map(({ i, s }) => `<circle cx="${X(i - base)}" cy="${Y(n[i])}" r="5" fill="${i === sel ? '#fff' : 'var(--tinta)'}"/><text x="${X(i - base)}" y="${Y(n[i]) - 10}" text-anchor="middle" font-size="16" fill="${i === sel ? '#fff' : 'var(--tinta)'}">${t(s > 0 ? 'alta' : 'baja')}</text>`).join('');
-  $('curva').innerHTML = `<path d="M${X(pts[0][0])} 66L${l}L${X(pts[pts.length - 1][0])} 66z" fill="#0077b6" opacity=".22"/><path d="M${l}" fill="none" stroke="#0091d5" stroke-width="3.500" stroke-linejoin="round"/>${marcas}`;
+  if (pts.length < 2) return '';
+  const X = k => (k - a + .5) * PASO, Y = h => ALTO - 23 - (h - bajo) / rango * 54;
+  // Hasta los bordes del día, para que la curva no se corte a media columna.
+  const borde = (k, c) => en(n, base + k) == null ? [] : [[c, (n[base + k] + n[base + (k < a ? a : b)]) / 2]];
+  const todo = [...borde(a - 1, a - .5), ...pts, ...borde(b + 1, b + .5)];
+  const l = todo.map(([k, h]) => `${X(k).toFixed(1)} ${Y(h).toFixed(1)}`).join('L');
+  const marcas = M.extremos(n, base + a, base + b).map(({ i, s }) => {
+    const [x, h] = M.punta(n, i), px = X(x - base), tx = Math.max(34, Math.min(W - 34, px)), y = Y(h);
+    // De diez en diez minutos: con un dato por hora no se puede afinar más.
+    const r = reloj(d.mar.t + Math.round(x * 6) * 600);
+    return `<circle cx="${px.toFixed(1)}" cy="${y.toFixed(1)}" r="5"/><text x="${tx.toFixed(1)}" y="${(y - 27).toFixed(1)}"><tspan class="hm">${r}</tspan><tspan x="${tx.toFixed(1)}" dy="16">${t(s > 0 ? 'alta' : 'baja')} ${nivel(h)}</tspan></text>`;
+  }).join('');
+  return `<svg class="curva" width="${W}" height="${ALTO}" aria-hidden="true"><path d="M${X(todo[0][0])} ${ALTO}L${l}L${X(todo[todo.length - 1][0])} ${ALTO}z" fill="#0077b6" opacity=".2"/><path d="M${l}" fill="none" stroke="#0091d5" stroke-width="3" stroke-linejoin="round"/>${marcas}</svg>`;
 }
+
+// Los días de un vistazo, encima de la tabla: la altura de la ola y el color del viento cada dos horas.
+function pintarTira(dias, tope) {
+  $('tira').innerHTML = dias.map(([k, base, a, b]) => {
+    let minis = '';
+    const [ini, fin] = M.horasLuz(d, base);
+    for (let x = ini; x <= Math.min(fin, b); x += 2) minis += `<i style="--c:${colorV(M.vientoEn(d, base + x))};height:${Math.max(8, (en(d.mar.h, base + x) || 0) / tope * 100).toFixed(0)}%"></i>`;
+    const [dd, nn] = k ? nombreDia(k).split(' ') : [t('hoy'), local(d.mar.t + (base + 12) * 3600).getUTCDate()];
+    return `<button data-k="${k}"><span>${dd} <b>${nn}</b></span><span class="minis" aria-hidden="true">${minis}</span></button>`;
+  }).join('');
+}
+// En la tira queda marcado el día que se ve en la tabla.
+let diaVisto = -1;
+function marcarDia() {
+  const c = $('horas').getBoundingClientRect(), al = [...$('carril').children];
+  const x = al.filter(y => y.getBoundingClientRect().left <= c.left + c.width / 3).pop() || al[0];
+  if (!x || +x.dataset.k === diaVisto) return;
+  diaVisto = +x.dataset.k;
+  const tira = $('tira');
+  for (const b of tira.children) b.toggleAttribute('aria-current', +b.dataset.k === diaVisto);
+  const b = tira.querySelector('[aria-current]');
+  if (b) tira.scrollLeft = b.offsetLeft - (tira.clientWidth - b.offsetWidth) / 2;
+}
+$('horas').addEventListener('scroll', () => { if (d) marcarDia(); }, { passive: true });
+$('tira').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const caja = $('carril').querySelector(`.d[data-k="${b.dataset.k}"]`);
+  // Hoy, desde la hora que es.
+  irA((b.dataset.k === '0' && caja.querySelector('.h:not(.pasada)')) || caja, true);
+};
 
 // El viento de la hora elegida según cada modelo. Es para comparar: la nota usa el viento de la tabla.
 function pintarVientos() {
@@ -209,7 +274,7 @@ let origen = null, comp = null, compEstado = '', compVista = false, compTodas = 
 let orden = leer('ordenComp', 1);
 const lejos = k => (k = pies ? k / 1.609 : k, (k < 1 ? '< 1' : num(k, 0)) + (pies ? ' mi' : ' km'));
 const claveComp = () => origen.lat.toFixed(2) + ',' + origen.lon.toFixed(2);
-const compVale = () => comp && comp.c === claveComp() && Date.now() - comp.ts < 3600000 && comp.l.some(x => clave(x.pico) === clave(pico));
+const compVale = () => comp && comp.c === claveComp() && Date.now() - comp.ts < 3600000 && comp.l[0]?.mar.h.length >= M.DIAS * 24 && comp.l.some(x => clave(x.pico) === clave(pico));
 
 async function cargarComparacion() {
   if (muestra || !d || !compVista || compEstado === 'cargando' || compVale()) return;
@@ -217,7 +282,7 @@ async function cargarComparacion() {
   comp = null; compEstado = 'cargando'; pintarComparar();
   try {
     const z = await traerZonas(), fijas = [mio, ...fav.filter(f => clave(f) !== clave(mio))];
-    const l = await M.comparar(M.vecinas(z.zonas.flatMap(x => x[2]), fijas, origen.lat, origen.lon));
+    const l = await M.comparar(M.vecinas(z.zonas.flatMap(x => x[2]), fijas, origen.lat, origen.lon), M.DIAS);
     compEstado = '';
     // Si faltó el viento, se vuelve a pedir a los cinco minutos.
     if (l.length) { comp = { c, ts: Date.now() - (l.some(x => x.viento) ? 0 : 3300000), l }; poner('comp', comp); } else compEstado = 'fallo';
@@ -507,11 +572,10 @@ $('dias').onclick = e => { const b = e.target.closest('button'); if (b) { dia = 
 $('horas').onclick = e => {
   const b = e.target.closest('.h');
   if (!b) return;
-  sel = +b.dataset.i;
-  const x = $('horas').scrollLeft;
-  pintarAhora(); pintarHoras(false); pintarComparar(); pintarVientos();
-  $('horas').scrollLeft = x;
-  $('horas').querySelector('[aria-pressed=true]').focus({ preventScroll: true });
+  sel = +b.dataset.i; dia = +b.dataset.k;
+  $('horas').querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed', false);
+  b.setAttribute('aria-pressed', true);
+  pintarAhora(); pintarDias(); pintarComparar(); pintarVientos();
 };
 $('guardar').onclick = () => {
   const c = clave(pico), g = fav.some(f => clave(f) === c);
@@ -528,9 +592,6 @@ $('media').onclick = () => {
 };
 $('unidades').onclick = () => { pies = !pies; poner('pies', pies); pintar(true); };
 
-let ancho = 0;
-const ro = new ResizeObserver(() => { const w = $('cielo').clientWidth; escena(d ? sel : 12); if (w === ancho) return; ancho = w; if (d) pintarHoras(true); });
-ro.observe($('cielo'));
 
 // Al volver a la app, datos nuevos si han pasado 30 minutos.
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !cargando && Date.now() - visto > 1800000) cargar(); });
