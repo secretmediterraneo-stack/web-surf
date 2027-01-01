@@ -213,7 +213,7 @@ Punta del Hidalgo | Punta Hidalgo | La Laguna, en Tenerife
 Almáciga | Almáciga | Anaga, en Tenerife
 Los Cancajos | Los Cancajos | Breña Baja, en La Palma
 Puerto Naos | Puerto Naos (La Palma) | Los Llanos de Aridane, en La Palma
-[México | México | Latinoamérica | México Pacífico norte,México Pacífico sur,México Atlántico]
+[México | México | América del Norte | México Pacífico norte,México Pacífico sur,México Atlántico]
 Rosarito | Rosarito | Baja California, al sur de Tijuana
 K38 | K38 | Rosarito, en Baja California
 San Miguel (Ensenada) | San Miguel (Ensenada) | Ensenada, en Baja California
@@ -242,11 +242,11 @@ Salina Cruz | Salina Cruz (P. Conejo) | el istmo de Tehuantepec, en Oaxaca
 Playa Miramar (Tampico) | Tampico (Miramar) | Ciudad Madero, en Tamaulipas
 Veracruz | Veracruz | el golfo de México
 Playa Delfines (Cancún) | Cancún (Delfines) | la zona hotelera de Cancún, en Quintana Roo
-[Guatemala | Guatemala | Latinoamérica | Guatemala y El Salvador]
+[Guatemala | Guatemala | América Central | Guatemala y El Salvador]
 El Paredón | El Paredón | la costa del Pacífico, en Escuintla
 Sipacate | Sipacate | la costa del Pacífico, en Escuintla
 Iztapa | Iztapa | la costa del Pacífico, en Escuintla
-[El Salvador | El Salvador | Latinoamérica | Guatemala y El Salvador]
+[El Salvador | El Salvador | América Central | Guatemala y El Salvador]
 Punta Roca | Punta Roca | La Libertad
 La Libertad | La Libertad | el puerto de La Libertad
 El Sunzal | El Sunzal | La Libertad, junto a El Tunco
@@ -256,7 +256,7 @@ Mizata | Mizata | la costa occidental de La Libertad
 Las Flores | Las Flores | el oriente del país, cerca de El Cuco
 Punta Mango | Punta Mango | el oriente del país, al oeste de Las Flores
 El Cuco | El Cuco | San Miguel, en el oriente del país
-[Nicaragua | Nicaragua | Latinoamérica | Nicaragua]
+[Nicaragua | Nicaragua | América Central | Nicaragua]
 Las Peñitas | Las Peñitas | León
 Popoyo | Popoyo | Tola, en Rivas
 Playa Colorado | Colorado | Tola, en Rivas
@@ -265,7 +265,7 @@ Maderas | Maderas | San Juan del Sur, en Rivas
 San Juan del Sur | San Juan del Sur | Rivas
 Playa Remanso | Remanso | San Juan del Sur, en Rivas
 Playa Yankee | Playa Yankee | San Juan del Sur, en Rivas
-[Costa Rica | Costa Rica | Latinoamérica | Costa Rica]
+[Costa Rica | Costa Rica | América Central | Costa Rica]
 Witch's Rock (Roca Bruja) | Witch's Rock | playa Naranjo, dentro del parque nacional Santa Rosa, en Guanacaste
 Ollie's Point | Ollie's Point | Potrero Grande, dentro del parque nacional Santa Rosa, en Guanacaste
 Playa Grande | Playa Grande | Guanacaste, al norte de Tamarindo
@@ -286,7 +286,7 @@ Matapalo | Matapalo | la península de Osa
 Pavones | Pavones | Golfito, en el Pacífico sur
 Puerto Viejo (Salsa Brava) | Puerto Viejo (Salsa) | el Caribe sur, en Limón
 Playa Cocles | Playa Cocles | el Caribe sur, en Limón
-[Panamá | Panamá | Latinoamérica | Panamá]
+[Panamá | Panamá | América Central | Panamá]
 Santa Catalina | Santa Catalina | la costa pacífica de Veraguas
 Playa Morrillo | Playa Morrillo | la costa pacífica de Veraguas
 Cambutal | Cambutal | Tonosí, en la península de Azuero
@@ -295,7 +295,7 @@ Playa Venao | Playa Venao | Pedasí, en la península de Azuero
 Playa Teta | Playa Teta | la costa pacífica al oeste de la capital
 Playa Bluff | Bocas (Bluff) | isla Colón, en Bocas del Toro
 Red Frog | Red Frog | isla Bastimentos, en Bocas del Toro
-[Puerto Rico | Puerto Rico | Latinoamérica | Caribe]
+[Puerto Rico | Puerto Rico | Caribe | Caribe]
 Rincón | Rincón (Pto. Rico) | la costa oeste de la isla
 Wilderness (Aguadilla) | Wilderness (Pto. Rico) | Aguadilla, en el noroeste de la isla
 Middles | Middles | Isabela, en el noroeste de la isla
@@ -303,14 +303,14 @@ Jobos | Jobos (Isabela) | Isabela, en el noroeste de la isla
 Arecibo | Arecibo | la costa norte de la isla
 La 8 | La 8 (San Juan) | Puerta de Tierra, en San Juan
 La Pared (Luquillo) | La Pared (Luquillo) | Luquillo, en el noreste de la isla
-[República Dominicana | República Dominicana | Latinoamérica | Caribe]
+[República Dominicana | República Dominicana | Caribe | Caribe]
 Playa Encuentro | Encuentro (Cabarete) | Cabarete, en la costa norte
 Cabarete | Cabarete | la costa norte, en Puerto Plata
 Playa Preciosa | Preciosa (Rep. Dom.) | Río San Juan, en la costa norte
 Macao | Macao (Punta Cana) | Punta Cana, en el este del país
-[Cuba | Cuba | Latinoamérica | Caribe]
+[Cuba | Cuba | Caribe | Caribe]
 Calle 70 (La Habana) | La Habana (Calle 70) | Miramar, en La Habana
-[Colombia | Colombia | Latinoamérica | Colombia y Venezuela]
+[Colombia | Colombia | América del Sur | Colombia y Venezuela]
 Palomino | Palomino | La Guajira, en el Caribe
 Costeño Beach | Costeño Beach | el Magdalena, cerca del parque Tayrona
 Pradomar | Pradomar | Puerto Colombia, al lado de Barranquilla
@@ -318,12 +318,12 @@ Santa Verónica | Santa Verónica | el Atlántico, entre Barranquilla y Cartagen
 Cartagena | Cartagena | el Caribe
 Nuquí | Nuquí | el Pacífico chocoano
 El Valle | El Valle (Chocó) | Bahía Solano, en el Pacífico chocoano
-[Venezuela | Venezuela | Latinoamérica | Colombia y Venezuela]
+[Venezuela | Venezuela | América del Sur | Colombia y Venezuela]
 Cuyagua | Cuyagua | la costa de Aragua, en el parque Henri Pittier
 Choroní | Choroní | la costa de Aragua, en el parque Henri Pittier
 Los Caracas | La Guaira (Los Caracas) | La Guaira, al este de Caracas
 Playa Parguito | Margarita (Parguito) | la isla de Margarita
-[Ecuador | Ecuador | Latinoamérica | Ecuador y Galápagos]
+[Ecuador | Ecuador | América del Sur | Ecuador y Galápagos]
 Mompiche | Mompiche | la provincia de Esmeraldas
 Canoa | Canoa | Manabí
 San Mateo (Manta) | San Mateo (Manta) | Manta, en Manabí
@@ -335,7 +335,7 @@ Salinas | Salinas | la punta de Santa Elena
 Engabao | Engabao | Playas, en Guayas
 Playas (Villamil) | Playas (Villamil) | la provincia del Guayas
 San Cristóbal (Galápagos) | San Cristóbal | las islas Galápagos
-[Perú | Perú | Latinoamérica | Perú norte,Perú centro,Chile]
+[Perú | Perú | América del Sur | Perú norte,Perú centro,Chile]
 Punta Sal | Punta Sal | Tumbes
 Máncora | Máncora | Piura
 Los Órganos | Los Órganos | Piura, al sur de Máncora
@@ -358,7 +358,7 @@ San Bartolo | San Bartolo | la costa al sur de Lima
 Cerro Azul | Cerro Azul | Cañete, al sur de Lima
 Mollendo | Mollendo | Arequipa
 Ilo | Ilo | Moquegua
-[Chile | Chile | Latinoamérica | Chile]
+[Chile | Chile | América del Sur | Chile]
 El Gringo (Arica) | El Gringo (Arica) | Arica, en el extremo norte
 Arica | Arica | el extremo norte del país
 Cavancha (Iquique) | Iquique (Cavancha) | la ciudad de Iquique
@@ -382,7 +382,7 @@ Curanipe | Curanipe | Pelluhue, en la región del Maule
 Buchupureo | Buchupureo | Cobquecura, en la región de Ñuble
 Cobquecura | Cobquecura (Rinconada) | la región de Ñuble
 Cucao (Chiloé) | Cucao (Chiloé) | la costa oeste de la isla de Chiloé
-[Argentina | Argentina | Latinoamérica | Argentina y Uruguay,Patagonia]
+[Argentina | Argentina | América del Sur | Argentina y Uruguay,Patagonia]
 Pinamar | Pinamar | la costa atlántica bonaerense
 Villa Gesell | Villa Gesell | la costa atlántica bonaerense, al sur de Pinamar
 Mar del Plata | Mar del Plata | la costa atlántica bonaerense
@@ -393,7 +393,7 @@ Quequén | Quequén | la costa atlántica bonaerense, al lado de Necochea
 Monte Hermoso | Monte Hermoso | la costa sur bonaerense
 Playa Unión | Playa Unión (Rawson) | Rawson, en Chubut
 Rada Tilly | Rada Tilly | Chubut, al sur de Comodoro Rivadavia
-[Uruguay | Uruguay | Latinoamérica | Argentina y Uruguay]
+[Uruguay | Uruguay | América del Sur | Argentina y Uruguay]
 Pocitos (Montevideo) | Montevideo (Pocitos) | la ciudad de Montevideo, en el Río de la Plata
 Punta del Este | Punta del Este | Maldonado
 José Ignacio | José Ignacio | Maldonado, al este de Punta del Este
