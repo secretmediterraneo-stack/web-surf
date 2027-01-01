@@ -31,13 +31,29 @@ const Mapa = (() => {
 
   // ---- Ficha ----
   const fila = (k, valor, sub) => `<div><dt>${t(k)}</dt><dd><b>${valor}</b>${sub ? `<small>${sub}</small>` : ''}</dd></div>`;
+  // Marea: lo que dice una guía (1 baja, 2 media, 4 alta, 8 subiendo, 16 bajando). Si no hay guía, lo dicen los surfistas.
+  const OPCIONES = ['oGentes', 'oLocales', 'oMareas'];
+  const guia = p => fichas?.marea?.[app.clave(p)];
+  // El Mediterráneo sube y baja muy poco, menos junto a Gibraltar, en el golfo de Gabes y al norte del Adriático.
+  const sinMarea = p => mediterraneo(p) && p[2] > -3.5 && !(p[1] < 35.5 && p[2] > 9.5 && p[2] < 11.6) && !(p[1] > 44.4 && p[2] > 12 && p[2] < 15);
+  const preguntas = p => !fichas || guia(p) || sinMarea(p) ? [0, 1] : [0, 1, 2];
+  function filaMarea(p) {
+    const g = guia(p);
+    if (g) {
+      const n = t('oMareas'), s = g[0] & 7, va = g[0] & 24 ? t(g[0] & 8 ? 'fSubiendo' : 'fBajando') : '', [f, u] = fichas.fuentes[g[1]];
+      const que = { 0: '', 1: n[0], 2: n[1], 3: t('fBajaMedia'), 4: n[2], 6: t('fMediaAlta'), 7: n[3] }[s];
+      return fila('fMarea', que ? que + (va ? `, ${va}` : '') : va[0].toUpperCase() + va.slice(1), `${t('fSegun')} <a href="${app.esc(u)}" target="_blank" rel="noopener">${app.esc(f)}</a>`);
+    }
+    if (sinMarea(p)) return fila('fMarea', t('fDaIgual'), t('fSinMarea'));
+    return secreto(p) ? '' : fila('fMarea', '…').replace('<dd>', '<dd data-op="2">');
+  }
   function explicacion(p) {
-    const c = app.clave(p), o = fichas?.orilla[c];
+    const c = app.clave(p), o = fichas?.orilla[c], pregunta = preguntas(p);
     return `<dl class="spot">${fila('fSuelo', o == null ? '–' : t('fSuelos')[o], o == null ? t('fSinDato') : '')}
       ${fila('fCons', '…').replace('<dd>', '<dd data-cons>')}
       ${p[3] < 0 ? '' : fila('fBueno', `${t('del')} ${app.rumbo((p[3] + 180) % 360)}`, `${t('fMira')} ${app.rumbo(p[3])}`)}
-      ${secreto(p) ? '' : fila('oGente', '…').replace('<dd>', '<dd data-op="0">') + fila('fLocal', '…').replace('<dd>', '<dd data-op="1">')}</dl>${secreto(p) ? '' : `<details class="opina"><summary>${t('oOpina')}</summary>
-      ${['oCuanta', 'oRollo'].map((k, g) => `<p>${t(k)}</p><div role="group" aria-label="${t(k)}">${t(['oGentes', 'oLocales'][g]).map((x, v) => `<button type="button" data-g="${g}" data-v="${v}" aria-pressed="false">${x}</button>`).join('')}</div>`).join('')}
+      ${filaMarea(p)}${secreto(p) ? '' : fila('oGente', '…').replace('<dd>', '<dd data-op="0">') + fila('fLocal', '…').replace('<dd>', '<dd data-op="1">')}</dl>${secreto(p) ? '' : `<details class="opina"><summary>${t('oOpina')}</summary>
+      ${pregunta.map(g => [g, ['oCuanta', 'oRollo', 'oCual'][g]]).map(([g, k]) => `<p>${t(k)}</p><div role="group" aria-label="${t(k)}">${t(OPCIONES[g]).map((x, v) => `<button type="button" data-g="${g}" data-v="${v}" aria-pressed="false">${x}</button>`).join('')}</div>`).join('')}
       <p class="nota" data-dicho role="status">${t('oNota')}</p></details>`}`;
   }
   // ---- Opiniones de los surfistas ----
@@ -46,11 +62,12 @@ const Mapa = (() => {
   const recuentos = new Map();
   function ensenar(caja, c, r) {
     if (caja.dataset.c !== c) return;
-    const mia = app.leer('opina', {})[c] || [null, null];
+    const mia = app.leer('opina', {})[c] || [];
     for (const x of caja.querySelectorAll('[data-op]')) {
       const g = +x.dataset.op, l = r?.[g] || [], total = l.reduce((a, b) => a + b, 0), max = Math.max(...l);
-      // Con empate, lo más prudente: más gente, más localismo.
-      x.innerHTML = total ? `<b>${t(['oGentes', 'oLocales'][g])[l.lastIndexOf(max)]}</b><small>${t(total === 1 ? 'oSegunUno' : 'oSegun').replace('%a', max).replace('%b', total)}</small>` : `<b>–</b><small>${t(r ? 'oNadie' : 'oFallo')}</small>`;
+      // Con empate, lo más prudente: más gente, más localismo. En la marea no hay una más prudente: salen las empatadas.
+      const n = t(OPCIONES[g]), gana = g === 2 ? n.filter((_, k) => l[k] === max).join(' / ') : n[l.lastIndexOf(max)];
+      x.innerHTML = total ? `<b>${gana}</b><small>${t(total === 1 ? 'oSegunUno' : 'oSegun').replace('%a', max).replace('%b', total)}</small>` : `<b>–</b><small>${t(r ? 'oNadie' : 'oFallo')}</small>`;
     }
     caja.querySelectorAll('.opina button').forEach(b => b.setAttribute('aria-pressed', mia[b.dataset.g] === +b.dataset.v));
   }
@@ -65,14 +82,14 @@ const Mapa = (() => {
   let opinando = false;
   async function opinar(caja, p, b) {
     if (opinando || secreto(p)) return;
-    const c = app.clave(p), mias = app.leer('opina', {}), mia = [...(mias[c] || [null, null])], g = +b.dataset.g, v = +b.dataset.v;
+    const c = app.clave(p), mias = app.leer('opina', {}), mia = [0, 1, 2].map(k => mias[c]?.[k] ?? null), g = +b.dataset.g, v = +b.dataset.v;
     const decir = k => { const x = caja.querySelector('[data-dicho]'); if (x && caja.dataset.c === c) x.textContent = t(k); };
     mia[g] = mia[g] === v ? null : v;
     let quien = app.leer('quien', null);
     if (!quien) app.poner('quien', quien = crypto.randomUUID());
     opinando = true; decir('oEnviando');
     try {
-      const r = await fetch('api/opiniones', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ spot: c, quien, gente: mia[0], local: mia[1] }), signal: AbortSignal.timeout(15000) });
+      const r = await fetch('api/opiniones', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ spot: c, quien, gente: mia[0], local: mia[1], marea: mia[2] }), signal: AbortSignal.timeout(15000) });
       if (!r.ok) throw r.status;
       recuentos.set(c, await r.json());
       app.poner('opina', { ...app.leer('opina', {}), [c]: mia });
@@ -159,6 +176,36 @@ const Mapa = (() => {
     return r;
   }
 
+  // ---- Webcams ----
+  // Un toque abre la web de la webcam. `tapado` son los rectángulos ya ocupados, en píxeles desde el centro del mapa: la webcam se aparta a un lado, y si no cabe sale al acercarse. Entre webcams hay al menos `sep` píxeles, para no tapar el mapa.
+  const CAMARA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h12a1.500 1.500 0 0 1 1.500 1.500v2.700L21.500 7v10l-5-3.200v2.700A1.500 1.500 0 0 1 15 18H3a1.500 1.500 0 0 1-1.500-1.500v-9A1.500 1.500 0 0 1 3 6z"/></svg>';
+  const LADOS = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]];
+  function ponerCamaras(m, desde, tapado, aparta, sep) {
+    const capaC = m.camaras || (m.camaras = L.layerGroup().addTo(m)), puestas = m.puestas || (m.puestas = new Map()), hay = new Set();
+    if (m.getZoom() >= desde) {
+      const b = m.getBounds(), otras = [], R = 19;
+      for (const c of app.camaras()) {
+        if (!b.contains([c.la, c.lo])) continue;
+        const q = m.latLngToLayerPoint([c.la, c.lo]);
+        const l = LADOS.find(([x, y]) => { const a = q.x + x * aparta[0], e = q.y + y * aparta[1]; return !tapado.some(o => Math.abs(a - o[0]) < R + o[2] && Math.abs(e - o[1]) < R + o[3]) && !otras.some(o => Math.hypot(a - o[0], e - o[1]) < sep); });
+        if (!l) continue;
+        const dx = l[0] * aparta[0], dy = l[1] * aparta[1], k = c.u + dx + ',' + dy;
+        otras.push([q.x + dx, q.y + dy]); hay.add(k);
+        if (puestas.has(k)) continue;
+        const nombre = app.esc(`${t('mWebcam')}: ${c.n} (${c.f})`);
+        const x = L.marker([c.la, c.lo], { interactive: false, keyboard: false, zIndexOffset: -500, icon: L.divIcon({ className: 'cam', iconSize: [0, 0], html: `<a href="${app.esc(c.u)}" target="_blank" rel="noopener" title="${nombre}" aria-label="${nombre}" style="left:${dx}px;top:${dy}px">${CAMARA}</a>` }) }).addTo(capaC);
+        L.DomEvent.disableClickPropagation(x.getElement().firstChild);
+        puestas.set(k, x);
+      }
+    }
+    for (const [k, x] of puestas) if (!hay.has(k)) { capaC.removeLayer(x); puestas.delete(k); }
+  }
+  // En la ficha del mapa, las dos más cercanas.
+  function camarasDe(p) {
+    const l = app.camaras().map(c => [M.km(p[1], p[2], c.la, c.lo), c]).filter(x => x[0] < 10).sort((a, b) => a[0] - b[0]).slice(0, 2);
+    return l.map(([k, c]) => `<a class="vercam" href="${app.esc(c.u)}" target="_blank" rel="noopener">${CAMARA}<span>${t('mWebcam')}: ${app.esc(c.n)}<small>${app.esc(c.f)}, ${t('mA')} ${app.num(k, k < 10 ? 1 : 0)} km</small></span></a>`).join('');
+  }
+
   // ---- Previsión de los spots a la vista ----
   // Los que están a menos de unos 5 km comparten datos: los modelos no ven más fino.
   const casilla = p => Math.round(p[1] * 20) + ',' + Math.round(p[2] * 20);
@@ -239,6 +286,7 @@ const Mapa = (() => {
       if (foco) x.m.getElement()?.focus({ preventScroll: true });
     }
     for (const [c, x] of mostrados) if (!hay.has(c)) { capa.removeLayer(x.m); mostrados.delete(c); }
+    ponerCamaras(mapa, 8, visto.map(p => { const q = mapa.latLngToLayerPoint([p[1], p[2]]); return momento(p) ? [q.x, q.y, 34, viento ? 27 : 17] : [q.x, q.y, 12, 12]; }), [54, 47], mapa.getZoom() < 11 ? 85 : 42);
     pie(); if (elegido) ahora();
   }
 
@@ -252,6 +300,7 @@ const Mapa = (() => {
     $('mapaViento').innerHTML = t(viento ? 'mQuitarViento' : 'mViento');
     $('mapaViento').setAttribute('aria-pressed', viento);
     $('mapaLeyenda').innerHTML = viento ? t('cal').map((x, k) => `<span><i style="background:var(--v${k})"></i>${x}</span>`).join('') : `<span>${app.flecha(0)}${t('mFlecha')} (${app.uOla()})</span><span><i style="background:var(--v0)"></i>${t('vcal')[0]}</span>`;
+    $('mapaLeyenda').innerHTML += `<span class="lcam">${CAMARA}${t('mWebcam')}</span>`;
     $('mapaCerrar').textContent = t('cerrar'); $('mapaYo').setAttribute('aria-label', t('cerca'));
     $('mapaHora').setAttribute('aria-label', t('mHora'));
   }
@@ -282,7 +331,7 @@ const Mapa = (() => {
     elegido = p;
     const f = $('mapaFicha');
     f.hidden = false;
-    f.innerHTML = `<div class="tit"><h3 tabindex="-1">${app.esc(p[0])}</h3><button data-fuera aria-label="${t('cerrar')}">×</button></div><div id="mapaAhora"></div><div class="acciones">${ir(p)}<button data-ver>${t('mPrevision')}</button></div>${explicacion(p)}`;
+    f.innerHTML = `<div class="tit"><h3 tabindex="-1">${app.esc(p[0])}</h3><button data-fuera aria-label="${t('cerrar')}">×</button></div><div id="mapaAhora"></div><div class="acciones">${ir(p)}<button data-ver>${t('mPrevision')}</button></div>${camarasDe(p)}${explicacion(p)}`;
     f.scrollTop = 0; ahora();
     // El mapa se encoge al salir la ficha: que el spot no quede debajo.
     mapa.invalidateSize({ pan: false });
@@ -354,5 +403,5 @@ const Mapa = (() => {
     };
     new IntersectionObserver((l, o) => { if (l.some(x => x.isIntersecting)) { o.disconnect(); miniVista = true; llenar(); } }, { rootMargin: '100px' }).observe($('ficha'));
   }
-  return { iniciar, pintar, abrir, chincheta };
+  return { iniciar, pintar, abrir, chincheta, ponerCamaras };
 })();

@@ -1,4 +1,4 @@
-// Lo que dicen los surfistas de cada spot: cuánta gente suele haber (0 poca, 1 normal, 2 petado) y si hay localismo (0 buen rollo, 1 localismo).
+// Lo que dicen los surfistas de cada spot: cuánta gente suele haber (0 poca, 1 normal, 2 petado), si hay localismo (0 buen rollo, 1 localismo) y con qué marea va mejor (0 baja, 1 media, 2 alta, 3 todas).
 // Una opinión por móvil y spot; se puede cambiar o quitar. No se guardan la IP ni el identificador del móvil, solo una huella distinta en cada spot.
 import { almacen, unir } from './spots.js';
 
@@ -21,9 +21,9 @@ export async function opiniones(peticion, entorno) {
   if (peticion.headers.get('origin') !== u.origin) return json({ error: 'origen' }, 403);
   if (+(peticion.headers.get('content-length') || 9999) > 500) return json({ error: 'largo' }, 413);
   const x = await peticion.json().catch(() => null);
-  if (!esSpot(x?.spot) || !voto(x.gente, 2) || !voto(x.local, 1) || typeof x.quien !== 'string' || !/^[0-9a-f-]{36}$/.test(x.quien)) return json({ error: 'datos' }, 400);
+  if (!esSpot(x?.spot) || !voto(x.gente, 2) || !voto(x.local, 1) || (x.marea !== undefined && !voto(x.marea, 3)) || typeof x.quien !== 'string' || !/^[0-9a-f-]{36}$/.test(x.quien)) return json({ error: 'datos' }, 400);
   const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(x.quien + ' ' + x.spot)));
   const quien = Array.from(h.slice(0, 16), b => b.toString(16).padStart(2, '0')).join('');
-  const r = await db.opinar(x.spot, quien, x.gente, x.local, peticion.headers.get('cf-connecting-ip') || '');
+  const r = await db.opinar(x.spot, quien, x.gente, x.local, peticion.headers.get('cf-connecting-ip') || '', x.marea);
   return r ? json(r) : json({ error: 'muchos' }, 429);
 }

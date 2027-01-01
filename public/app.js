@@ -273,12 +273,14 @@ $('comparar').onclick = e => {
   $('comparar').querySelector(q)?.focus({ preventScroll: true });
 };
 
+// Cada webcam de enlaces.json: nombre, fuente, dirección, latitud y longitud.
+const FUENTES = [['Nuvoler', 'https://www.nuvoler.com/'], ['Camaramar', 'https://www.camaramar.com/webcam/'], ['Comunitat Valenciana', 'https://www.comunitatvalenciana.com/es/']];
+const camaras = () => (enlaces?.webcams || []).map(x => ({ n: x[0], f: FUENTES[x[1]][0], u: FUENTES[x[1]][1] + x[2], la: x[3], lo: x[4] }));
 // Boyas y webcams de otras webs, de más cerca a más lejos.
 function pintarDirecto() {
   const b = d.boya, [, la, lo] = d.pico;
   const cerca = (l, y, x, tope, n) => (l || []).map(c => [M.km(la, lo, c[y], c[x]), c]).filter(c => c[0] < tope).sort((p, q) => p[0] - q[0]).slice(0, n);
   const enlace = (url, titulo, sub) => `<a href="${esc(url)}" target="_blank" rel="noopener"><span>${esc(titulo)}</span><small>${esc(sub)}</small></a>`;
-  const FUENTES = [['Nuvoler', 'https://www.nuvoler.com/'], ['Camaramar', 'https://www.camaramar.com/webcam/'], ['Comunitat Valenciana', 'https://www.comunitatvalenciana.com/es/']];
   const bs = cerca(enlaces?.boyas, 2, 3, 120, 2), cs = cerca(enlaces?.webcams, 3, 4, 25, 5);
   $('boya').innerHTML = `<h2>${t('directo')}</h2>` +
     (b ? `<div><span class="gran">${ola(b.h)}<small> ${uOla()}</small></span><span class="dato">${b.p == null ? '' : num(b.p, 0) + ' s '}${b.d == null ? '' : `${flecha(b.d)} ${t('del')} ${rumbo(b.d)}`}</span></div>
@@ -556,9 +558,9 @@ Spot.iniciar({
 
 if (muestra) for (const x of ['ficha', 'verMapa', 'mapas']) $(x).hidden = true;
 else {
-  Swells.iniciar({ t, esc, num, ola, uOla, rumbo, hora, flecha, pico: () => pico, idioma: () => idioma });
+  Swells.iniciar({ t, esc, num, ola, uOla, rumbo, hora, flecha, camaras, pico: () => pico, idioma: () => idioma });
   Mapa.iniciar({
-    t, clave, esc, num, ola, uOla, vel, uVel, rumbo, hora, flecha, estrellas, colorV, leer, poner,
+    t, clave, esc, num, ola, uOla, vel, uVel, rumbo, hora, flecha, estrellas, colorV, leer, poner, camaras,
     pico: () => pico, fav: () => fav, media: () => media, idioma: () => idioma, zonas: traerZonas, ver: (p, instante) => elegir(p, null, instante)
   });
 }

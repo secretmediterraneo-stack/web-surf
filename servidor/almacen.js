@@ -13,6 +13,8 @@ export class Almacen extends DurableObject {
       CREATE INDEX IF NOT EXISTS spots_usuario ON spots (usuario);
       CREATE TABLE IF NOT EXISTS opiniones (spot TEXT NOT NULL, quien TEXT NOT NULL, gente INTEGER, local INTEGER, fecha INTEGER NOT NULL, PRIMARY KEY (spot, quien)) WITHOUT ROWID;
       CREATE INDEX IF NOT EXISTS opiniones_fecha ON opiniones (fecha);`);
+    // La marea llegó después: el almacén publicado no tenía esa columna.
+    if (!this.sql.exec('PRAGMA table_info(opiniones)').toArray().some(x => x.name === 'marea')) this.sql.exec('ALTER TABLE opiniones ADD COLUMN marea INTEGER');
     // Envíos recientes por conexión, solo en memoria: la IP no se guarda.
     this.recientes = new Map(); this.votos = new Map();
   }
@@ -38,22 +40,23 @@ export class Almacen extends DurableObject {
   quitar(id) { this.sql.exec('DELETE FROM spots WHERE id = ?', id); }
   publicados() { return this.sql.exec('SELECT nombre, lat, lon, mira FROM spots WHERE publicado = 1 ORDER BY nombre LIMIT 2000').toArray().map(s => [s.nombre, s.lat, s.lon, s.mira]); }
 
-  // Cuántos han dicho cada cosa: [[poca, normal, petado], [buen rollo, localismo]].
+  // Cuántos han dicho cada cosa: [[poca, normal, petado], [buen rollo, localismo], [baja, media, alta, todas]].
   opiniones(spot) {
-    const r = [[0, 0, 0], [0, 0]];
-    for (const x of this.sql.exec('SELECT gente, local FROM opiniones WHERE spot = ?', spot)) { if (x.gente != null) r[0][x.gente]++; if (x.local != null) r[1][x.local]++; }
+    const r = [[0, 0, 0], [0, 0], [0, 0, 0, 0]];
+    for (const x of this.sql.exec('SELECT gente, local, marea FROM opiniones WHERE spot = ?', spot)) [x.gente, x.local, x.marea].forEach((v, k) => { if (v != null) r[k][v]++; });
     return r;
   }
-  // Devuelve el recuento nuevo, o null si hay demasiados envíos. Sin gente ni localismo, la opinión se borra.
-  opinar(spot, quien, gente, local, ip) {
+  // Devuelve el recuento nuevo, o null si hay demasiados envíos. Si no dice nada, la opinión se borra. Una web antigua no manda la marea: se deja la que hubiera.
+  opinar(spot, quien, gente, local, ip, marea) {
     const ya = Date.now();
     for (const [k, v] of this.votos) if (ya - v.at(-1) > 600000) this.votos.delete(k);
     const suyos = (this.votos.get(ip) || []).filter(x => ya - x < 600000);
     if (suyos.length >= 40) return null;
     if (this.sql.exec('SELECT COUNT(*) AS n FROM opiniones WHERE fecha > ?', ya - 86400000).one().n >= 3000) return null;
     this.votos.set(ip, [...suyos, ya]);
-    if (gente == null && local == null) this.sql.exec('DELETE FROM opiniones WHERE spot = ? AND quien = ?', spot, quien);
-    else this.sql.exec('INSERT OR REPLACE INTO opiniones (spot, quien, gente, local, fecha) VALUES (?, ?, ?, ?, ?)', spot, quien, gente, local, ya);
+    if (marea === undefined) marea = this.sql.exec('SELECT marea FROM opiniones WHERE spot = ? AND quien = ?', spot, quien).toArray()[0]?.marea ?? null;
+    if (gente == null && local == null && marea == null) this.sql.exec('DELETE FROM opiniones WHERE spot = ? AND quien = ?', spot, quien);
+    else this.sql.exec('INSERT OR REPLACE INTO opiniones (spot, quien, gente, local, marea, fecha) VALUES (?, ?, ?, ?, ?, ?)', spot, quien, gente, local, marea, ya);
     return this.opiniones(spot);
   }
 
@@ -66,7 +69,7 @@ export class Almacen extends DurableObject {
   recibir({ spots, opiniones }) {
     for (const s of spots) this.sql.exec('INSERT OR IGNORE INTO spots (id, creado, nombre, lat, lon, mira, notas, permiso, publicado, usuario) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
       s.id, s.creado, s.nombre, s.lat, s.lon, s.mira, s.notas, s.permiso, s.publicado, s.usuario);
-    for (const o of opiniones) this.sql.exec('INSERT OR IGNORE INTO opiniones (spot, quien, gente, local, fecha) VALUES (?, ?, ?, ?, ?)', o.spot, o.quien, o.gente, o.local, o.fecha);
+    for (const o of opiniones) this.sql.exec('INSERT OR IGNORE INTO opiniones (spot, quien, gente, local, marea, fecha) VALUES (?, ?, ?, ?, ?, ?)', o.spot, o.quien, o.gente, o.local, o.marea ?? null, o.fecha);
   }
 
   // Para las cuentas de usuario.

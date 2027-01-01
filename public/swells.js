@@ -177,6 +177,8 @@ const Swells = (() => {
     const p = app.pico(), s = cuadro && (punto ? enPunto(punto.lat, punto.lng) : enPunto(p[1], p[2]));
     $('swellDato').innerHTML = !cuadro ? '' : `${punto ? t('sAqui') : `${t('sFrente')} ${app.esc(p[0])}`}<b>${!s ? t('mSinDatos') : s.h < .05 ? t('sNada') : `<span>${app.ola(s.h)} ${app.uOla()}</span><span>${app.num(s.p, 0)} s</span><span>${app.flecha(s.d)}${t('del')} ${app.rumbo(s.d)}</span>${s.viento ? `<small>${t('sViento')}</small>` : ''}`}</b>`;
   }
+  // Cerca de la costa, también las webcams.
+  const camaras = () => { const q = mapa.latLngToLayerPoint(pin.getLatLng()); Mapa.ponerCamaras(mapa, 5, [[q.x, q.y - 23, 18, 24]], [0, 0], 64); };
   const avisar = k => { $('swellAviso').textContent = k ? t(k) : ''; };
 
   // ---- Tiempo ----
@@ -228,11 +230,11 @@ const Swells = (() => {
         encuadrar();
         pin = L.marker([0, 0], { icon: Mapa.chincheta(), keyboard: false }).on('click', () => { punto = null; marca.remove(); textos(); }).addTo(mapa);
         marca = L.circleMarker([0, 0], { radius: 9, color: '#fff', weight: 3, fillColor: '#071c27', fillOpacity: 1, interactive: false });
-        mapa.on('move zoom viewreset resize', dibujar).on('zoomend', textos);
+        mapa.on('move zoom viewreset resize', dibujar).on('zoomend', textos).on('moveend', camaras);
         mapa.on('click', e => { punto = e.latlng; marca.setLatLng(punto).addTo(mapa); textos(); });
         new ResizeObserver(() => mapa.invalidateSize({ pan: false })).observe($('swellMapa'));
       } else { mapa.invalidateSize({ pan: false }); marca.remove(); encuadrar(); }
-      pin.setLatLng([app.pico()[1], app.pico()[2]]);
+      pin.setLatLng([app.pico()[1], app.pico()[2]]); camaras();
       // Se empieza en el momento más cercano a ahora.
       const horas = (Date.now() / 1000 - info.inicio) / 3600;
       primero = info.horas.reduce((a, h, k) => Math.abs(h - horas) < Math.abs(info.horas[a] - horas) ? k : a, 0);
