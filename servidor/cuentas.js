@@ -1,12 +1,14 @@
-// Usuarios de la web: nombre, contraseña y playas favoritas. Sin correo: la cuenta se recupera con un código.
+// Usuarios de la web: nombre, contraseña y playas favoritas. La contraseña se recupera con un enlace por correo o con un código.
 // La contraseña no llega aquí: el navegador manda el resultado de PBKDF2 (600.000 vueltas, public/cuenta.js) y se guarda su huella con sal.
 // Las cuentas creadas con llave de acceso (passkey) siguen valiendo; pueden ponerse contraseña con la sesión abierta o con su código.
 // Todo vive en un Durable Object con SQLite, que Cloudflare crea solo al publicar. Incluido en el plan gratis.
 import { DurableObject } from 'cloudflare:workers';
 import { almacen as almacenSpots } from './spots.js';
+import { correoValido, enviarCorreo, probarCorreo } from './correo.js';
 import { generateRegistrationOptions, verifyRegistrationResponse, generateAuthenticationOptions, verifyAuthenticationResponse } from '@simplewebauthn/server';
 
-const DIA = 86400000, SESION = 365 * DIA, RETO = 10 * 60000, MAX_PLAYAS = 100, MAX_INTENTOS = 60, MAX_POR_USUARIO = 20;
+const DIA = 86400000, SESION = 365 * DIA, RETO = 10 * 60000, MAX_PLAYAS = 100, MAX_INTENTOS = 60, MAX_POR_USUARIO = 20, MAX_CORREOS_DIA = 300;
+const WEB = 'https://secret-surf.pages.dev/';
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const deB64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 const alAzar = n => b64(crypto.getRandomValues(new Uint8Array(n)));
@@ -43,6 +45,15 @@ function responder(datos, estado = 200, cookies = []) {
   return new Response(JSON.stringify(datos), { status: estado, headers: h });
 }
 
+// Un correo corto: párrafos y botones [texto, enlace].
+const seguro = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+function carta(para, asunto, partes) {
+  return { para, asunto: 'Secret Surf: ' + asunto.charAt(0).toLowerCase() + asunto.slice(1),
+    texto: partes.map(x => Array.isArray(x) ? x.join(':\n') : x).join('\n\n') + '\n',
+    html: `<div style="font:18px/1.45 system-ui,sans-serif;color:#071c27;max-width:520px;margin:0 auto;padding:20px"><p style="font-size:24px;font-weight:700;margin:0 0 16px">Secret Surf</p>${partes.map(x => Array.isArray(x)
+      ? `<p style="margin:22px 0"><a href="${seguro(x[1])}" style="display:inline-block;padding:14px 22px;border-radius:12px;background:#071c27;color:#fff;font-weight:700;text-decoration:none">${seguro(x[0])}</a></p>` : `<p>${seguro(x)}</p>`).join('')}</div>` };
+}
+
 export class Cuentas extends DurableObject {
   intentos = new Map(); // por IP y solo en memoria: nunca se guarda
 
@@ -52,6 +63,9 @@ export class Cuentas extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS usuarios (id TEXT PRIMARY KEY, nombre TEXT NOT NULL, playas TEXT NOT NULL, creado INTEGER NOT NULL, codigo TEXT NOT NULL);
       CREATE UNIQUE INDEX IF NOT EXISTS usuarios_codigo ON usuarios (codigo);
       CREATE TABLE IF NOT EXISTS claves (usuario TEXT PRIMARY KEY, login TEXT NOT NULL UNIQUE, sal TEXT NOT NULL, huella TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS correos (usuario TEXT PRIMARY KEY, correo TEXT NOT NULL COLLATE NOCASE, confirmado INTEGER NOT NULL);
+      CREATE INDEX IF NOT EXISTS correos_correo ON correos (correo);
+      CREATE TABLE IF NOT EXISTS enlaces (id TEXT PRIMARY KEY, usuario TEXT NOT NULL, tipo TEXT NOT NULL, correo TEXT NOT NULL, caduca INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS llaves (id TEXT PRIMARY KEY, usuario TEXT NOT NULL, publica TEXT NOT NULL, contador INTEGER NOT NULL);
       CREATE INDEX IF NOT EXISTS llaves_usuario ON llaves (usuario);
       CREATE TABLE IF NOT EXISTS sesiones (id TEXT PRIMARY KEY, usuario TEXT NOT NULL, caduca INTEGER NOT NULL);
@@ -62,7 +76,10 @@ export class Cuentas extends DurableObject {
   }
 
   una(q, ...v) { return this.sql.exec(q, ...v).toArray()[0]; }
-  usuario(id) { const u = this.una('SELECT nombre, playas FROM usuarios WHERE id = ?', id); return u && { nombre: u.nombre, playas: JSON.parse(u.playas), conClave: !!this.una('SELECT 1 FROM claves WHERE usuario = ?', id) }; }
+  usuario(id) {
+    const u = this.una('SELECT nombre, playas FROM usuarios WHERE id = ?', id), c = this.una('SELECT correo, confirmado FROM correos WHERE usuario = ?', id);
+    return u && { nombre: u.nombre, playas: JSON.parse(u.playas), conClave: !!this.una('SELECT 1 FROM claves WHERE usuario = ?', id), correo: c?.correo || '', confirmado: !!c?.confirmado };
+  }
 
   async fetch(peticion) {
     try { return await this.atender(peticion, new URL(peticion.url)); }
@@ -90,6 +107,14 @@ export class Cuentas extends DurableObject {
     if (que === 'POST /nueva') return await this.nueva(peticion, cuerpo);
     if (que === 'POST /clave') return await this.conClave(peticion, cuerpo);
     if (que === 'POST /recuperar') return await this.recuperar(peticion, cuerpo);
+    if (que === 'GET /opciones') return responder({ correo: await this.hayCorreo() });
+    if (que === 'POST /olvidada') return await this.olvidada(peticion, cuerpo);
+    if (que === 'POST /confirmar') {
+      this.limitar(peticion);
+      const e = await this.verEnlace(cuerpo.enlace, 'confirmar');
+      this.sql.exec('UPDATE correos SET confirmado = 1 WHERE usuario = ? AND correo = ?', e.usuario, e.correo);
+      return responder({ correo: e.correo });
+    }
 
     const s = await this.sesion(peticion.headers.get('cookie'));
     if (que === 'POST /salir') {
@@ -110,9 +135,17 @@ export class Cuentas extends DurableObject {
       this.ctx.storage.transactionSync(() => this.guardarClave(s.usuario, n, c));
       return responder(this.usuario(s.usuario), 200, s.cookies);
     }
+    if (que === 'POST /correo') {
+      const c = correoValido(cuerpo.correo);
+      if (!c) throw new Fallo(400, 'correo');
+      if (!await this.hayCorreo()) throw new Fallo(503, 'sinCorreo');
+      this.limitar(peticion);
+      await this.ponerCorreo(s.usuario, c, cuerpo.idioma);
+      return responder(this.usuario(s.usuario), 200, s.cookies);
+    }
     if (que === 'DELETE ') {
       this.ctx.storage.transactionSync(() => {
-        for (const t of ['llaves', 'claves', 'sesiones']) this.sql.exec(`DELETE FROM ${t} WHERE usuario = ?`, s.usuario);
+        for (const t of ['llaves', 'claves', 'sesiones', 'correos', 'enlaces']) this.sql.exec(`DELETE FROM ${t} WHERE usuario = ?`, s.usuario);
         this.sql.exec('DELETE FROM usuarios WHERE id = ?', s.usuario);
       });
       return responder({}, 200, galletas('', 0));
@@ -137,9 +170,74 @@ export class Cuentas extends DurableObject {
     this.sql.exec('UPDATE usuarios SET nombre = ? WHERE id = ?', nombre, id);
   }
 
-  async nueva(peticion, { usuario, clave, playas }) {
+  // El correo solo se pide si se puede enviar: hay clave y Gmail la acepta. Se vuelve a mirar cada día, o a los dos minutos si falló.
+  async hayCorreo() {
+    if (!this.env.CORREO_CLAVE) return false;
+    const x = await this.ctx.storage.get('correo');
+    if (x && Date.now() - x.cuando < (x.va ? DIA : 120000)) return x.va;
+    const va = await probarCorreo(this.env).then(() => true, e => { console.error(e); return false; });
+    await this.ctx.storage.put('correo', { va, cuando: Date.now() });
+    return va;
+  }
+  async enviar(correo) {
+    this.limitar(null, 'correo ' + correo.para.toLowerCase(), 4);
+    const dia = Math.floor(Date.now() / DIA), x = await this.ctx.storage.get('enviados'), n = x?.dia === dia ? x.n : 0;
+    if (n >= MAX_CORREOS_DIA) throw new Fallo(429, 'correos');
+    await this.ctx.storage.put('enviados', { dia, n: n + 1 });
+    await enviarCorreo(this.env, correo);
+  }
+  // Del enlace solo se guarda la huella. El secreto va detrás de #, que no llega a ningún servidor.
+  async enlaceNuevo(usuario, tipo, correo, dura) {
+    const secreto = alAzar(32);
+    this.sql.exec('DELETE FROM enlaces WHERE caduca < ?', Date.now());
+    this.sql.exec('INSERT INTO enlaces VALUES (?, ?, ?, ?, ?)', await huella('enlace:' + secreto), usuario, tipo, correo, Date.now() + dura);
+    return `${WEB}#${tipo}=${secreto}`;
+  }
+  async verEnlace(secreto, tipo) {
+    const e = this.una('SELECT * FROM enlaces WHERE id = ? AND tipo = ? AND caduca > ?', await huella('enlace:' + secreto), tipo, Date.now());
+    if (!e) throw new Fallo(404, 'enlace');
+    return e;
+  }
+  async ponerCorreo(id, correo, idioma) {
+    const antes = this.una('SELECT correo, confirmado FROM correos WHERE usuario = ?', id);
+    if (antes?.correo === correo && antes.confirmado) return;
+    this.sql.exec('INSERT OR REPLACE INTO correos VALUES (?, ?, 0)', id, correo);
+    // Los enlaces mandados a la dirección anterior dejan de valer.
+    this.sql.exec('DELETE FROM enlaces WHERE usuario = ? AND correo <> ?', id, correo);
+    const en = idioma === 'en', nombre = this.usuario(id).nombre, url = await this.enlaceNuevo(id, 'confirmar', correo, 7 * DIA);
+    await this.enviar(carta(correo, en ? 'Confirm your email' : 'Confirma tu correo', [
+      en ? `Hi, ${nombre}:` : `Hola, ${nombre}:`,
+      en ? 'Tap the button to confirm that this is your email. We will only use it to help you recover your password.' : 'Toca el botón para confirmar que este es tu correo. Solo lo usaremos para que puedas recuperar la contraseña.',
+      [en ? 'Confirm my email' : 'Confirmar mi correo', url],
+      en ? 'If you have not signed up to Secret Surf, ignore this message.' : 'Si no te has hecho usuario de Secret Surf, no hagas caso a este mensaje.']));
+  }
+
+  // Responde lo mismo exista o no la cuenta, para no decir a nadie quién es usuario.
+  async olvidada(peticion, { quien, idioma }) {
+    if (typeof quien !== 'string' || !quien.trim() || quien.length > 254) throw new Fallo(400, 'nombre');
+    if (!await this.hayCorreo()) throw new Fallo(503, 'sinCorreo');
+    this.limitar(peticion);
+    const c = correoValido(quien), en = idioma === 'en';
+    const l = this.sql.exec(`SELECT u.id, u.nombre, c.correo FROM correos c JOIN usuarios u ON u.id = c.usuario LEFT JOIN claves k ON k.usuario = u.id
+      WHERE k.login = ? OR c.correo = ? ORDER BY c.confirmado DESC, u.creado DESC LIMIT 5`, quien.normalize('NFKC').replace(/[\p{C}\s]+/gu, ' ').trim().toLowerCase(), c || '').toArray();
+    const mandar = async () => {
+      const para = l[0].correo, botones = [];
+      for (const x of l.filter(x => x.correo.toLowerCase() === para.toLowerCase())) botones.push([(en ? 'New password for ' : 'Contraseña nueva para ') + x.nombre, await this.enlaceNuevo(x.id, 'clave', para, 3600000)]);
+      await this.enviar(carta(para, en ? 'Recover your password' : 'Recupera tu contraseña', [
+        en ? 'Tap the button to set a new password. The link works for one hour and only once.' : 'Toca el botón para poner una contraseña nueva. El enlace vale durante una hora y una sola vez.',
+        ...botones,
+        en ? 'If you did not ask for it, ignore this message: your password has not changed.' : 'Si no lo has pedido, no hagas caso a este mensaje: tu contraseña no ha cambiado.']));
+    };
+    if (l.length) this.ctx.waitUntil(mandar().catch(e => console.error(e)));
+    return responder({});
+  }
+
+  async nueva(peticion, { usuario, clave, playas, correo, idioma }) {
     const l = lista(playas), n = nombreLimpio(usuario);
     claveValida(clave);
+    const c0 = correoValido(correo);
+    // Obligatorio en cuanto se pueden enviar correos.
+    if (!c0 && (correo || await this.hayCorreo())) throw new Fallo(400, 'correo');
     this.limitar(peticion);
     const id = alAzar(16), s = await this.sesionNueva(), codigo = codigoNuevo(), h = await huellaCodigo(codigo), c = await this.huellaClave(clave);
     this.ctx.storage.transactionSync(() => {
@@ -147,7 +245,11 @@ export class Cuentas extends DurableObject {
       this.guardarClave(id, n, c);
       this.sql.exec('INSERT INTO sesiones VALUES (?, ?, ?)', s.id, id, s.caduca);
     });
-    return responder({ ...this.usuario(id), codigo }, 200, s.cookies);
+    if (!c0) return responder({ ...this.usuario(id), codigo }, 200, s.cookies);
+    // Con correo no hace falta enseñar el código. Si el envío falla, la ficha deja repetirlo.
+    this.sql.exec('INSERT INTO correos VALUES (?, ?, 0)', id, c0);
+    this.ctx.waitUntil(this.ponerCorreo(id, c0, idioma).catch(e => console.error(e)));
+    return responder(this.usuario(id), 200, s.cookies);
   }
 
   async conClave(peticion, { usuario, clave, playas }) {
@@ -164,21 +266,27 @@ export class Cuentas extends DurableObject {
     return responder(this.usuario(k.usuario), 200, s.cookies);
   }
 
-  // Solo con el código dice de quién es. Con contraseña nueva, la cambia: el código se gasta y lo anterior deja de valer, por si lo tiene otra persona.
-  async recuperar(peticion, { codigo, usuario, clave, playas }) {
+  // Vale el código o el enlace del correo. Solo con eso dice de quién es. Con contraseña nueva, la cambia: el código se gasta y lo anterior deja de valer, por si lo tiene otra persona.
+  async recuperar(peticion, { codigo, enlace, usuario, clave, playas }) {
     this.limitar(peticion);
-    const viejo = await huellaCodigo(codigo), x = this.una('SELECT id, nombre FROM usuarios WHERE codigo = ?', viejo);
-    if (!x) throw new Fallo(404, 'codigo');
+    const e = enlace !== undefined && await this.verEnlace(enlace, 'clave');
+    const x = e ? this.una('SELECT id, nombre, codigo FROM usuarios WHERE id = ?', e.usuario) : this.una('SELECT id, nombre, codigo FROM usuarios WHERE codigo = ?', await huellaCodigo(codigo));
+    if (!x) throw new Fallo(404, e ? 'enlace' : 'codigo');
+    const viejo = x.codigo;
     if (clave === undefined) return responder({ nombre: x.nombre });
     const l = lista(playas), n = nombreLimpio(usuario), c = await this.huellaClave(claveValida(clave)), s = await this.sesionNueva(), otro = codigoNuevo(), h = await huellaCodigo(otro);
     this.ctx.storage.transactionSync(() => {
       if (!this.una('UPDATE usuarios SET codigo = ? WHERE id = ? AND codigo = ? RETURNING id', h, x.id, viejo)) throw new Fallo(404, 'codigo');
-      for (const t of ['llaves', 'sesiones']) this.sql.exec(`DELETE FROM ${t} WHERE usuario = ?`, x.id);
+      if (e) {
+        if (!this.una('DELETE FROM enlaces WHERE id = ? RETURNING id', e.id)) throw new Fallo(404, 'enlace');
+        this.sql.exec('UPDATE correos SET confirmado = 1 WHERE usuario = ? AND correo = ?', x.id, e.correo);
+      }
+      for (const t of ['llaves', 'sesiones', 'enlaces']) this.sql.exec(`DELETE FROM ${t} WHERE usuario = ?`, x.id);
       this.guardarClave(x.id, n, c);
       this.sql.exec('INSERT INTO sesiones VALUES (?, ?, ?)', s.id, x.id, s.caduca);
       this.aplicar(x.id, l, []);
     });
-    return responder({ ...this.usuario(x.id), codigo: otro }, 200, s.cookies);
+    return responder({ ...this.usuario(x.id), ...(e ? {} : { codigo: otro }) }, 200, s.cookies);
   }
 
   // Con nombre, para hacerse usuario; con código, para recuperar la cuenta con una llave nueva; sin nada, para entrar.
