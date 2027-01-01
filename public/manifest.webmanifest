@@ -1,2 +1,2 @@
 {"name":"Secret Surf","short_name":"Secret Surf","description":"Previsión de surf hora a hora","lang":"es","start_url":"./","scope":"./","display":"standalone","background_color":"#ffffff","theme_color":"#ffffff",
-"icons":[{"src":"iconos/192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"iconos/512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"iconos/512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
+"icons":[{"src":"iconos/192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"iconos/512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"iconos/512-margen.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
