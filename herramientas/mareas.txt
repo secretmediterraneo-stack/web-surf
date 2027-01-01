@@ -1,0 +1,135 @@
+# Con qué marea va mejor cada spot, según guías de surf y webs de turismo. Se apunta a mano lo que dice cada una, sin copiar sus textos.
+# No se usan Surf-Forecast ni Surfline: sus condiciones no lo permiten. Lo que no está claro no se apunta.
+# «= Nombre | dirección» empieza una fuente. Debajo, «zona | playa de public/playas.json | marea»: baja, media, alta, todas, subiendo, bajando.
+# Si una playa sale en dos fuentes, vale la primera. Para pasarlo a public/fichas.json: python3 herramientas/mareas.py
+= Turismo de Euskadi | https://turismo.euskadi.eus/es/surfing-euskadi/
+País Vasco | La Arena | baja subiendo
+País Vasco | Barinatxe | todas
+País Vasco | Sopela | subiendo
+País Vasco | Plentzia | media subiendo
+País Vasco | Gorliz | media subiendo
+País Vasco | Bakio | subiendo
+País Vasco | Mundaka | baja bajando
+País Vasco | Laga | baja subiendo
+País Vasco | Deba | todas subiendo
+País Vasco | Santiago | todas
+País Vasco | Itzurun (Zumaia) | todas
+País Vasco | Zarautz | todas
+País Vasco | Zurriola | baja subiendo
+= Turismo de Euskadi | https://tourism.euskadi.eus/webtur00-pagcont/en/contenidos/informacion/playas_euskadi/en_playas/playas-olas-zona-sopelana.html
+País Vasco | Ereaga (Getxo) | media alta
+País Vasco | Arrigunaga | media alta
+País Vasco | Gorrondatxe - Azkorri | baja media
+País Vasco | Atxabiribil | todas
+= Turismo de Euskadi | https://tourism.euskadi.eus/webtur00-pagcont/en/contenidos/informacion/playas_euskadi/en_playas/playas-olas-zona-mundaka.html
+País Vasco | Laida | baja media
+País Vasco | Karraspio (Lekeitio) | todas
+= Turismo de Euskadi | https://tourism.euskadi.eus/webtur00-pagcont/en/contenidos/informacion/playas_euskadi/en_playas/playas-olas-zona-zarautz.html
+País Vasco | Saturraran | baja media
+País Vasco | Gaztetape | todas
+= Asturias.com | https://asturias.com/mejores-playas-para-hacer-surf-en-asturias/
+Asturias | Tapia | media
+Asturias | Gijón (San Lorenzo) | todas
+Asturias | Xagó | baja
+Asturias | Peñarronda | media
+Asturias | Cueva (Cadavedo) | baja media subiendo
+Asturias | España (Villaviciosa) | media
+Asturias | Navia | todas
+= Turismo de Cantabria | https://turismodecantabria.com/wp-content/uploads/2023/06/aeaa3219-aa7b-ab9b-8651-3d1384980b0c.pdf
+Cantabria | Galizano | baja media
+Cantabria | Langre | subiendo
+Cantabria | Loredo | media alta
+= Culture Trip | https://theculturetrip.com/europe/spain/articles/the-7-best-surf-spots-in-spain
+Cantabria | Berria (Santoña) | subiendo
+Cantabria | El Brusco | alta
+= Turismo de Galicia | https://blog.turismo.gal/?p=13694
+Galicia | A Lanzada | baja subiendo
+= Guía Repsol | https://www.guiarepsol.com/es/viajar/vamos-de-excursion/playas-surf-cadiz/
+Huelva y Cádiz | El Palmar | media alta
+Huelva y Cádiz | Cádiz (Cortadura) | todas
+Huelva y Cádiz | Roche | baja media
+Huelva y Cádiz | Zahora | baja
+Huelva y Cádiz | Barbate (Yerbabuena) | todas
+Huelva y Cádiz | La Hierbabuena | todas
+= Rapture Camps | https://www.rapturecamps.com/surfcamp/portugal/surf-spots
+Lisboa y Ericeira | Foz do Lizandro | media alta
+Lisboa y Ericeira | Ribeira d'Ilhas | media
+Lisboa y Ericeira | Coxos | media alta
+Lisboa y Ericeira | São Lourenço | media
+Lisboa y Ericeira | Carcavelos | media
+Lisboa y Ericeira | São Julião | media
+Lisboa y Ericeira | Guincho | media
+Lisboa y Ericeira | Caparica | media
+Centro | Supertubos | baja media
+Centro | Baleal | todas
+Centro | Molhe Leste | media alta
+Centro | Lagide | media
+Centro | Consolação | baja media
+Centro | Santa Cruz | media
+Centro | Nazaré (Norte) | todas
+Alentejo y Algarve | Malhão | media
+Alentejo y Algarve | Almograve | baja media
+Alentejo y Algarve | Zambujeira do Mar | media alta
+Alentejo y Algarve | Carvalhal | todas
+Alentejo y Algarve | Praia da Comporta | todas
+Alentejo y Algarve | Porto Covo | media
+Alentejo y Algarve | Odeceixe | media alta
+Alentejo y Algarve | Arrifana | media
+Alentejo y Algarve | Amado | todas
+Alentejo y Algarve | Sagres (Tonel) | media alta
+Alentejo y Algarve | Bordeira | media
+Alentejo y Algarve | Cordoama | baja media
+Alentejo y Algarve | Zavial | media alta
+= Ultimate France | https://ultimatefrance.com/surfing/south-west-france
+Atlántico | Lacanau | todas
+País Vasco y Landas | Cap Ferret | todas
+País Vasco y Landas | La Salie | baja media
+País Vasco y Landas | Biscarrosse | subiendo
+País Vasco y Landas | Mimizan | todas
+País Vasco y Landas | L'Espécier | media
+País Vasco y Landas | Contis | todas
+País Vasco y Landas | Plage du Cap de L'Homy | todas
+País Vasco y Landas | Saint-Girons Plage | todas
+País Vasco y Landas | Moliets | baja media
+País Vasco y Landas | Messanges | baja media
+País Vasco y Landas | Vieux-Boucau | baja media
+País Vasco y Landas | Seignosse | todas
+País Vasco y Landas | Hossegor | todas
+País Vasco y Landas | Capbreton | todas
+País Vasco y Landas | Labenne | todas
+País Vasco y Landas | Ondres | todas
+País Vasco y Landas | Anglet | todas
+País Vasco y Landas | Biarritz | todas
+País Vasco y Landas | Bidart | subiendo
+País Vasco y Landas | Guéthary | subiendo
+País Vasco y Landas | Saint-Jean-de-Luz | media
+País Vasco y Landas | Hendaya | media
+= Surfd | https://surfd.com/2018/09/top-5-surf-spots-nicaragua
+Nicaragua | Maderas | bajando
+Nicaragua | Playa Yankee | bajando
+Nicaragua | Colorado | todas
+= Witch's Rock Surf Camp | https://witchsrocksurfcamp.com/top-5-best-surf-spots-in-costa-rica
+Costa Rica | Witch's Rock | media alta
+Costa Rica | Ollie's Point | baja media
+Costa Rica | Playa Negra (CR) | media alta
+Costa Rica | Playa Hermosa | media subiendo
+Costa Rica | Pavones | media subiendo
+= Rapture Camps | https://www.rapturecamps.com/surfcamp/costa-rica/surf-spots
+Costa Rica | Tamarindo | media
+Costa Rica | Playa Grande | media subiendo
+Costa Rica | Avellanas | media alta
+Costa Rica | Santa Teresa | media subiendo
+Costa Rica | El Carmen | media
+Costa Rica | Mal País | media alta
+Costa Rica | Nosara (Guiones) | media subiendo
+Costa Rica | Playa Sámara | media
+Costa Rica | Jacó | media alta
+Costa Rica | Esterillos | media
+Costa Rica | Boca Barranca | media alta
+Costa Rica | Dominical | media subiendo
+Costa Rica | Matapalo | media
+Costa Rica | Playa Dominicalito | media
+Costa Rica | Puerto Viejo (Salsa) | media alta
+Costa Rica | Playa Cocles | media
+Costa Rica | Punta Uva | media alta
+Costa Rica | Playa Bonita (Puerto Viejo) | media

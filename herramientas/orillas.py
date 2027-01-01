@@ -52,5 +52,6 @@ for z in json.loads((RAIZ / 'public/playas.json').read_text())['zonas']:
         if cerca:
             orilla[f'{la:.3f},{lo:.3f}'] = min(cerca)[2]
 
-DESTINO.write_text(json.dumps({'orilla': orilla}, ensure_ascii=False, separators=(',', ':')) + '\n')
+# La marea de cada spot, que escribe mareas.py en el mismo archivo, se conserva.
+DESTINO.write_text(json.dumps({**(json.loads(DESTINO.read_text()) if DESTINO.exists() else {}), 'orilla': orilla}, ensure_ascii=False, separators=(',', ':')) + '\n')
 print(len(orilla), collections.Counter(orilla.values()))
