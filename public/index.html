@@ -4,8 +4,8 @@
 <meta charset="utf-8">
   <meta name="google-site-verification" content="-WIwxdazBHMFUDLkaIGAr9uMOzfuBC7Je_1xEiFpgOk" />
 <title>Secret Surf: previsión de olas y viento</title>
-<meta name="claude:search" content="Surf forecast web app called Secret Surf, in Spanish and English. Pick a beach and see wave height, period, direction, wind and tide hour by hour for five days, with a score from 0 to 10 and bars coloured green, yellow or red by wind. A photo of the sea that changes with the light and the wave size sits on top of a white page, with large numbers and a digital compass for wind and swell.">
-<meta name="description" content="Previsión de surf hora a hora: ola, periodo, viento y marea para cinco días. Surf forecast, hour by hour.">
+<meta name="claude:search" content="Surf forecast web app called Secret Surf, in Spanish and English. Pick a beach and see wave height, period, direction, wind and tide hour by hour for ten days, with a score from 0 to 10 and bars coloured green, yellow or red by wind. A photo of the sea that changes with the light and the wave size sits on top of a white page, with large numbers and a digital compass for wind and swell.">
+<meta name="description" content="Previsión de surf hora a hora: ola, periodo, viento y marea para diez días. Surf forecast, hour by hour.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -34,7 +34,8 @@
   <p id="aviso" role="status" hidden></p>
   <div id="hoy" hidden>
     <section><div class="cab"><h2 id="titHoras"></h2><p id="leyenda"></p></div>
-      <div id="tabla"><div id="rotulos" aria-hidden="true"></div><div id="horas"></div></div></section>
+      <div id="tira"></div>
+      <div id="tabla"><div id="rotulos" aria-hidden="true"></div><div id="horas"><div id="carril"></div></div></div><p class="nota" data-t="notaHoras"></p></section>
   </div>
   <div id="detalle" hidden></div>
   <section id="ficha"><h2 data-t="ficha">El spot</h2>

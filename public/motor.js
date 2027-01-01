@@ -7,7 +7,8 @@ const Motor = (() => {
   const BOYAS = 'api/boya?id=';
   const NOAA = 'api/noaa';
   const OSM = 'https://cdn.jsdelivr.net/gh/andresbravog/surf-spots@76dd23922f3d552a6b82c0c0d3186307146860b6/data/';
-  const DIAS = 5;
+  // Hasta donde llegan juntos la ola, el periodo y la marea en Open-Meteo.
+  const DIAS = 10;
   // Mismo orden que TEXTOS.paises.
   const VIENTOS = ['icon_seamless', 'meteofrance_seamless', 'ecmwf_ifs025', 'gfs_seamless'];
 
@@ -141,6 +142,14 @@ const Motor = (() => {
     return r.filter(e => e.i >= ini && e.i <= fin);
   }
 
+  // Momento de la pleamar o bajamar, en horas con decimales, y su altura: la parábola que pasa por la hora y sus vecinas.
+  function punta(n, i) {
+    const a = en(n, i - 1), b = n[i], c = en(n, i + 1);
+    if (a == null || c == null) return [i, b];
+    const k = a - 2 * b + c, x = k ? Math.max(-.5, Math.min(.5, (a - c) / (2 * k))) : 0;
+    return [i + x, b - (a - c) * x / 4];
+  }
+
   const LISTA_BOYAS = [
     ['BUOY_CDCR_WAVE', 'Cap de Creus', 42.321, 3.350],
     ['BUOY_TORD_WAVE', 'Tordera', 41.600, 2.770],
@@ -257,8 +266,8 @@ const Motor = (() => {
   }
 
   // Olas y viento de varias playas en dos peticiones, con los mismos modelos que cargar().
-  async function comparar(playas) {
-    const base = { latitude: playas.map(p => p[1].toFixed(4)).join(), longitude: playas.map(p => p[2].toFixed(4)).join(), timeformat: 'unixtime', timezone: 'auto', forecast_days: DIAS };
+  async function comparar(playas, dias = 5) {
+    const base = { latitude: playas.map(p => p[1].toFixed(4)).join(), longitude: playas.map(p => p[2].toFixed(4)).join(), timeformat: 'unixtime', timezone: 'auto', forecast_days: dias };
     const olas = [aleman(playas[0]), 'meteofrance_wave', 'ecmwf_wam', 'ncep_gfswave016'];
     const [m, v] = await Promise.all([
       json(MAR, { ...base, hourly: 'wave_height,wave_period,wave_direction', models: 'best_match,' + olas }),
@@ -286,6 +295,6 @@ const Motor = (() => {
     return mejor;
   }
 
-  return { DIAS, aleman, en, km, angulo, tipoViento, semaforo, vientoEn, nota, estrellas, fuerza, nivelFuerza, horaSol, horasLuz, tramo, mejorHora, indice, extremos, boyaCerca, cargar, combinar, masPlayas, masCercana, vecinas, comparar };
+  return { DIAS, aleman, en, km, angulo, tipoViento, semaforo, vientoEn, nota, estrellas, fuerza, nivelFuerza, horaSol, horasLuz, tramo, mejorHora, indice, extremos, punta, boyaCerca, cargar, combinar, masPlayas, masCercana, vecinas, comparar };
 })();
 if (typeof module !== 'undefined') module.exports = Motor;

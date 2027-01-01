@@ -30,7 +30,7 @@ function textoPlaya(p) {
   return `<section id="sobre" class="sobre" lang="es">
 <p class="migas"><a href="/">Secret Surf</a> › <a href="/playas">Playas</a> › ${enlace(r.ruta, r.nombre)}</p>
 <h1>${esc(p.titulo)}</h1>
-<p>${esc(p.donde)} Mira al ${rumbo(mira)[0]}. Arriba tienes la previsión de surf hora a hora para cinco días: altura de la ola, periodo, dirección, viento y marea.</p>
+<p>${esc(p.donde)} Mira al ${rumbo(mira)[0]}. Arriba tienes la previsión de surf hora a hora para diez días: altura de la ola, periodo, dirección, viento y marea.</p>
 <h2>Qué viento le va bien</h2>
 <p>El offshore, que sopla desde tierra y aquí es el del ${viento(mira + 180, r)}: peina la ola y la deja limpia. El del ${viento(mira, r)} entra de cara desde el mar y la desordena a partir de unos 13 km/h.</p>
 ${p.clima ? textoClima(p.clima, r.vientos) : ''}
@@ -41,7 +41,7 @@ ${cerca.length ? `<h2>Otras playas cerca</h2>\n<ul class="enlaces">${cerca.map(q
 const textoRegion = r => `<section id="sobre" class="sobre" lang="es">
 <p class="migas"><a href="/">Secret Surf</a> › <a href="/playas">Playas</a></p>
 <h1>Previsión de surf en ${esc(r.en)}</h1>
-<p>Olas, viento y marea hora a hora para cinco días. Elige una playa:</p>
+<p>Olas, viento y marea hora a hora para diez días. Elige una playa:</p>
 <ul class="fichas">${r.playas.map(p => `<li>${enlace(p.ruta, p.nombre)}<p>${esc(p.donde.replace(` (${r.nombre}).`, '.'))} Viento bueno: ${viento(p.pico[3] + 180, r)}.</p></li>`).join('')}</ul>
 <p class="nota">En la <a href="/">página principal</a> puedes buscar cualquier otra playa.</p>
 </section>`;
@@ -50,7 +50,7 @@ const GRUPOS = [...new Set(REGIONES.map(r => r.grupo))];
 const textoLista = () => `<section id="sobre" class="sobre" lang="es">
 <p class="migas"><a href="/">Secret Surf</a></p>
 <h1>Surf en España y América</h1>
-<p>Previsión de olas, viento y marea de ${TODAS.length} playas, hora a hora y a cinco días.</p>
+<p>Previsión de olas, viento y marea de ${TODAS.length} playas, hora a hora y a diez días.</p>
 </section>`;
 const textoTodas = () => `<section class="sobre" lang="es">
 ${GRUPOS.map(g => `<h2>${g}</h2><ul class="fichas">${REGIONES.filter(r => r.grupo === g).map(r => `<li>${enlace(r.ruta, r.nombre)}<p>${r.playas.map(p => enlace(p.ruta, p.nombre)).join(' · ')}</p></li>`).join('')}</ul>`).join('')}
@@ -81,8 +81,8 @@ export async function paginas(peticion, entorno) {
 
   const titulo = (p ? `${p.titulo}: olas, viento y surf hoy` : v ? `Surf en ${v.en}: olas y viento por playas` : 'Surf en España y América: previsión por playas') + ' | Secret Surf';
   const resumen = p
-    ? `Previsión de surf hora a hora y a cinco días. ${p.titulo}: altura de la ola, periodo, viento y marea. Mira al ${rumbo(p.pico[3])[0]} y le va bien el viento del ${viento(p.pico[3] + 180, v)}.`
-    : v ? `Previsión de olas y viento en ${v.playas.length} playas de surf en ${v.en}, hora a hora y a cinco días: ${v.playas.slice(0, 4).map(x => x.nombre).join(', ')}…`.replace(/^(.*en )1 playas(.*)$/, '$11 playa$2')
+    ? `Previsión de surf hora a hora y a diez días. ${p.titulo}: altura de la ola, periodo, viento y marea. Mira al ${rumbo(p.pico[3])[0]} y le va bien el viento del ${viento(p.pico[3] + 180, v)}.`
+    : v ? `Previsión de olas y viento en ${v.playas.length} playas de surf en ${v.en}, hora a hora y a diez días: ${v.playas.slice(0, 4).map(x => x.nombre).join(', ')}…`.replace(/^(.*en )1 playas(.*)$/, '$11 playa$2')
       : `Previsión de olas, viento y marea hora a hora en ${TODAS.length} playas de surf de España y ${REGIONES.filter(r => r.grupo !== 'España').length} países y territorios de América del Norte, América Central, el Caribe y América del Sur.`;
   const migas = [['Secret Surf', '/'], ['Playas', '/playas'], ...(v ? [[v.nombre, '/playas/' + v.ruta]] : []), ...(p ? [[p.titulo, ruta]] : [])];
   const ficha = [{ '@type': 'BreadcrumbList', itemListElement: migas.map(([name, x], k) => ({ '@type': 'ListItem', position: k + 1, name, item: web + x })) }];
