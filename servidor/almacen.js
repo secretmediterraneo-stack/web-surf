@@ -57,6 +57,18 @@ export class Almacen extends DurableObject {
     return this.opiniones(spot);
   }
 
+  // Para pasar lo de la dirección antigua al almacén común (unir, en spots.js). Aquí no se borra nada.
+  porCopiar() {
+    if (this.ctx.storage.kv.get('copiado')) return null;
+    return { spots: this.sql.exec('SELECT * FROM spots').toArray(), opiniones: this.sql.exec('SELECT * FROM opiniones').toArray() };
+  }
+  yaCopiado() { this.ctx.storage.kv.put('copiado', true); }
+  recibir({ spots, opiniones }) {
+    for (const s of spots) this.sql.exec('INSERT OR IGNORE INTO spots (id, creado, nombre, lat, lon, mira, notas, permiso, publicado, usuario) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      s.id, s.creado, s.nombre, s.lat, s.lon, s.mira, s.notas, s.permiso, s.publicado, s.usuario);
+    for (const o of opiniones) this.sql.exec('INSERT OR IGNORE INTO opiniones (spot, quien, gente, local, fecha) VALUES (?, ?, ?, ?, ?)', o.spot, o.quien, o.gente, o.local, o.fecha);
+  }
+
   // Para las cuentas de usuario.
   deUsuario(usuario) { return this.sql.exec(`SELECT ${CAMPOS} FROM spots WHERE usuario = ? ORDER BY creado DESC`, usuario).toArray(); }
   borrar(id, usuario) { this.sql.exec('DELETE FROM spots WHERE id = ? AND usuario = ?', id, usuario); }

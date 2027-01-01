@@ -1,6 +1,6 @@
 // Lo que dicen los surfistas de cada spot: cuánta gente suele haber (0 poca, 1 normal, 2 petado) y si hay localismo (0 buen rollo, 1 localismo).
 // Una opinión por móvil y spot; se puede cambiar o quitar. No se guardan la IP ni el identificador del móvil, solo una huella distinta en cada spot.
-import { almacen } from './spots.js';
+import { almacen, unir } from './spots.js';
 
 const json = (x, status = 200) => new Response(JSON.stringify(x), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 // La misma clave que usa la web: latitud y longitud con tres decimales.
@@ -11,6 +11,7 @@ const voto = (x, tope) => x === null || (Number.isInteger(x) && x >= 0 && x <= t
 export async function opiniones(peticion, entorno) {
   const u = new URL(peticion.url);
   if (u.pathname !== '/api/opiniones') return null;
+  await unir(entorno, u.hostname);
   const db = almacen(entorno, u.hostname);
   if (peticion.method === 'GET') {
     const spot = u.searchParams.get('spot');
