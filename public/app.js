@@ -458,7 +458,7 @@ function pintarLista() {
 }
 
 // En español, primero las zonas donde se habla.
-const HISPANOS = ['Sudamérica', 'México y Centroamérica', 'España'];
+const HISPANOS = ['América del Sur', 'México, América Central y Caribe', 'España'];
 const gruposOrden = () => idioma ? zonas.grupos : [...zonas.grupos].sort((a, b) => HISPANOS.indexOf(b[0]) - HISPANOS.indexOf(a[0]));
 
 async function abrirBuscador() {

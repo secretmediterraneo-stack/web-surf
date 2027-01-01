@@ -1,0 +1,11 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  // La dirección corta, secret-surf.pages.dev. Cloudflare Pages no puede tener almacenes (Durable Objects),
+  // así que sirve los archivos de public/ y pasa todo lo demás al proyecto secret-surf de Workers.
+  "name": "secret-surf",
+  "pages_build_output_dir": "./web",
+  "compatibility_date": "2026-12-01",
+  "services": [{ "binding": "SERVIDOR", "service": "secret-surf" }],
+  // Las pruebas de las ramas no escriben en los almacenes de verdad.
+  "env": { "preview": { "services": [] } }
+}

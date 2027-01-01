@@ -49,7 +49,7 @@ const textoRegion = r => `<section id="sobre" class="sobre" lang="es">
 const GRUPOS = [...new Set(REGIONES.map(r => r.grupo))];
 const textoLista = () => `<section id="sobre" class="sobre" lang="es">
 <p class="migas"><a href="/">Secret Surf</a></p>
-<h1>Surf en España y Latinoamérica</h1>
+<h1>Surf en España y América</h1>
 <p>Previsión de olas, viento y marea de ${TODAS.length} playas, hora a hora y a cinco días.</p>
 </section>`;
 const textoTodas = () => `<section class="sobre" lang="es">
@@ -79,11 +79,11 @@ export async function paginas(peticion, entorno) {
   const cual = ruta.slice(8), lista = !cual, p = TODAS.find(x => x.ruta === cual), v = p ? p.region : REGIONES.find(x => x.ruta === cual);
   if (!v && !lista) return new Response('<!DOCTYPE html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Página no encontrada</title><p>Esta página no existe. <a href="/">Ir a Secret Surf</a></p></html>', { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } });
 
-  const titulo = (p ? `${p.titulo}: olas, viento y surf hoy` : v ? `Surf en ${v.en}: olas y viento por playas` : 'Surf en España y Latinoamérica: previsión por playas') + ' | Secret Surf';
+  const titulo = (p ? `${p.titulo}: olas, viento y surf hoy` : v ? `Surf en ${v.en}: olas y viento por playas` : 'Surf en España y América: previsión por playas') + ' | Secret Surf';
   const resumen = p
     ? `Previsión de surf hora a hora y a cinco días. ${p.titulo}: altura de la ola, periodo, viento y marea. Mira al ${rumbo(p.pico[3])[0]} y le va bien el viento del ${viento(p.pico[3] + 180, v)}.`
     : v ? `Previsión de olas y viento en ${v.playas.length} playas de surf en ${v.en}, hora a hora y a cinco días: ${v.playas.slice(0, 4).map(x => x.nombre).join(', ')}…`.replace(/^(.*en )1 playas(.*)$/, '$11 playa$2')
-      : `Previsión de olas, viento y marea hora a hora en ${TODAS.length} playas de surf de España y ${REGIONES.filter(r => r.grupo !== 'España').length} países y territorios de Latinoamérica.`;
+      : `Previsión de olas, viento y marea hora a hora en ${TODAS.length} playas de surf de España y ${REGIONES.filter(r => r.grupo !== 'España').length} países y territorios de América del Norte, América Central, el Caribe y América del Sur.`;
   const migas = [['Secret Surf', '/'], ['Playas', '/playas'], ...(v ? [[v.nombre, '/playas/' + v.ruta]] : []), ...(p ? [[p.titulo, ruta]] : [])];
   const ficha = [{ '@type': 'BreadcrumbList', itemListElement: migas.map(([name, x], k) => ({ '@type': 'ListItem', position: k + 1, name, item: web + x })) }];
   if (p) ficha.push({ '@type': 'Beach', name: p.titulo, url: web + ruta, geo: { '@type': 'GeoCoordinates', latitude: p.pico[1], longitude: p.pico[2] }, containedInPlace: { '@type': 'AdministrativeArea', name: v.nombre } });
